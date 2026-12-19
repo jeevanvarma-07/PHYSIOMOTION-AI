@@ -1,0 +1,3 @@
+# Supervised clinic workflow
+See MASTER_PROMPT.md for full requirements. Use the later Django / PhysioBuddy brief for implementation. An administrator provisions accounts. A therapist records consent and baseline observations, sets individualized thresholds, supervises camera setup and exercise, reviews estimates and exports a report. Patients do not receive the therapist credentials. Keep raw frames local.
+Release requires the full acceptance list in section 31 of the final brief including hardware and clinical governance gates. Technical tests alone do not qualify this build for patient care.

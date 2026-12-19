@@ -1,0 +1,184 @@
+import { chromium } from "playwright";
+import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import assert from "node:assert/strict";
+import { Motion } from "./src/motion.js";
+const env = {
+  ...process.env,
+  SECRET_KEY: randomUUID(),
+  PM_DEMO: "0",
+  DATABASE_URL: "sqlite:///" + randomUUID() + ".sqlite3",
+  PYTHONUNBUFFERED: "1",
+};
+const run = (...args) =>
+  spawn("../.venv/Scripts/python.exe", ["manage.py", ...args], {
+    env,
+    cwd: "../backend",
+    stdio: ["ignore", "pipe", "inherit"],
+  });
+const password = randomUUID();
+const seed = run("migrate");
+seed.stdout.resume();
+assert.equal((await once(seed, "exit"))[0], 0);
+const user = run(
+  "shell",
+  "-c",
+  `from physioapp.models import *; u=User.objects.create_user('synthetic',password='${password}',is_staff=True); DoctorProfile.objects.create(user=u,hospital=Hospital.objects.create(name='Test clinic',admin=u))`,
+);
+user.stdout.resume();
+assert.equal((await once(user, "exit"))[0], 0);
+const server = run("runserver", "127.0.0.1:8127", "--noreload", "--nostatic");
+let browser;
+try {
+  browser = await chromium.launch({
+    channel: "msedge",
+    headless: true,
+    args: [
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+    ],
+  });
+  const page = await browser.newPage();
+  page.setDefaultTimeout(15000);
+  await page.addInitScript(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 640;
+    canvas.height = 480;
+    const ctx = canvas.getContext("2d");
+    setInterval(() => ctx.fillRect(0, 0, 640, 480), 50);
+    Object.defineProperty(navigator, "mediaDevices", {
+      value: {
+        getUserMedia: async () => canvas.captureStream(20),
+        enumerateDevices: async () => [],
+      },
+    });
+  });
+  page.on("pageerror", (e) => console.log(e.message));
+  page.on("response", (r) => {
+    if (r.status() >= 400) console.log(r.url(), r.status());
+  });
+  for (let i = 0; i < 40; i++) {
+    try {
+      await page.goto("http://127.0.0.1:8127");
+      break;
+    } catch {
+      await page.waitForTimeout(250);
+    }
+  }
+  const click = (name) =>
+    page.getByRole("button", { name, exact: true }).click();
+  async function form(values, button) {
+    for (const [k, v] of Object.entries(values)) {
+      const el = page.locator('[name="' + k + '"]');
+      if ((await el.evaluate((e) => e.tagName)) === "SELECT")
+        await el.selectOption(v);
+      else await el.fill(v);
+    }
+    await click(button);
+  }
+  await page
+    .waitForResponse((r) => r.url().endsWith("/api/state"), { timeout: 2000 })
+    .catch(() => {});
+  await form({ username: "synthetic", password }, "Sign in");
+  await click("Register patient");
+  await form(
+    {
+      name: "Test Example",
+      dob: "1990-01-01",
+      area: "Knee",
+      consent: "Granted",
+    },
+    "Save patient",
+  );
+  await click("Assessments");
+  await click("Add assessment");
+  await form({ angle: "80" }, "Save assessment");
+  await page.getByText("Clinician entered", { exact: false }).waitFor();
+  await click("Plans");
+  await click("Create plan");
+  await form(
+    {
+      name: "Test movement",
+      goals: "Synthetic test",
+      start: "2020-01-01",
+      review: "2030-01-01",
+      status: "Active",
+      origin: "40",
+      target: "120",
+      sets: "1",
+      reps: "1",
+    },
+    "Save plan",
+  );
+  await click("Start session");
+  await click("Allow camera");
+  await page
+    .getByText(/ms inference/)
+    .waitFor({ timeout: 20000 })
+    .catch(async (e) => {
+      console.log(await page.locator("body").innerText());
+      throw e;
+    });
+  assert.ok(
+    await page.getByRole("button", { name: "Start", exact: true }).isDisabled(),
+  );
+  console.log("Model loaded on fake stream, blocked absent body");
+  await click("Cancel");
+  const m = new Motion({
+    exercise: "knee",
+    origin: 40,
+    target: 120,
+    reps: 1,
+    sets: 1,
+  });
+  let t = 0;
+  for (const a of [30, 70, 130, 30])
+    for (let i = 0; i < 20; i++) m.sample(a, (t += 0.05));
+  assert.equal(m.events.length, 1);
+  const saved = await page.evaluate(
+    async (data) => {
+      const db = await (await fetch("/api/state")).json();
+      const plan = db.entries.find((e) => e.kind === "plan");
+      return (
+        await fetch("/api/session", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": document.cookie.split("csrftoken=")[1].split(";")[0],
+          },
+          body: JSON.stringify({
+            ...data,
+            patient: plan.patient_id,
+            parent: plan.id,
+          }),
+        })
+      ).status;
+    },
+    {
+      token: randomUUID(),
+      events: m.events,
+      started: "2026-01-01T12:00:00Z",
+      ended: "2026-01-01T12:00:05Z",
+      seconds: t,
+      lost: 0,
+      partial: 0,
+    },
+  );
+  assert.equal(saved, 200);
+  await page.reload();
+  await click("Patients");
+  await page.getByText("Test Example", { exact: true }).click();
+  await click("Progress");
+  await page.getByText(/mean excursion/).waitFor();
+  await click("Reports");
+  const [pdf] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByText("Download PDF").click(),
+  ]);
+  assert.equal(await pdf.failure(), null);
+  console.log("Synthetic workflow passed");
+} finally {
+  await browser?.close();
+  server.kill();
+}

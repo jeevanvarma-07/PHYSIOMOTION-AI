@@ -1,0 +1,76 @@
+from uuid import uuid4
+from django.test import TestCase, Client
+from django.core.cache import cache
+from .models import DoctorProfile, Hospital, User, Entry
+
+
+class Workflow(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.admin = User.objects.create_superuser("admin", password="test-only")
+        clinic = Hospital.objects.create(name="Test", admin=self.admin)
+        self.user = User.objects.create_user("therapist", password="test-only", is_staff=True)
+        self.doctor = DoctorProfile.objects.create(user=self.user, hospital=clinic)
+        self.client.force_login(self.user)
+        self.pid = self.post("patient", name="Test Person", area="Arm", dob="1990-01-01", consent="Granted").json()["patient"]
+
+    def post(self, action, **values):
+        return self.client.post("/api/" + action, values, content_type="application/json")
+
+    def test_csrf_and_admin(self):
+        c = Client(enforce_csrf_checks=True)
+        self.assertEqual(c.post("/api/login").status_code, 403)
+        c.get("/api/state")
+        self.assertEqual(c.post("/api/login", {"username":"admin","password":"test-only"},
+                         content_type="application/json", HTTP_X_CSRFTOKEN=c.cookies["csrftoken"].value).status_code, 200)
+        self.assertTrue(c.get("/api/state").json()["admin"])
+        self.assertEqual(c.get("/admin/").status_code, 200)
+        self.assertEqual(self.client.get("/admin/").status_code, 302)
+
+    def test_boundaries(self):
+        other = User.objects.create_user("second", is_staff=True)
+        profile = DoctorProfile.objects.create(user=other, hospital=self.doctor.hospital)
+        self.client.force_login(other)
+        for cross in (False, True):
+            if cross:
+                profile.hospital = Hospital.objects.create(name="Other", admin=other)
+                profile.save()
+            self.assertFalse(self.client.get("/api/state").json()["patients"])
+            self.assertEqual(self.post("assessment", patient=self.pid, area="Leg").status_code, 404)
+            self.assertEqual(self.client.get(f"/api/report?patient={self.pid}").status_code, 404)
+        self.client.logout()
+        self.assertEqual(self.post("archive", patient=self.pid).status_code, 401)
+
+    def test_flow(self):
+        self.assertEqual(self.post("assessment", patient=self.pid, area="Arm", angle=60).status_code, 200)
+        data = dict(patient=self.pid, name="Test", goals="Test", start="2020-01-01",
+            review="2030-01-01", exercise="elbow", side="Right", origin=140, target=60,
+            sets=1, reps=1, status="Active")
+        plan = self.post("plan", **data).json()["id"]
+        result = dict(patient=self.pid, parent=plan, started="2026-01-01T12:00:00Z", ended="2026-01-01T12:00:05Z", seconds=5, lost=0, partial=0,
+            token=str(uuid4()), events=[dict(min=50,max=150,peak=170,mean=70,out=1,hold=.5,back=1,at=4)])
+        sid = self.post("session", **result).json()["id"]
+        self.assertEqual(self.post("session", **result).status_code, 400)
+        self.assertEqual(self.post("review", parent=sid, patient=self.pid, outcome="Approved", notes="Test").status_code, 200)
+        self.assertEqual(self.post("plan", parent=plan, **dict(data, target=55)).status_code, 200)
+        self.assertEqual(Entry.objects.get(pk=sid).parent.data["target"], 60)
+        self.assertEqual(self.post("session", **dict(result, token=str(uuid4()))).status_code, 400)
+        pdf = self.client.get(f"/api/report?patient={self.pid}")
+        self.assertTrue(b"".join(pdf.streaming_content).startswith(b"%PDF"))
+
+    def test_limit(self):
+        cache.set("attempts:127.0.0.1", 8)
+        self.assertEqual(self.post("login").status_code, 429)
+
+
+    def test_archive_and_consent(self):
+        plan = self.post("plan", patient=self.pid, name="Test", goals="Test",
+            start="2020-01-01", review="2030-01-01", exercise="knee", side="Left",
+            origin=65, target=120, sets=1, reps=2, status="Active").json()["id"]
+        self.assertEqual(self.post("patient", patient=self.pid, name="Test Person",
+            area="Knee", dob="1990-01-01", consent="Withdrawn").status_code, 200)
+        blocked = self.post("session", patient=self.pid, parent=plan)
+        self.assertContains(blocked, "Requires consent", status_code=400)
+        self.assertEqual(self.post("archive", patient=self.pid).status_code, 200)
+        self.assertEqual(self.post("assessment", patient=self.pid, area="Arm").status_code, 400)
+        self.assertFalse(Entry.objects.filter(kind="session").exists())

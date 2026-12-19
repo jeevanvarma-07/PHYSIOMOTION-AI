@@ -1,0 +1,7 @@
+# Executed on Windows
+- Upstream Django check and migrations, React production build passed using Python 3.12 with web runtime dependencies. Original user flows were not fully exercised.
+- Final backend from backend directory with SECRET_KEY set: ../.venv/Scripts/python manage.py test physioapp passed 5 tests. Includes authentication, CSRF, admin, access boundaries, archive, consent, plan revision, duplicate prevention, review, PDF and throttle threshold. Migration drift check clean.
+- From frontend run node --test motion.test.js. 13 tests passed. Synthetic angles, both directions, side mapping, confidence, gaps, pauses, speed, noise and holds. npm run build passed. npm audit reported zero known issues on the final dependency tree.
+- From frontend run node smoke.mjs with Edge installed and port 8127 free. Isolated SQLite test database. Edge native fake media timed out. Using an in-memory canvas, real local WASM and model loaded and start stayed disabled without a body. Login, registration, baseline, plan, synthetic motion engine events submitted via API, progress and PDF download passed. This bypasses positive camera tracking and live control clicks.
+- Demo snapshot restored to an empty test directory. SQLite integrity ok, one synthetic plan, no sessions in django_session.
+- Physical webcam, positive live rep accuracy, latency benchmarks and independent clinical review outstanding. See TASKS.md.

@@ -1,0 +1,355 @@
+import { useState, useEffect, useRef } from "react";
+import { templates, points, angle, Motion } from "./motion";
+import { FilesetResolver, PoseLandmarker } from "@mediapipe/tasks-vision";
+
+export default function Camera({ entry, close, save }) {
+  const plan = entry.data,
+    template = templates[plan.exercise];
+  const video = useRef(),
+    canvas = useRef(),
+    engine = useRef(null),
+    shutdown = useRef(() => {});
+  const [device, select] = useState(null),
+    [devices, list] = useState([]),
+    [info, display] = useState({}),
+    [error, warn] = useState(""),
+    [confirmed, confirm] = useState(false);
+  const [mode, set] = useState("Setup"),
+    [comment, note] = useState("");
+  const state = useRef({
+    elapsed: 0,
+    running: false,
+    token: crypto.randomUUID(),
+  }).current;
+  const elapsed = () =>
+    state.elapsed +
+    (state.running ? (performance.now() - state.start) / 1000 : 0);
+  function pause() {
+    state.elapsed = elapsed();
+    state.running = false;
+    engine.current?.reset();
+    set("Paused");
+  }
+  function stop() {
+    pause();
+    state.ended = new Date().toISOString();
+    shutdown.current();
+    set("Summary");
+  }
+  useEffect(() => {
+    if (device === null) return;
+    let disposed = false,
+      stream,
+      model,
+      frame,
+      last = -1,
+      stable = null,
+      previous = null;
+    function end() {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      stream?.getTracks().forEach((t) => t.stop());
+      model?.close();
+      model = null;
+    }
+    shutdown.current = end;
+    function fail(e) {
+      if (disposed) return;
+      if (state.running) pause();
+      end();
+      warn(e.message || "Camera unavailable");
+      display({});
+      select(null);
+    }
+    async function open() {
+      warn("");
+      display({});
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: device ? { deviceId: { exact: device } } : true,
+        audio: false,
+      });
+      if (disposed) return end();
+      stream.getVideoTracks()[0].onended = () =>
+        fail(Error("Camera disconnected"));
+      const v = video.current,
+        c = canvas.current,
+        ctx = c.getContext("2d");
+      v.srcObject = stream;
+      await v.play();
+      list(
+        (await navigator.mediaDevices.enumerateDevices()).filter(
+          (d) => d.kind === "videoinput",
+        ),
+      );
+      const files = await FilesetResolver.forVisionTasks("/wasm");
+      if (disposed) return;
+      model = await PoseLandmarker.createFromOptions(files, {
+        baseOptions: { modelAssetPath: "/pose.task" },
+        runningMode: "VIDEO",
+        numPoses: 2,
+      });
+      if (disposed) return end();
+      let lastFrame = performance.now();
+      function draw() {
+        if (disposed) return;
+        try {
+          const now = performance.now();
+          if (now - lastFrame > 1800)
+            throw Error("Video stalled. Reconnect camera.");
+          if (v.readyState >= 2 && v.currentTime !== last) {
+            last = v.currentTime;
+            const result = model.detectForVideo(v, now);
+            const latency = performance.now() - now;
+            const lm =
+              result.landmarks.length === 1 ? result.landmarks[0] : null;
+            const w = (c.width = v.videoWidth),
+              h = (c.height = v.videoHeight);
+            const ps = points(lm, plan),
+              raw = angle(ps, w, h);
+            if (lm) {
+              function line(a, b, color, width) {
+                if (!(a?.visibility >= 0.65 && b?.visibility >= 0.65)) return;
+                ctx.strokeStyle = color;
+                ctx.lineWidth = width;
+                ctx.beginPath();
+                ctx.moveTo(a.x * w, a.y * h);
+                ctx.lineTo(b.x * w, b.y * h);
+                ctx.stroke();
+              }
+              PoseLandmarker.POSE_CONNECTIONS.forEach(({ start, end }) =>
+                line(lm[start], lm[end], "white", 2),
+              );
+              line(ps[0], ps[1], "#40ffcf", 6);
+              line(ps[1], ps[2], "#40ffcf", 6);
+              for (const p of ps) {
+                ctx.fillStyle = "#40ffcf";
+                ctx.beginPath();
+                ctx.arc(p.x * w, p.y * h, 7, 0, 7);
+                ctx.fill();
+              }
+            }
+            if (
+              raw === null ||
+              now - lastFrame > 350 ||
+              Math.abs(previous - raw) > 5
+            )
+              stable = null;
+            else stable ??= now;
+            previous = raw;
+            const m = engine.current;
+            if (state.running) {
+              m.sample(raw, elapsed());
+              if (m.value != null) {
+                state.min = Math.min(state.min ?? 180, m.value);
+                state.max = Math.max(state.max ?? 0, m.value);
+              }
+            }
+            display({
+              stamp: performance.now(),
+              ready: stable !== null && now - stable >= 700,
+              angle: state.running ? m.value : raw,
+              quality:
+                raw === null
+                  ? "Tracking unavailable"
+                  : Math.round(Math.min(...ps.map((p) => p.visibility)) * 100) +
+                    "% visibility",
+              latency: Math.round(latency),
+              fps: Math.round(1000 / (now - lastFrame)),
+            });
+            lastFrame = now;
+          }
+          frame = requestAnimationFrame(draw);
+        } catch (e) {
+          fail(e);
+        }
+      }
+      draw();
+    }
+    open().catch(fail);
+    function hidden() {
+      if (document.hidden && state.running) pause();
+    }
+    document.addEventListener("visibilitychange", hidden);
+    window.addEventListener("pagehide", end);
+    return () => {
+      end();
+      document.removeEventListener("visibilitychange", hidden);
+      window.removeEventListener("pagehide", end);
+    };
+  }, [device]);
+  const m = engine.current,
+    n = m?.events.length || 0;
+  return (
+    <section>
+      <h2>
+        {template.name} · {plan.side}
+      </h2>
+      <p>
+        {template.view} view · Keep {template.labels.toLowerCase()} visible.
+        Lighting, clothing, occlusion and rotation affect estimates.
+      </p>
+      <p>
+        {plan.instructions} {plan.restrictions}
+      </p>
+      <div className="live">
+        <div>
+          {mode !== "Summary" && (
+            <>
+              <div className="preview">
+                <video muted playsInline ref={video} />
+                <canvas ref={canvas} />
+              </div>
+              {device === null ? (
+                <button onClick={() => select("")}>Allow camera</button>
+              ) : (
+                <select
+                  aria-label="Camera"
+                  disabled={state.running}
+                  value={device}
+                  onChange={(e) => {
+                    display({});
+                    confirm(false);
+                    select(e.target.value);
+                  }}
+                >
+                  <option value="">Default camera</option>
+                  {devices.map((d) => (
+                    <option key={d.deviceId} value={d.deviceId}>
+                      {d.label}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <p>
+                {error || info.quality || "Waiting for camera"}{" "}
+                {info.fps && (
+                  <>
+                    {" "}
+                    · {info.fps} fps · {info.latency} ms inference
+                  </>
+                )}
+              </p>
+            </>
+          )}
+          {mode === "Summary" && (
+            <>
+              <h3>Session summary</h3>
+              <p>
+                {m.partial} incomplete · {m.lost.toFixed(1)} s tracking lost
+              </p>
+              <label>
+                Session comment
+                <textarea
+                  value={comment}
+                  onChange={(e) => note(e.target.value)}
+                />
+              </label>
+              <button
+                onClick={() =>
+                  save({
+                    token: state.token,
+                    started: state.started,
+                    ended: state.ended,
+                    parent: entry.id,
+                    events: m.events,
+                    seconds: state.elapsed,
+                    lost: m.lost,
+                    partial: m.partial,
+                    comment,
+                  })
+                }
+              >
+                Save results
+              </button>
+            </>
+          )}
+        </div>
+        <div>
+          <small>{mode}</small>
+          {state.min != null && (
+            <p>
+              Observed {state.min.toFixed(1)}° – {state.max.toFixed(1)}°
+            </p>
+          )}
+          <h2>
+            {mode === "Summary"
+              ? "Ended"
+              : info.angle == null
+                ? "—"
+                : Math.round(info.angle) + "° estimated"}
+          </h2>
+          <p>
+            Start {plan.origin}° → target {plan.target}° · hold {plan.hold || 0}{" "}
+            s
+          </p>
+          <h2>
+            {n} / {plan.reps * plan.sets} reps
+          </h2>
+          <p>
+            Set {Math.min(plan.sets, 1 + Math.floor(n / plan.reps))} of{" "}
+            {plan.sets} · {elapsed().toFixed(1)} s
+          </p>
+          {state.running ? (
+            <>
+              <h3>{m.phase}</h3>
+              <p>
+                {m.speed == null ? "—" : Math.round(m.speed)} °/s{" "}
+                {plan.speed && Math.abs(m.speed) > plan.speed
+                  ? "· Above speed target"
+                  : ""}
+              </p>
+              <button onClick={pause}>Pause</button>
+            </>
+          ) : (
+            mode !== "Summary" && (
+              <>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={confirmed}
+                    onChange={(e) => confirm(e.target.checked)}
+                  />{" "}
+                  Therapist confirms side and camera orientation
+                </label>
+                <p>
+                  {info.ready
+                    ? "Tracking stable"
+                    : "Waiting for stable tracking"}
+                </p>
+                <button
+                  disabled={!confirmed || !info.ready}
+                  onClick={() => {
+                    if (performance.now() - info.stamp > 350) {
+                      display({});
+                      return;
+                    }
+                    engine.current ??= new Motion(plan);
+                    state.started ??= new Date().toISOString();
+                    state.running = true;
+                    state.start = performance.now();
+                    set("Live");
+                  }}
+                >
+                  {m ? "Resume" : "Start"}
+                </button>
+              </>
+            )
+          )}
+          {m && mode !== "Summary" && (
+            <button className="danger" onClick={stop}>
+              Stop session
+            </button>
+          )}
+          {(!m || mode === "Summary") && (
+            <button className="light" onClick={close}>
+              {m ? "Discard results" : "Cancel"}
+            </button>
+          )}
+          <p>
+            For pain or dizziness, stop and alert the supervising clinician.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}

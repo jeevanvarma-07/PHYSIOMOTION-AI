@@ -1,0 +1,10 @@
+Static inspection unless explicitly verified. No reference application executed. Unverified rights preclude import.
+
+|Repository and commit|License|Implementation evidence and decision|
+|---|---|---|
+|https://github.com/onkar0127/PhysioBuddy 637512bed74ee3186d1db6c9351fe1fa26eedc9d|MIT|Django check, migrations and Vite build verified. models.py has clinic-linked profiles and completion flags. consumers.py calculates angles with hardcoded gates and accepts sockets without checking identity. CSRF exemptions in views.py. Low effort to retain ORM, isolate legacy endpoints.|
+|https://github.com/RifatXia/ScarletHacks26 445987d6d862f7c9759752824c7dd1b8581a2a15|MIT|PhysioBeat Python app/db session, goal and baseline entities, seed repCounting rules, React FeedbackPanel. Separate auth and video learner make direct adoption expensive. Implement versioned targets independently.|
+|https://github.com/Ravi-Kishan-Kumar/RehabSense e24209529713ca65ffbfb8f4548530ad93c7d555|unverified|React CameraPanel checks visibility at 0.35, Python report_service uses ReportLab. Independent PDF and stricter gates, avoid duplicate auth and chat integration.|
+|https://github.com/Arush-O7/PhysioAlign abd64d81473bc165af78934243b5e5e3672c13f4|unverified|TypeScript AIEngine and worker use video inference and world landmarks. Zero visibility excluded from low visibility predicate. Auth and access tests present. Medium complexity, defer worker pending profiling.|
+|https://github.com/Tanmay-Mirgal/Swasthya 4ae92fd16688e795b7281bc373e845f2c3ea746a|unverified|Next.js setup and live routes, useMovementSession hand and pose inference, movement signal and geometry tests. Separate desktop ticket auth, high integration cost. Independently test signal interruptions.|
+|https://github.com/DevRanbir/PhysioPulse f82906082b1a4381bc0ed687f4104264165edb2e|unverified|Pinned GitHub source inspection. FastAPI video uploads and React dashboard, src/api.py patient progress explicitly mocked and pose_detector.py has simulated fallback. Reject for privacy and integrity. No runtime verification.|

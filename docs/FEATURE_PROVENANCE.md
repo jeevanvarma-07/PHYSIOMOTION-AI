@@ -1,0 +1,7 @@
+|Feature|Reference|Rights|Integration|Contribution|Verification|
+|---|---|---|---|---|---|
+|Identity and clinic|PhysioBuddy models.py, admin.py, migrations|MIT|Adapt|Scoped access, archive and consent|Django tests|
+|Build|PhysioBuddy frontend Vite|MIT|Adapt|New entry, local fonts and assets|Build and Edge|
+|Exercise measurement|Google Tasks Vision|Apache-2.0 runtime, model separate|Package|Local gating, geometry, timed FSM|Synthetic and negative video|
+|Record history, analysis and reports|Original|Project|New|Entry links, charts, PDF|Django and Edge|
+|Other five projects|See comparison|No imports|Conceptual review|Independent implementation|Static only|

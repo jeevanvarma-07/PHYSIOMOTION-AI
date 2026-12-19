@@ -86,6 +86,8 @@ class DoctorProfile(models.Model):
 
 
 class PatientProfile(models.Model):
+    details = models.JSONField(default=dict, blank=True)
+    archived = models.BooleanField(default=False)
     """
     Model to store a patient's specific information.
     """
@@ -173,3 +175,26 @@ class Message(models.Model):
     content = models.TextField()
     is_read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
+
+class Entry(models.Model):
+    """Append-only clinical record. Revisions reference their immediate predecessor."""
+    patient = models.ForeignKey(PatientProfile, on_delete=models.PROTECT)
+    author = models.ForeignKey(User, on_delete=models.PROTECT)
+    kind = models.CharField(max_length=20)
+    created = models.DateTimeField(auto_now_add=True)
+    data = models.JSONField()
+    parent = models.ForeignKey("self", null=True, on_delete=models.PROTECT)
+    token = models.UUIDField(unique=True, null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["parent", "kind"],
+                                    condition=models.Q(kind="plan"), name="one_successor")
+        ]
+
+
+class Audit(models.Model):
+    actor = models.ForeignKey(User, null=True, on_delete=models.SET_NULL)
+    action = models.CharField(max_length=40)
+    subject = models.IntegerField(null=True)
+    created = models.DateTimeField(auto_now_add=True)

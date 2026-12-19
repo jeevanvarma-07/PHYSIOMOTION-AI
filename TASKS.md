@@ -1,0 +1,5 @@
+# Priority queue
+- Verify all three movements and both sides with a physical webcam, including occlusion, abrupt disconnect, permission denial and re-entry. Compare to independent annotations.
+- Address main-thread latency and long sessions. Add session reauthentication without losing unsaved results, user inactivity locking and unsaved-change prompts.
+- Add multi-exercise plan revisions, template administration, explicit schedules, adherence trends and configurable sorting.
+- Extend automated browser coverage through positive pose tracking, live controls and therapist review. Expand source audit, licensing and security review. Validate non-Latin PDF fonts and accessibility.

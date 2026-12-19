@@ -1,0 +1,216 @@
+import json
+
+from datetime import date, datetime
+from uuid import uuid4, UUID
+
+from django import forms
+from django.contrib.auth import authenticate, login, logout
+from django.core.cache import cache
+from django.db import transaction, IntegrityError
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
+from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_http_methods
+
+from .models import Audit, Entry, PatientProfile, User
+from .report import report
+
+
+def error(msg, status=400):
+    return JsonResponse({"error": msg}, status=status)
+
+
+def choice(*items):
+    return forms.ChoiceField(choices=[(v, v) for v in items])
+
+
+def note():
+    return forms.CharField(max_length=1500, required=False)
+
+
+class Patient(forms.Form):
+    name = forms.CharField(max_length=150)
+    dob = forms.DateField()
+    area = forms.CharField(max_length=100)
+    history = note()
+    condition = note()
+    goals = note()
+    notes = note()
+    consent = choice("Granted", "Pending", "Withdrawn")
+
+
+class Assessment(forms.Form):
+    area = forms.CharField(max_length=100)
+    discomfort = note()
+    mobility = note()
+    angle = forms.FloatField(min_value=0, max_value=360, required=False)
+    function = note()
+    strength = note()
+    restrictions = note()
+    notes = note()
+
+
+class Plan(forms.Form):
+    name = forms.CharField(max_length=100)
+    goals = forms.CharField(max_length=1000)
+    start = forms.DateField()
+    review = forms.DateField()
+    status = choice("Draft", "Active", "Paused", "Completed", "Archived")
+    exercise = choice("knee", "elbow", "shoulder")
+    side = choice("Left", "Right")
+    reps = forms.IntegerField(min_value=1, max_value=100)
+    sets = forms.IntegerField(min_value=1, max_value=10)
+    origin = forms.FloatField(min_value=0, max_value=180)
+    target = forms.FloatField(min_value=0, max_value=180)
+    hold = forms.FloatField(min_value=0, max_value=600, required=False)
+    speed = forms.FloatField(min_value=1, max_value=2000, required=False)
+    instructions = note()
+    restrictions = note()
+
+
+class Review(forms.Form):
+    outcome = choice("Reviewed", "Approved", "Needs follow-up")
+    notes = forms.CharField(max_length=1500)
+
+
+def number(v, upper):
+    if type(v) not in (int, float) or not 0 <= v <= upper:
+        raise ValueError
+    return v
+
+
+def measurement(d, plan):
+    duration = number(d["seconds"], 86400)
+    lost = number(d["lost"], duration)
+    partial = number(d["partial"], 10000)
+    reps = d["events"]
+    if not isinstance(reps, list) or len(reps) > plan["sets"] * plan["reps"] or not duration:
+        raise ValueError
+    started, ended = (datetime.fromisoformat(d[k]) for k in ("started", "ended"))
+    if not started.tzinfo or not ended.tzinfo or (ended - started).total_seconds() + .05 < duration:
+        raise ValueError
+    if type(partial) is not int:
+        raise ValueError
+    end = 0
+    cleaned = []
+    for r in reps:
+        row = {k: number(r[k], limit) for k, limit in dict(
+            min=180, max=180, peak=50000, mean=50000, out=duration,
+            hold=duration, back=duration, at=duration).items()}
+        elapsed = row["out"] + row["hold"] + row["back"]
+        if (row["at"] - end + 0.001 < elapsed or row["hold"] < (plan["hold"] or 0)
+                or row["min"] > min(plan["origin"], plan["target"])
+                or row["max"] < max(plan["origin"], plan["target"])
+                or row["mean"] > row["peak"] or row["hold"] < .1 or not row["out"] or not row["back"]):
+            raise ValueError
+        end = row["at"]
+        cleaned.append(row)
+    return dict(started=started.isoformat(), ended=ended.isoformat(), events=cleaned, seconds=duration, lost=lost, partial=partial,
+                comment=str(d.get("comment", ""))[:1000], model="Pose Lite 1",
+                algorithm="2D v1", completed=len(reps) == plan["sets"] * plan["reps"])
+
+
+@never_cache
+@ensure_csrf_cookie
+@require_http_methods(["GET", "POST"])
+def api(request, action):
+    try:
+        with transaction.atomic():
+            d = json.loads(request.body or b"{}")
+            if not isinstance(d, dict):
+                raise ValueError
+            return dispatch(request, action, d)
+    except (ValueError, KeyError, TypeError, OverflowError, IntegrityError):
+        return error("Invalid or duplicate record. Refresh and check the values.")
+
+
+def dispatch(request, action, d):
+    user = request.user
+    if (request.method == "GET") != (action in ("state", "report")):
+        return error("Method unavailable", 405)
+    if action == "login":
+        key = "attempts:" + request.META["REMOTE_ADDR"]
+        if cache.get(key, 0) >= 8:
+            return error("Try again in five minutes", 429)
+        account = authenticate(request, username=str(d["username"]), password=str(d["password"]))
+        if not account or not account.is_staff or not (
+                account.is_superuser or (account.is_doctor and getattr(
+                    getattr(account, "doctorprofile", None), "hospital_id", None))):
+            cache.add(key, 0, 300)
+            cache.incr(key)
+            Audit.objects.create(action="failed login")
+            return error("Check your sign-in details", 401)
+        login(request, account)
+        Audit.objects.create(actor=account, action="login")
+        return JsonResponse({})
+    if action == "logout":
+        logout(request)
+        return JsonResponse({})
+    if not user.is_authenticated:
+        return JsonResponse({"user": None}) if action == "state" else error("Sign in", 401)
+    if user.is_superuser and action == "state":
+        return JsonResponse(dict(user=user.username, admin=True))
+    doctor = getattr(user, "doctorprofile", None)
+    if not user.is_doctor or not doctor or not doctor.hospital_id:
+        return error("Requires a therapist assigned to a clinic", 403)
+    patients = PatientProfile.objects.filter(doctor=doctor, hospital=doctor.hospital)
+    if action == "state":
+        return JsonResponse(dict(user=user.username, clinic=doctor.hospital.name,
+            patients=[dict({"name": p.user.get_full_name() or p.user.username, "area": "", "consent": "Pending"}, id=p.pk, archived=p.archived, **p.details) for p in patients.order_by("-pk")],
+            entries=list(Entry.objects.filter(patient__in=patients).order_by("-pk").values(
+                "id", "patient_id", "kind", "created", "parent_id", "data", "author__username"))))
+    if action == "report":
+        p = get_object_or_404(patients, pk=int(request.GET["patient"]))
+        Audit.objects.create(actor=user, action=action, subject=p.pk)
+        return report(p)
+    if action not in ("patient", "archive", "assessment", "plan", "session", "review"):
+        return error("Unknown command")
+    p = None
+    if action != "patient" or d.get("patient"):
+        p = get_object_or_404(patients, pk=int(d["patient"]))
+    parent = None
+    token = None
+    if action == "archive":
+        p.archived = not p.archived
+        p.save(update_fields=["archived"])
+        data = {"archived": p.archived}
+    else:
+        if p and p.archived:
+            return error("Restore patient first")
+        if action in ("session", "review") or (action == "plan" and d.get("parent")):
+            parent = get_object_or_404(Entry, pk=int(d["parent"]), patient=p,
+                                       kind="session" if action == "review" else "plan")
+            if action != "review" and Entry.objects.filter(parent=parent, kind="plan").exists():
+                return error("Plan changed. Refresh before continuing.")
+        if action == "session":
+            if (p.details.get("consent") != "Granted" or parent.data["status"] != "Active"
+                    or parent.data["start"] > date.today().isoformat()):
+                return error("Requires consent and an active plan")
+            token = UUID(str(d["token"]))
+            data = measurement(d, parent.data)
+        else:
+            form = dict(patient=Patient, assessment=Assessment, plan=Plan, review=Review)[action](d)
+            if not form.is_valid():
+                return error(form.errors.as_text())
+            data = json.loads(json.dumps(form.cleaned_data, default=str))
+        if action == "patient":
+            if data["dob"] > date.today().isoformat():
+                return error("Birth date must not be in the future")
+            if not p:
+                account = User.objects.create_user(uuid4().hex, password=None, is_active=False)
+                p = PatientProfile(user=account, doctor=doctor, hospital=doctor.hospital)
+            p.user.first_name = data["name"]
+            p.user.save()
+            p.details = data
+            p.date_of_birth = data["dob"]
+            p.save()
+        if action == "plan":
+            direction = -1 if data["exercise"] == "elbow" else 1
+            if (data["target"] - data["origin"]) * direction < 5 or data["review"] < data["start"]:
+                return error("Check dates and direction. Separate thresholds by at least 5°.")
+            data.update(version=parent.data["version"] + 1 if parent else 1, template=1)
+    entry = Entry.objects.create(patient=p, author=user, kind=action, data=data,
+                                 parent=parent, token=token)
+    Audit.objects.create(actor=user, action=action, subject=p.pk)
+    return JsonResponse({"patient": p.pk, "id": entry.pk})

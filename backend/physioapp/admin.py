@@ -54,3 +54,17 @@ class AssignedExerciseAdmin(admin.ModelAdmin):
 @admin.register(Message)
 class MessageAdmin(admin.ModelAdmin):
     list_display = ('id', 'patient', 'doctor', 'content', 'is_read', 'created_at')
+
+from .models import Audit
+
+@admin.register(Audit)
+class AuditAdmin(admin.ModelAdmin):
+    list_display = ("created", "actor", "action", "subject")
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    has_add_permission = has_change_permission
+    has_delete_permission = has_change_permission
+
+admin.site.has_permission = lambda request: request.user.is_active and request.user.is_superuser
