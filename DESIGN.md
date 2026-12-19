@@ -36,3 +36,5 @@ Use ink behind the figure, teal for actions and mint for the measured joints. Re
 
 ## Session history
 Use elapsed active time for the rep timeline. Show movement, hold and return durations in text as well as color. A gap only means that no completed rep occupies that interval. Report tracking loss separately.
+
+The patient view puts the current exercise, instructions and camera controls before recent totals. Keep the patient list and review flags in the therapist workspace.

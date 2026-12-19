@@ -1,0 +1,126 @@
+.portalNav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px max(16px, calc((100vw - 1050px) / 2));
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.portal main {
+  max-width: 1100px;
+  padding: 28px 25px 60px;
+}
+.portal header p {
+  margin: 4px 0;
+}
+.portal .controls p {
+  margin: 0 0 14px;
+  white-space: pre-wrap;
+}
+.portal .controls strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.portalAccess {
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding-top: 6px;
+}
+.handover {
+  background: var(--paper);
+  padding: 14px 20px;
+  margin: 12px 0;
+  max-width: 540px;
+  border-left: 3px solid var(--accent);
+}
+.handover input {
+  font-family: var(--mono);
+}
+.revoke {
+  color: #9f2532;
+}
+.portalLink,
+.login .portalLink:not(.motionControl) {
+  background: white;
+  color: var(--accent);
+  justify-content: center;
+  padding: 12px 4px;
+  margin: 8px 0 0;
+}
+.portalLink:hover,
+.login .portalLink:hover {
+  text-decoration: underline;
+}
+.login form:has(+ .portalLink) {
+  margin-bottom: 0;
+}
+.login .portalLink + footer {
+  margin-top: 20px;
+}
+.patientLog {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.patientLog li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  gap: 12px;
+}
+.patientLog li + li {
+  border-top: 1px solid var(--line);
+}
+.patientLog time {
+  font-size: 13px;
+  color: #48636a;
+}
+.patientLog span {
+  font: 500 14px/1.6 var(--mono);
+  text-align: right;
+  flex: none;
+}
+.portal [role="status"] {
+  padding: 12px 16px;
+  background: #dcf1eb;
+  color: #064e46;
+}
+@media (max-width: 600px) {
+  .portal main {
+    padding: 14px 16px 40px;
+  }
+  .portalNav .brand {
+    font-size: 18px;
+  }
+  .portalNav .quiet {
+    font-size: 14px;
+  }
+  .patientLog li {
+    padding: 12px;
+  }
+  .portal .controls {
+    padding-bottom: 16px;
+  }
+  .portalNav {
+    gap: 4px;
+  }
+}
+
+@media (max-width: 700px) {
+  .login article .motionControl {
+    transform: none;
+  }
+  .activating article {
+    display: block;
+  }
+  .activating article > div:not(.brand) {
+    display: none;
+  }
+  .activating main {
+    padding-top: 20px;
+  }
+}

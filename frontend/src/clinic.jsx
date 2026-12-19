@@ -20,6 +20,7 @@ import "@fontsource/ibm-plex-sans/latin-600.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import { Study, Timing } from "./Movement";
 import { Quality, PersonalBaseline } from "./Quality";
+import { Access, Activation, PatientPortal } from "./Portal";
 import Lab from "./Lab";
 import "./clinic.css";
 import "./lab.css";
@@ -133,6 +134,13 @@ function Form({ kind, initial = {}, submit, cancel }) {
               ) : (
                 <input
                   name={k}
+                  autoComplete={
+                    kind === "login"
+                      ? k === "password"
+                        ? "current-password"
+                        : "username"
+                      : undefined
+                  }
                   defaultValue={initial[k] ?? ""}
                   required={required}
                   type={type}
@@ -179,9 +187,10 @@ function Brand() {
     </div>
   );
 }
-function Login({ submit, error }) {
+function Login({ submit, activate, error, clear }) {
+  const [joining, join] = useState(false);
   return (
-    <div className="login">
+    <div className={joining ? "login activating" : "login"}>
       <article>
         <Brand />
         <Study />
@@ -193,10 +202,35 @@ function Login({ submit, error }) {
       <main>
         <div>
           <small>Motion Lab</small>
-          <h1>Clinic sign in</h1>
-          <p>Sign in with your therapist or administrator account.</p>
+          <h1>{joining ? "Activate patient account" : "Sign in"}</h1>
+          <p>
+            {joining
+              ? "Use the invitation from your therapist."
+              : "Use your patient, therapist or administrator account."}
+          </p>
           {error && <p role="alert">{error}</p>}
-          <Form kind="login" submit={submit} />
+          {joining ? (
+            <Activation
+              activate={activate}
+              cancel={() => {
+                clear();
+                join(false);
+              }}
+            />
+          ) : (
+            <>
+              <Form kind="login" submit={submit} />
+              <button
+                className="portalLink"
+                onClick={() => {
+                  clear();
+                  join(true);
+                }}
+              >
+                Activate patient account
+              </button>
+            </>
+          )}
           <footer>
             <ShieldCheck />
             Video stays on this device
@@ -284,6 +318,9 @@ function App() {
       const result = data ? await request(action, data) : {};
       const fresh = await request("state");
       update(fresh);
+      if (fresh.role === "patient") {
+        return result;
+      }
       if (result.patient)
         go(
           "Patients",
@@ -300,10 +337,38 @@ function App() {
       warn(e.message);
     }
   }
+  async function refresh() {
+    try {
+      const fresh = await request("state");
+      update(fresh);
+      warn("");
+      return true;
+    } catch (e) {
+      warn(e.message);
+    }
+  }
   useEffect(() => {
     run();
   }, []);
-  if (!db?.user) return <Login submit={(d) => run("login", d)} error={error} />;
+  if (!db?.user)
+    return (
+      <Login
+        submit={(d) => run("login", d)}
+        activate={(d) => run("activate", d)}
+        clear={() => warn("")}
+        error={error}
+      />
+    );
+  if (db.role === "patient")
+    return (
+      <PatientPortal
+        db={db}
+        run={run}
+        error={error}
+        refresh={refresh}
+        brand={<Brand />}
+      />
+    );
   if (db.admin)
     return (
       <main>
@@ -391,7 +456,8 @@ function App() {
     return (
       <section key={e.id}>
         <small>
-          {date(e)} · {reviews(e)[0]?.data.outcome || "Awaiting review"}
+          {date(e)} · {d.source || "Therapist"} ·{" "}
+          {reviews(e)[0]?.data.outcome || "Awaiting review"}
         </small>
         <h3>
           {person(e).name} · {templates[plan.exercise].name} · {plan.side}
@@ -577,7 +643,11 @@ function App() {
             </div>
             {tab === "Overview" && (
               <section>
-                <Details data={p} />
+                <Details
+                  data={Object.fromEntries(
+                    Object.entries(p).filter(([k]) => k !== "portalStatus"),
+                  )}
+                />
                 {!p.archived && (
                   <button onClick={() => edit({ kind: "patient" })}>
                     Edit patient
@@ -589,6 +659,12 @@ function App() {
                 >
                   {p.archived ? "Restore" : "Archive"}
                 </button>
+                <Access
+                  key={p.id}
+                  patient={p}
+                  request={request}
+                  refresh={refresh}
+                />
               </section>
             )}
             {tab === "Assessments" && (

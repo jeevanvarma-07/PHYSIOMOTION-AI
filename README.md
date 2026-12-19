@@ -12,6 +12,15 @@ Open http://127.0.0.1:8000 and sign in as demo.therapist or demo.admin using the
 
 Select Patients → Sample Patient → Plans → Start session. Allow camera, confirm orientation and side, then wait for the indicated joints to stabilize. Stop to review the summary and explicitly save. The participant stays under supervision on the same machine. Use History to review, Progress to compare sessions, Reports to download a PDF. Never enter real patient data.
 
+## Try patient sign-in
+
+1. As demo.therapist, open Patients → Sample Patient → Overview. Choose Invite patient and copy the username and single-use code.
+2. Sign out. Select Activate patient account and enter the username, code and a new password within 15 minutes.
+3. Choose a current exercise. If none appears, ask the therapist to assign an active plan with a start date of today or earlier. Keep the therapist present for camera sessions.
+4. Stop and save the session. Sign out and return as the therapist to review History. To disable patient sign-in, choose Revoke access on Overview.
+
+The account works on this installation. A phone at home cannot connect to the clinic computer through its localhost address.
+
 ## Empty installation
 Start with ./scripts/start.ps1 -CreateAdmin once, then ./scripts/start.ps1 for subsequent starts. In Administration create a hospital with the administrator as owner, a separate active staff user without superuser or hospital-admin flags, and a Doctor Profile linking that user to the hospital. Fill qualification and speciality. Sign out and sign in as that therapist. Register a synthetic patient, record an assessment, grant test consent and create an active plan with start date today or earlier. Each plan contains one exercise. Multiple plans can be active.
 

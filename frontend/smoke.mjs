@@ -201,6 +201,31 @@ try {
   await click("Record review");
   await form({ outcome: "Approved", notes: "Synthetic review" }, "Save review");
   await page.getByText(/synthetic · Approved/).waitFor();
+  await click("Overview");
+  await click("Invite patient");
+  const username = await page.getByLabel("Patient username").inputValue();
+  const code = await page.getByLabel("Invitation code").inputValue();
+  const patientPassword = randomUUID();
+  await click("Sign out");
+  await click("Activate patient account");
+  await checkLayout("activation");
+  await form(
+    {
+      username,
+      code,
+      password: patientPassword,
+      confirmation: patientPassword,
+    },
+    "Activate account",
+  );
+  await page.getByText("My exercises").waitFor();
+  await checkLayout("portal");
+  await click("Refresh plans");
+  await page.getByText("Plans refreshed.").waitFor();
+  assert.equal(await page.getByText("Revise plan").count(), 0);
+  await click("Sign out");
+  await form({ username, password: patientPassword }, "Sign in");
+  await page.getByText("My exercises").waitFor();
   // Edge-only pose provider for a positive UI test, after real WASM rejected a blank stream.
   // Intercept the test server response in memory. The production files are untouched.
   await page.route("http://127.0.0.1:8127/assets/*.js", async (route) => {
@@ -222,7 +247,7 @@ try {
       return { landmarks: poses };
     };
   }, fixture("normal").frames);
-  await click("Start session");
+  await click("Set up camera");
   await click("Allow camera");
   await page.getByRole("checkbox").check();
   await click("Start");
@@ -233,9 +258,28 @@ try {
     .getByText("2 / 2 reps", { exact: true })
     .waitFor({ timeout: 25000 });
   await click("Stop session");
-  await page.getByText(/Above 10° in reps 2/).waitFor();
+  await page.getByText("Session summary").waitFor();
+  assert.equal(await page.getByText(/Above 10°/).count(), 0);
+  await page.getByLabel("Session comment").fill("Portal replay");
   await click("Save results");
-  await page.getByText("Tracking record").first().waitFor();
+  await page.getByRole("status").waitFor();
+  await page
+    .locator(".patientLog")
+    .getByText(/2 \/ 2 reps/)
+    .first()
+    .waitFor();
+  await click("Sign out");
+  await form({ username: "synthetic", password }, "Sign in");
+  await click("Session history");
+  await page
+    .getByText(/Patient portal/)
+    .first()
+    .waitFor();
+  const portalEntry = page
+    .locator("section")
+    .filter({ hasText: "Portal replay" });
+  await portalEntry.getByText("Tracking record").waitFor();
+  await portalEntry.getByText(/Above 10° in reps 2/).waitFor();
   await page.unroute("http://127.0.0.1:8127/assets/*.js");
   console.log("Synthetic landmark replay passed live controls and save");
   await page.reload();
@@ -295,6 +339,13 @@ try {
     page.getByText("Download PDF").click(),
   ]);
   assert.equal(await pdf.failure(), null);
+  await click("Overview");
+  page.once("dialog", (dialog) => dialog.accept());
+  await click("Revoke access");
+  await page.getByText("Patient sign-in · Off").waitFor();
+  console.log(
+    "Patient invitation, activation, sign-in, session, therapist review and revocation passed",
+  );
   console.log("Synthetic workflow passed");
 } finally {
   await browser?.close();

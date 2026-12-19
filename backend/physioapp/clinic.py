@@ -15,6 +15,7 @@ from django.views.decorators.http import require_http_methods
 
 from .models import Audit, Entry, PatientProfile, User
 from .report import report
+from . import portal
 
 
 def error(msg, status=400):
@@ -155,14 +156,17 @@ def dispatch(request, action, d):
     user = request.user
     if (request.method == "GET") != (action in ("state", "report")):
         return error("Method unavailable", 405)
+    if action == "activate":
+        return portal.activate(request, d)
     if action == "login":
         key = "attempts:" + request.META["REMOTE_ADDR"]
         if cache.get(key, 0) >= 8:
             return error("Try again in five minutes", 429)
         account = authenticate(request, username=str(d["username"]), password=str(d["password"]))
-        if not account or not account.is_staff or not (
-                account.is_superuser or (account.is_doctor and getattr(
-                    getattr(account, "doctorprofile", None), "hospital_id", None))):
+        if not account or not (
+                (account.is_staff and account.is_superuser)
+                or (account.is_doctor and getattr(getattr(account, "doctorprofile", None), "hospital_id", None))
+                or portal.current_grant(account)) :
             cache.add(key, 0, 300)
             cache.incr(key)
             Audit.objects.create(action="failed login")
@@ -177,15 +181,33 @@ def dispatch(request, action, d):
         return JsonResponse({"user": None}) if action == "state" else error("Sign in", 401)
     if user.is_superuser and action == "state":
         return JsonResponse(dict(user=user.username, admin=True))
+    if not user.is_staff:
+        grant = portal.current_grant(user)
+        if not grant:
+            logout(request)
+            return error("Patient access has ended.", 403)
+        if action == "state":
+            return portal.patient_state(grant)
+        if action != "session":
+            return error("Patient accounts can only submit assigned sessions.", 403)
+        p = grant.patient
+        if d.get("patient") != p.pk:
+            return error("This patient is not assigned to your account.", 403)
+        parent = get_object_or_404(Entry, pk=int(d["parent"]), patient=p,
+                                   kind="plan", author=grant.doctor.user)
+        return save_session(p, user, parent, d)
     doctor = getattr(user, "doctorprofile", None)
     if not user.is_doctor or not doctor or not doctor.hospital_id:
         return error("Requires a therapist assigned to a clinic", 403)
     patients = PatientProfile.objects.filter(doctor=doctor, hospital=doctor.hospital)
     if action == "state":
         return JsonResponse(dict(user=user.username, clinic=doctor.hospital.name,
-            patients=[dict({"name": p.user.get_full_name() or p.user.username, "area": "", "consent": "Pending"}, id=p.pk, archived=p.archived, **p.details) for p in patients.order_by("-pk")],
+            patients=[dict({"name": p.user.get_full_name() or p.user.username, "area": "", "consent": "Pending"}, id=p.pk, archived=p.archived, portalStatus=portal.status(p), **p.details) for p in patients.select_related("user", "portalaccess__doctor__user", "portalaccess__patient__user").order_by("-pk")],
             entries=list(Entry.objects.filter(patient__in=patients).order_by("-pk").values(
                 "id", "patient_id", "kind", "created", "parent_id", "data", "author__username"))))
+    if action in ("invite", "revoke"):
+        p = get_object_or_404(patients.select_for_update(), pk=int(d["patient"]))
+        return portal.manage(p, user, action)
     if action == "report":
         p = get_object_or_404(patients, pk=int(request.GET["patient"]))
         Audit.objects.create(actor=user, action=action, subject=p.pk)
@@ -199,6 +221,8 @@ def dispatch(request, action, d):
     token = None
     if action == "archive":
         p.archived = not p.archived
+        if p.archived:
+            portal.revoke(p, user)
         p.save(update_fields=["archived"])
         data = {"archived": p.archived}
     else:
@@ -210,11 +234,7 @@ def dispatch(request, action, d):
             if action != "review" and Entry.objects.filter(parent=parent, kind="plan").exists():
                 return error("Plan changed. Refresh before continuing.")
         if action == "session":
-            if (p.details.get("consent") != "Granted" or parent.data["status"] != "Active"
-                    or parent.data["start"] > date.today().isoformat()):
-                return error("Requires consent and an active plan")
-            token = UUID(str(d["token"]))
-            data = measurement(d, parent.data)
+            return save_session(p, user, parent, d)
         else:
             form = dict(patient=Patient, assessment=Assessment, plan=Plan, review=Review)[action](d)
             if not form.is_valid():
@@ -228,6 +248,8 @@ def dispatch(request, action, d):
                 p = PatientProfile(user=account, doctor=doctor, hospital=doctor.hospital)
             p.user.first_name = data["name"]
             p.user.save()
+            if data["consent"] != "Granted":
+                portal.revoke(p, user)
             p.details = data
             p.date_of_birth = data["dob"]
             p.save()
@@ -240,3 +262,17 @@ def dispatch(request, action, d):
                                  parent=parent, token=token)
     Audit.objects.create(actor=user, action=action, subject=p.pk)
     return JsonResponse({"patient": p.pk, "id": entry.pk})
+
+def save_session(patient, actor, parent, payload):
+    if (patient.archived or patient.details.get("consent") != "Granted"
+            or parent.data["status"] != "Active"
+            or parent.data["start"] > date.today().isoformat()):
+        return error("Requires consent and an active plan")
+    if Entry.objects.filter(parent=parent, kind="plan").exists():
+        return error("Plan changed. Refresh before continuing.")
+    data = measurement(payload, parent.data)
+    data["source"] = "Therapist" if actor.is_staff else "Patient portal"
+    entry = Entry.objects.create(patient=patient, author=actor, kind="session", data=data,
+                                 parent=parent, token=UUID(str(payload["token"])))
+    Audit.objects.create(actor=actor, action="session", subject=patient.pk)
+    return JsonResponse({"patient": patient.pk, "id": entry.pk})

@@ -5,3 +5,5 @@ SQLite, downloaded PDFs and the local key require OS file protections and encryp
 ## Offline snapshot
 On PowerShell 7 with the server stopped, use ./scripts/snapshot.ps1 -Demo -File ./sample.pmbackup. Omit -Demo for local db.sqlite3. Applies only to the default SQLite filenames. The utility makes a checked SQLite copy, clears active sessions and encrypts with Windows current-user DPAPI. Protect the Windows profile. This is not portable recovery across accounts. Use trusted backups only.
 For restore, preserve the old database and sidecars separately first. Add -Restore with the same file, mode, Windows user and machine. Existing destination files are refused. Run migrations and verify counts and access before use. Only the trusted OS operator should have filesystem access.
+
+Patient activation requires an invitation from the assigned therapist. Codes expire after 15 minutes. Reissuing a pending code invalidates the previous one. Revocation, archiving and consent withdrawal disable portal access. Check grants after restoring a backup because a snapshot may predate a revocation.

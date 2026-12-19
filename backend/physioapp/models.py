@@ -198,3 +198,12 @@ class Audit(models.Model):
     action = models.CharField(max_length=40)
     subject = models.IntegerField(null=True)
     created = models.DateTimeField(auto_now_add=True)
+
+
+class PortalAccess(models.Model):
+    """Explicit patient access tied to the granting doctor and clinic."""
+    patient = models.OneToOneField(PatientProfile, on_delete=models.CASCADE)
+    doctor = models.ForeignKey(DoctorProfile, on_delete=models.CASCADE)
+    hospital = models.ForeignKey(Hospital, on_delete=models.CASCADE)
+    issued = models.DateTimeField(auto_now=True)
+    activated = models.DateTimeField(null=True)

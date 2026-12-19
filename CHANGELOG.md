@@ -6,3 +6,6 @@
 Redesigned clinic sign-in, navigation, dashboard, patient screens and exercise library. Added original animated diagrams, mobile camera controls, local session date filtering and per-rep timing comparisons.
 Added the Motion Lab workspace, responsive roster, recorded rep timeline and local IBM Plex fonts. Configured task-specific Codex skills and recorded the design selection.
 Added tracking exclusion reasons, torso-change estimates, approved-session comparisons and an offline replay evaluator. Updated history, progress and the PDF. Older records remain readable.
+
+## Local patient portal
+Therapists can invite patients and revoke access. Patients can set a password, view current exercises, save supervised sessions and review recent totals. Apply migration 0003 before starting this build.

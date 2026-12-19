@@ -5,7 +5,13 @@ import { TrackingGate, trackingStats, recordFrame, reasons } from "./tracking";
 import { Quality } from "./Quality";
 import { FilesetResolver, PoseLandmarker } from "@mediapipe/tasks-vision";
 
-export default function Camera({ entry, close, save }) {
+export default function Camera({
+  entry,
+  close,
+  save,
+  patientMode = false,
+  saving = false,
+}) {
   const plan = entry.data,
     template = templates[plan.exercise];
   const video = useRef(),
@@ -254,11 +260,18 @@ export default function Camera({ entry, close, save }) {
           {mode === "Summary" && (
             <>
               <h3>Session summary</h3>
-              <Quality
-                tracking={state.tracking}
-                events={m.events}
-                plan={plan}
-              />
+              {patientMode ? (
+                <p>
+                  Save this session to share your results and comment with your
+                  therapist.
+                </p>
+              ) : (
+                <Quality
+                  tracking={state.tracking}
+                  events={m.events}
+                  plan={plan}
+                />
+              )}
               <p>
                 {m.partial} incomplete · {m.lost.toFixed(1)} s tracking lost
               </p>
@@ -270,6 +283,7 @@ export default function Camera({ entry, close, save }) {
                 />
               </label>
               <button
+                disabled={saving}
                 onClick={() =>
                   save({
                     token: state.token,
@@ -285,7 +299,7 @@ export default function Camera({ entry, close, save }) {
                   })
                 }
               >
-                Save results
+                {saving ? "Saving…" : "Save results"}
               </button>
             </>
           )}
@@ -345,7 +359,9 @@ export default function Camera({ entry, close, save }) {
                     checked={confirmed}
                     onChange={(e) => confirm(e.target.checked)}
                   />{" "}
-                  Therapist confirms side and camera orientation
+                  {patientMode
+                    ? "My therapist has checked my side and camera view"
+                    : "Therapist confirms side and camera orientation"}
                 </label>
                 <p>
                   {info.ready
@@ -380,7 +396,14 @@ export default function Camera({ entry, close, save }) {
             </div>
           )}
           {(!m || mode === "Summary") && (
-            <button className="light" onClick={close}>
+            <button
+              className="light"
+              disabled={saving}
+              onClick={() => {
+                if (!m || window.confirm("Discard this unsaved session?"))
+                  close();
+              }}
+            >
               {m ? "Discard results" : "Cancel"}
             </button>
           )}

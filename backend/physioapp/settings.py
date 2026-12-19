@@ -163,3 +163,6 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 500000
 
 if os.getenv("PM_DEMO") == "1":
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "demo.sqlite3"}}
+
+# Expiry for the one-time patient account activation token.
+PASSWORD_RESET_TIMEOUT = 900
