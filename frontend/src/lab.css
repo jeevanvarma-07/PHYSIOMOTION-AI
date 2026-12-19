@@ -1,0 +1,666 @@
+/* Shared instrument cabinet and type */
+body {
+  font-synthesis: none;
+}
+h1,
+h2,
+h3,
+.brand {
+  letter-spacing: -0.026em;
+}
+.brand b {
+  font-weight: 500;
+}
+small,
+.labMeta,
+.viewHead,
+.viewFoot,
+.elapsed,
+.bars span,
+.notice,
+.controls dd,
+.rosterHead span {
+  font-family: var(--mono);
+  font-weight: 500;
+}
+aside {
+  padding-inline: clamp(18px, 3vw, 56px);
+  min-height: 66px;
+}
+nav button,
+aside footer button {
+  min-height: 66px;
+  font-size: 15px;
+}
+nav button.selected {
+  background: white;
+}
+article,
+.movementView,
+.setupGuide,
+.study {
+  background-color: var(--ink);
+  color: #f3f8fa;
+}
+article .brand svg,
+article .brand b {
+  color: #98e4d3;
+}
+article p {
+  color: #bcdbda;
+}
+article .study,
+.movementView .study {
+  background: transparent;
+}
+article .study {
+  width: min(95%, 80vh);
+}
+article h2 {
+  font-size: clamp(20px, 2vw, 32px);
+}
+.study {
+  border-radius: 6px;
+}
+.study .motionControl {
+  color: #ecfffd;
+  background: #123740;
+  border: 1px solid #729397;
+}
+.study .motionControl:hover {
+  background: #21515c;
+}
+.study .axis {
+  stroke: #adffdb;
+}
+.login h1 {
+  font-size: clamp(34px, 4vw, 50px);
+}
+.login button:not(.motionControl) {
+  padding: 14px 18px;
+  font-size: 16px;
+}
+.login small {
+  color: var(--accent);
+}
+.notice {
+  font-size: 12px;
+}
+.setupGuide span {
+  color: #d3eae9;
+}
+.library section {
+  display: grid;
+  grid-template-columns: minmax(220px, 32%) 1fr;
+  align-items: center;
+  gap: clamp(20px, 4vw, 60px);
+  padding: 18px 32px 18px 18px;
+}
+.library section h2 {
+  font-size: clamp(23px, 2vw, 32px);
+  margin-top: 8px;
+}
+.library .study {
+  max-height: 220px;
+}
+.labMain {
+  max-width: none;
+  width: 100%;
+  padding: 0;
+}
+.lab {
+  display: grid;
+  grid-template-columns: clamp(260px, 21vw, 350px) minmax(0, 1fr);
+  min-height: calc(100dvh - 67px);
+}
+.roster {
+  background: white;
+  border-right: 1px solid var(--line);
+  padding: 30px 20px;
+  min-width: 0;
+}
+.rosterHead,
+.patientHeading,
+.labMeta,
+.viewHead,
+.viewFoot,
+.traceTop,
+.traceInfo,
+.elapsed div,
+.controls dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rosterHead h2,
+.traceTop h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.rosterHead span {
+  color: #426269;
+}
+.finder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #b5cacc;
+  padding-inline: 10px;
+  border-radius: 5px;
+  margin: 18px 0;
+}
+.finder input[type="search"] {
+  margin: 0;
+  border: 0;
+  padding: 10px 0;
+  font-weight: 400;
+  background: none;
+  outline: none;
+}
+.finder:focus-within {
+  outline: 2px solid var(--accent);
+}
+.people {
+  max-height: 55dvh;
+  overflow: auto;
+  margin: 0 -6px 14px;
+}
+.people button,
+.quiet,
+.add {
+  background: transparent;
+  color: var(--accent);
+}
+.people button {
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  padding: 13px 9px;
+  color: var(--ink);
+  gap: 10px;
+}
+.people button svg {
+  margin-left: auto;
+  width: 16px;
+}
+.people small {
+  display: block;
+  font: 400 13px var(--display);
+  text-transform: none;
+  letter-spacing: 0;
+  color: #416169;
+  margin-top: 2px;
+}
+.people button[aria-pressed="true"] {
+  background: #dcf1eb;
+  color: #064e46;
+}
+.people button:hover,
+.quiet:hover,
+.add:hover {
+  background: #eaf6f3;
+}
+.initials {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ecf1f4;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  font-size: 13px;
+}
+.people button[aria-pressed="true"] .initials {
+  background: var(--accent);
+  color: white;
+}
+.add {
+  border: 1px solid #afc9c6;
+  width: 100%;
+}
+.bench {
+  width: 100%;
+  max-width: 1320px;
+  min-width: 0;
+  margin-inline: auto;
+  padding: 30px clamp(22px, 3.4vw, 65px) 52px;
+}
+.labMeta {
+  font-size: 12px;
+  color: #4d696f;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.patientHeading {
+  margin: 16px 0 20px;
+  flex-wrap: wrap;
+}
+.patientHeading h1 {
+  margin: 0 0 5px;
+  font-size: clamp(28px, 2.6vw, 38px);
+  overflow-wrap: anywhere;
+}
+.patientHeading span,
+.traceInfo {
+  font-size: 14px;
+  color: #466068;
+}
+.quiet {
+  padding: 8px 10px;
+  min-height: 40px;
+}
+.bench > h1 {
+  margin: 16px 0 24px;
+}
+.station {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(288px, 1fr);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.movementView {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  background-color: var(--ink);
+}
+.viewHead,
+.viewFoot {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #b7d6d6;
+  padding: 17px 22px;
+}
+.viewHead span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #effffa;
+}
+.viewHead svg {
+  width: 18px;
+  height: 18px;
+  color: #90edd1;
+}
+.viewFoot {
+  padding-top: 10px;
+}
+.viewFoot span {
+  color: #8ae5ca;
+}
+.movementView .study {
+  width: 100%;
+  height: clamp(265px, 23vw, 385px);
+}
+.movementView .study:before {
+  display: none;
+}
+.movementView .motionControl {
+  right: 20px;
+  bottom: 6px;
+}
+.controls {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(18px, 2vw, 36px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.controls small {
+  font-size: 12px;
+}
+.controls h2 {
+  font-size: clamp(23px, 1.9vw, 32px);
+  margin: 14px 0 6px;
+}
+.controls .planName {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.controls dl {
+  display: block;
+  width: 100%;
+  margin: 12px 0 16px;
+}
+.controls dl div {
+  padding: 8px 0;
+  border-bottom: 1px solid #e2ebec;
+}
+.controls dt {
+  font-size: 14px;
+}
+.controls dd {
+  margin: 0;
+  font-size: 14px;
+  text-align: right;
+}
+.controls .begin {
+  width: 100%;
+  min-height: 48px;
+  font-size: 16px;
+}
+.controls .quiet {
+  align-self: center;
+  margin-top: 6px;
+}
+.trace {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 22px 26px;
+  margin-top: 20px;
+}
+.traceTop,
+.traceInfo {
+  flex-wrap: wrap;
+}
+.traceTop select {
+  font-size: 14px;
+  max-width: 100%;
+  width: auto;
+  margin: 0;
+  padding: 8px;
+}
+.noTrace {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #55757d;
+  margin-top: 12px;
+}
+.noTrace svg {
+  flex: none;
+}
+.noTrace p {
+  margin: 0;
+}
+.traceInfo {
+  margin: 15px 0 0;
+}
+.trace .timing {
+  margin: 16px 0 6px;
+  padding: 0;
+  background: white;
+}
+.trace .timing h3 {
+  font-size: 17px;
+}
+.elapsed svg {
+  width: 100%;
+  height: 36px;
+  display: block;
+  background: var(--paper);
+}
+.elapsed div {
+  font-size: 12px;
+  color: #45666c;
+  margin: 4px 0 20px;
+}
+.clinicLog {
+  margin: 16px 0;
+}
+.clinicLog summary {
+  font-weight: 600;
+  padding-block: 8px;
+}
+.clinicLog .row {
+  padding-inline: 15px;
+}
+.comparison {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+}
+@media (max-width: 1100px) {
+  .bench {
+    padding: 22px 18px;
+  }
+  .lab {
+    grid-template-columns: 222px minmax(0, 1fr);
+  }
+  .roster {
+    padding-inline: 14px;
+  }
+  .people button {
+    font-size: 14px;
+  }
+  .initials {
+    width: 30px;
+    height: 30px;
+  }
+  .viewHead,
+  .viewFoot {
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 990px) {
+  aside {
+    min-height: 60px;
+  }
+  .lab {
+    display: block;
+  }
+  .roster {
+    padding: 13px 20px;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px 16px;
+    align-items: center;
+    border-right: 0;
+  }
+  .rosterHead {
+    display: none;
+  }
+  .finder,
+  .people {
+    margin: 0;
+  }
+  .people {
+    grid-column: 1/-1;
+    grid-row: 2;
+    max-height: 152px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .people button {
+    padding: 8px 10px;
+  }
+  .people p {
+    margin: 0;
+  }
+  .bench {
+    padding: 18px 20px 40px;
+  }
+}
+@media (max-width: 700px) {
+  .library section {
+    display: block;
+    padding: 16px;
+  }
+  .library .study {
+    margin-bottom: 16px;
+  }
+  .roster {
+    gap: 10px;
+    padding: 12px 16px;
+  }
+  .add {
+    font-size: 13px;
+    padding: 9px 10px;
+    gap: 5px;
+  }
+  .finder {
+    padding: 0 8px;
+    min-width: 0;
+  }
+  .finder input[type="search"] {
+    font-size: 16px;
+  }
+  .people {
+    grid-template-columns: 1fr;
+    max-height: 131px;
+  }
+  .station {
+    display: block;
+  }
+  .movementView .study {
+    height: clamp(200px, 58vw, 280px);
+  }
+  .bench {
+    padding: 14px 16px 34px;
+  }
+  .patientHeading {
+    margin: 12px 0;
+    gap: 5px;
+  }
+  .patientHeading h1 {
+    font-size: 26px;
+  }
+  .patientHeading span {
+    font-size: 13px;
+  }
+  .quiet {
+    font-size: 14px;
+    gap: 4px;
+    padding: 6px;
+  }
+  .viewHead,
+  .viewFoot {
+    font-size: 11px;
+    padding: 12px;
+  }
+  .movementView .motionControl {
+    right: 8px;
+  }
+  .labMeta {
+    font-size: 11px;
+  }
+  .controls {
+    padding: 17px;
+  }
+  .controls dl div {
+    padding: 6px 0;
+  }
+  .controls h2 {
+    font-size: 23px;
+  }
+  .trace {
+    padding: 16px;
+  }
+  .traceTop select {
+    font-size: 16px;
+  }
+  .traceInfo {
+    gap: 3px;
+  }
+  .login article {
+    padding: 17px;
+  }
+  .login article h2 {
+    font-size: 18px;
+  }
+}
+@media (max-width: 400px) {
+  .labMeta span:first-child {
+    display: none;
+  }
+  .viewFoot {
+    font-size: 10px;
+  }
+  .finder svg {
+    display: none;
+  }
+  .people button {
+    min-width: 0;
+  }
+}
+.selectionHint {
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+}
+.noTrace {
+  flex-wrap: wrap;
+}
+.noTrace .quiet {
+  margin-left: auto;
+}
+.study .motionControl,
+.quiet,
+.traceTop select {
+  min-height: 44px;
+}
+.study .motionControl {
+  width: 44px;
+}
+.controls select {
+  font-size: 16px;
+  min-height: 44px;
+}
+.people button:focus-visible,
+.bars button:focus-visible {
+  outline-offset: -3px;
+}
+@media (max-width: 700px) {
+  .station .controls {
+    grid-row: 1;
+  }
+  .station {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .viewHead,
+  .viewFoot,
+  .labMeta {
+    font-size: 12px;
+  }
+  .controls dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    row-gap: 4px;
+    margin: 6px 0 12px;
+  }
+  .controls dl div {
+    display: block;
+  }
+  .controls dd {
+    text-align: left;
+  }
+  .controls h2 {
+    margin: 6px 0;
+  }
+  .controls .planName {
+    margin-top: 2px;
+  }
+  .controls .quiet {
+    margin: 0;
+  }
+  .controls {
+    padding-bottom: 4px;
+  }
+  .login article .motionControl {
+    top: 0;
+    right: 0;
+  }
+}
+@media (max-width: 400px) {
+  .viewFoot {
+    font-size: 11px;
+    flex-wrap: wrap;
+  }
+  .login article .motionControl {
+    top: 0;
+    right: 0;
+    transform: translate(10px, -8px);
+  }
+}

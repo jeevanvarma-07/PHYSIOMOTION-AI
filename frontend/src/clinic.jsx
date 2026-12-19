@@ -14,10 +14,14 @@ import {
   FileDown,
   History,
 } from "lucide-react";
-import "@fontsource-variable/inter";
-import "@fontsource-variable/manrope";
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-500.css";
+import "@fontsource/ibm-plex-sans/latin-600.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
 import { Study, Timing } from "./Movement";
+import Lab from "./Lab";
 import "./clinic.css";
+import "./lab.css";
 import Camera from "./Camera";
 import { templates } from "./motion";
 
@@ -157,8 +161,15 @@ function Brand() {
   return (
     <div className="brand">
       <svg viewBox="0 0 38 38" aria-hidden="true">
-        <path d="M4 32L15 6h8L12 32Zm12 0 8-19 5 10-5 9Z" fill="currentColor" />
-        <circle cx="31" cy="8" r="5" fill="#00a182" />
+        <path
+          d="M5 31L17 9l16 17M5 31h28"
+          stroke="currentColor"
+          fill="none"
+          strokeWidth="3.5"
+          strokeLinejoin="round"
+        />
+        <circle cx="17" cy="9" r="6" fill="#35bc9d" />
+        <circle cx="33" cy="26" r="4" fill="currentColor" />
       </svg>
       PhysioMotion <b>AI</b>
     </div>
@@ -177,9 +188,9 @@ function Login({ submit, error }) {
       </article>
       <main>
         <div>
-          <small>Therapist & administrator access</small>
+          <small>Motion Lab</small>
           <h1>Clinic sign in</h1>
-          <p>Manage plans, measure movement and review sessions.</p>
+          <p>Sign in with your therapist or administrator account.</p>
           {error && <p role="alert">{error}</p>}
           <Form kind="login" submit={submit} />
           <footer>
@@ -310,6 +321,7 @@ function App() {
   );
   const sessions = by("session"),
     reviews = (e) => by("review").filter((r) => r.parent_id === e.id);
+  const home = page === "Dashboard" && !live && !form;
   const pending = sessions.filter((e) => !reviews(e).length);
   const register = () => {
     go("Patients");
@@ -443,7 +455,7 @@ function App() {
       {!live && (
         <aside className={expanded ? "expanded" : ""}>
           <Brand />
-          <small>{db.clinic}</small>
+
           <button
             className="menuToggle"
             aria-label="Navigation"
@@ -461,7 +473,7 @@ function App() {
                 onClick={() => go(k)}
               >
                 <Icon />
-                {k}
+                {k === "Dashboard" ? "Motion Lab" : k}
               </button>
             ))}
           </nav>
@@ -474,30 +486,40 @@ function App() {
           </footer>
         </aside>
       )}
-      <main key={[page, pid, tab, form?.kind, live?.id].join("-")}>
-        <div className="context">
-          <span>{db.clinic}</span>
-          <span>Preview · Synthetic records only</span>
-        </div>
-        <header>
-          <h1>
-            {live
-              ? "Live assessment"
-              : p
-                ? p.name
-                : form?.kind === "patient"
-                  ? "Register patient"
-                  : page === "Dashboard"
-                    ? "Clinic overview"
-                    : page}
-          </h1>
-          {!live && !form && !p && ["Dashboard", "Patients"].includes(page) && (
-            <button onClick={register}>
-              <Plus />
-              Register patient
-            </button>
-          )}
-        </header>
+      <main
+        className={home ? "labMain" : live ? "cameraPage" : ""}
+        key={[page, pid, tab, form?.kind, live?.id].join("-")}
+      >
+        {!home && (
+          <>
+            <div className="context">
+              <span>{db.clinic}</span>
+              <span>Preview · Synthetic records only</span>
+            </div>
+            <header>
+              <h1>
+                {live
+                  ? "Live assessment"
+                  : p
+                    ? p.name
+                    : form?.kind === "patient"
+                      ? "Register patient"
+                      : page === "Dashboard"
+                        ? "Motion Lab"
+                        : page}
+              </h1>
+              {!live &&
+                !form &&
+                !p &&
+                ["Dashboard", "Patients"].includes(page) && (
+                  <button onClick={register}>
+                    <Plus />
+                    Register patient
+                  </button>
+                )}
+            </header>
+          </>
+        )}
         {error && <p role="alert">{error}</p>}
         {live ? (
           <Camera
@@ -674,125 +696,26 @@ function App() {
           </>
         ) : (
           <>
-            {page === "Dashboard" && (
-              <>
-                <div className="desk">
-                  <div>
-                    <div className="launch">
-                      <div>
-                        <small>Live assessment</small>
-                        <h2>Measure movement</h2>
-                        <p>
-                          Choose an active plan and check the camera before
-                          starting.
-                        </p>
-                        <button onClick={() => go("Live assessment")}>
-                          <ScanLine />
-                          Start session
-                        </button>
-                      </div>
-                      <Study />
-                    </div>
-                    <h2>Recent activity</h2>
-                    <section className="feed">
-                      {entries.length
-                        ? entries.slice(0, 8).map((e) => (
-                            <button
-                              className="row"
-                              key={e.id}
-                              onClick={() =>
-                                profile(
-                                  e.patient_id,
-                                  {
-                                    assessment: "Assessments",
-                                    plan: "Plans",
-                                    review: "History",
-                                    session: "History",
-                                  }[e.kind],
-                                )
-                              }
-                            >
-                              <span className="initial" aria-hidden="true">
-                                {person(e).name[0]}
-                              </span>
-                              <strong>{person(e).name}</strong>
-                              <span>{title(e.kind)} recorded</span>
-                              <time>{date(e)}</time>
-                              <ArrowRight />
-                            </button>
-                          ))
-                        : "Register a patient to begin."}
-                    </section>
-                  </div>
-                  <div className="rail">
-                    <section>
-                      <h2>Caseload</h2>
-                      {[
-                        [
-                          Users,
-                          "Registered patients",
-                          patients.length,
-                          "Patients",
-                        ],
-                        [
-                          BookOpen,
-                          "Active plans",
-                          active.length,
-                          "Live assessment",
-                        ],
-                        [
-                          History,
-                          "Completed sessions",
-                          sessions.filter((e) => e.data.completed).length,
-                          "Session history",
-                        ],
-                        [
-                          ScanLine,
-                          "Awaiting review",
-                          pending.length,
-                          "Session history",
-                        ],
-                      ].map(([Icon, label, value, target]) => (
-                        <button
-                          key={label}
-                          className="stat"
-                          onClick={() => go(target)}
-                        >
-                          <Icon />
-                          {label}
-                          <b>{value}</b>
-                        </button>
-                      ))}
-                    </section>
-                    <section>
-                      <h2>Plan reviews</h2>
-                      {active.length ? (
-                        active
-                          .slice()
-                          .sort((a, b) =>
-                            a.data.review.localeCompare(b.data.review),
-                          )
-                          .slice(0, 5)
-                          .map((e) => (
-                            <button
-                              key={e.id}
-                              className="due"
-                              onClick={() => profile(e.patient_id, "Plans")}
-                            >
-                              <time>{e.data.review}</time>
-                              <strong>{person(e).name}</strong>
-                              <span>{templates[e.data.exercise].name}</span>
-                            </button>
-                          ))
-                      ) : (
-                        <p>
-                          Review dates appear here when a plan becomes active.
-                        </p>
-                      )}
-                    </section>
-                  </div>
-                </div>
-              </>
+            {home && (
+              <Lab
+                {...{
+                  patients,
+                  plans,
+                  active,
+                  sessions,
+                  pending,
+                  profile,
+                  register,
+                  go,
+                  entries,
+                }}
+                clinic={db.clinic}
+                launch={(e) => {
+                  choose(e.patient_id);
+                  open(e);
+                  window.scrollTo(0, 0);
+                }}
+              />
             )}
             {page === "Patients" && (
               <section>
@@ -841,14 +764,16 @@ function App() {
                 {Object.entries(templates).map(([key, t]) => (
                   <section key={t.name}>
                     <Study exercise={key} />
-                    <small>Template v1 · Unvalidated</small>
-                    <h2>{t.name}</h2>
-                    <p>
-                      {t.view} view · Left or right · {t.labels}
-                    </p>
-                    Included angle at the middle joint{" "}
-                    {t.sign > 0 ? "increases" : "decreases"} toward target.
-                    Minimum visibility 0.65.
+                    <div>
+                      <small>Template v1 · Unvalidated</small>
+                      <h2>{t.name}</h2>
+                      <p>
+                        {t.view} view · Left or right · {t.labels}
+                      </p>
+                      Included angle at the middle joint{" "}
+                      {t.sign > 0 ? "increases" : "decreases"} toward target.
+                      Minimum visibility 0.65.
+                    </div>
                   </section>
                 ))}
               </div>

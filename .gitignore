@@ -59,3 +59,8 @@ frontend/public/wasm/
 /preview-dist/
 /frontend/preview-*.png
 /frontend/preview-test.mjs
+
+/.agents/runtime/
+/.agents/skills/*
+!/.agents/skills/design-md/
+/.impeccable/

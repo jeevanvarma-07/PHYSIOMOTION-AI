@@ -4,3 +4,4 @@
 - Add multi-exercise plan revisions, template administration, explicit schedules, adherence trends and configurable sorting.
 - Extend automated browser coverage through positive pose tracking, live controls and therapist review. Expand source audit, licensing and security review. Validate non-Latin PDF fonts and accessibility.
 Verify mobile fixed session controls with real camera input, landscape orientation, virtual keyboards and screen readers.
+Check timeline readability with long recordings and repeat patient selection tests with a large synthetic roster.

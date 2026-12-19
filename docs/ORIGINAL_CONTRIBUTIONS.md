@@ -1,2 +1,3 @@
 The upstream account and clinic schema is retained. New code adds revision-linked assessments, plans, event history, scoped same-origin API, supervised React workflow, local pose processing, confidence and interruption gates, timestamped kinematics, review and PDF reporting, synthetic tests and Windows snapshot handling. No original pose model training or clinical validation is claimed.
 Added independent SVG exercise illustrations and per-repetition duration visualizations tied to stored movement, hold and return measurements. See PROJECT_PITCH.md for the demonstration and market comparison.
+Motion Lab matches the selected patient and plan revision to recorded rep events on the active session clock. It suppresses the session action if a roster search hides that patient.

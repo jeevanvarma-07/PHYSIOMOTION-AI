@@ -18,7 +18,7 @@ export function Study({ exercise = "knee" }) {
       >
         <defs>
           <pattern id={id} width="20" height="20" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r=".85" fill="#7c9cce" />
+            <circle cx="2" cy="2" r=".85" fill="#789da3" />
           </pattern>
         </defs>
         <rect
@@ -32,11 +32,31 @@ export function Study({ exercise = "knee" }) {
           cy="150"
           r="133"
           stroke="#fff"
-          strokeOpacity=".78"
+          strokeOpacity=".14"
           fill="none"
         />
-        <path d="M24 266H376" stroke="#91abd2" />
-        <g fill="#1b3862">
+        <path d="M24 266H376" stroke="#70969c" />
+        <g
+          transform={
+            front
+              ? "translate(239 80)"
+              : arm
+                ? "translate(174 139) rotate(-90)"
+                : "translate(235 166)"
+          }
+          aria-hidden="true"
+        >
+          {Array.from({ length: 19 }, (_, i) => (
+            <path
+              key={i}
+              transform={"rotate(" + -5 * i + ")"}
+              d={"M0 " + (arm ? 58 : front ? 120 : 97) + "v" + (i % 3 ? 4 : 9)}
+              stroke={i % 3 ? "#659497" : "#b0dbd3"}
+              strokeWidth={i % 3 ? 1 : 1.6}
+            />
+          ))}
+        </g>
+        <g fill="#688c93">
           {front ? (
             <g>
               <path d="M155 265l8-101h67l13 101h-32l-11-72-13 72Z" />
@@ -44,7 +64,7 @@ export function Study({ exercise = "knee" }) {
               <ellipse cx="200" cy="39" rx="19" ry="24" fill="#e39a73" />
               <path d="M181 44q-10-34 20-33t18 34l-4-17q-14 8-29 3Z" />
               <path
-                fill="#2954c3"
+                fill="#078777"
                 d="M185 63q14 12 30 0l27 10-10 51 3 48h-74l5-57-7-41Z"
               />
               <path
@@ -54,7 +74,7 @@ export function Study({ exercise = "knee" }) {
                 strokeLinecap="round"
                 fill="none"
               />
-              <path d="M159 73q-9 1-16 45l28 5 4-50Z" fill="#2146a7" />
+              <path d="M159 73q-9 1-16 45l28 5 4-50Z" fill="#068879" />
               <path d="M239 196a116 116 0 0 0 116-116" className="orbit" />
               <g className="raise">
                 <path
@@ -63,7 +83,7 @@ export function Study({ exercise = "knee" }) {
                   strokeWidth="22"
                   strokeLinecap="round"
                 />
-                <path d="M223 77q23-20 30 6l1 34h-31Z" fill="#3969dd" />
+                <path d="M223 77q23-20 30 6l1 34h-31Z" fill="#21a58f" />
                 <path d="M239 80v115" className="axis" />
                 <Joint x={239} y={141} />
               </g>
@@ -74,13 +94,13 @@ export function Study({ exercise = "knee" }) {
               <path
                 d="M86 181v84m66-84v84M79 181h93"
                 fill="none"
-                stroke="#506c90"
+                stroke="#88a5ab"
                 strokeWidth="7"
                 strokeLinecap="round"
               />
               <path
                 d="M125 159l73 7-16 78h24l21-76q2-20-16-23l-73-9Z"
-                fill="#142b50"
+                fill="#64878d"
               />
               <path d="M183 242h22l8 9 19 6v8h-54Z" />
               <path d="M130 46l-9 26 25 9 6-27" fill="#b86649" />
@@ -91,7 +111,7 @@ export function Study({ exercise = "knee" }) {
               <path d="M132 56q-4-12-11-19-9-29 28-28 23 1 24 17-7 8-21 5l-2 12q-10-10-11 3l3 7Z" />
               <path
                 d="M125 60q-17 0-26 45l-3 40 61 4 3-51q6-23-12-26Z"
-                fill="#2854bd"
+                fill="#078777"
               />
               <path d="M109 89q3 26 27 46l-34-6Z" fill="#1b449f" />
               <path d="M96 140l57 1 79 8q19 1 20 19l-2 13-133-4q-27-1-21-37Z" />
@@ -101,10 +121,10 @@ export function Study({ exercise = "knee" }) {
               <g className={arm ? "" : "extend"}>
                 <path
                   d="M218 166q14-25 34-3l-4 44-5 37h-20l-6-45Z"
-                  fill="#305681"
+                  fill="#2d6469"
                 />
                 <path d="M222 239h22l7 10 26 9q7 7-1 7h-57Z" fill="#fff" />
-                <path d="M219 261h60v5h-60Z" fill="#2146a7" />
+                <path d="M219 261h60v5h-60Z" fill="#068879" />
                 {!arm && (
                   <>
                     <path className="axis" d="M235 166v76" />
@@ -142,7 +162,7 @@ export function Study({ exercise = "knee" }) {
                   fill="none"
                 />
               )}
-              <path d="M119 83q10-21 29-6l14 27-31 13Z" fill="#4577eb" />
+              <path d="M119 83q10-21 29-6l14 27-31 13Z" fill="#21a58f" />
               {arm ? (
                 <>
                   <path className="axis" d="M139 87l18 52" />
@@ -173,13 +193,13 @@ export function Study({ exercise = "knee" }) {
 function Joint({ x, y }) {
   return (
     <g>
-      <circle cx={x} cy={y} r="9" fill="#abffdd" opacity=".35" />
+      <circle cx={x} cy={y} r="9" fill="#8effcf" opacity=".35" />
       <circle
         cx={x}
         cy={y}
         r="5"
-        fill="#112f52"
-        stroke="#acffdf"
+        fill="#102D37"
+        stroke="#9fffdc"
         strokeWidth="3"
       />
     </g>
@@ -191,7 +211,7 @@ const phases = [
   ["hold", "Hold"],
   ["back", "Return"],
 ];
-export function Timing({ events }) {
+export function Timing({ events, timeline = false, seconds }) {
   const [index, select] = useState(0);
   if (!events.length) return null;
   const total = (r) => r.out + r.hold + r.back;
@@ -199,7 +219,6 @@ export function Timing({ events }) {
   const selected = events[index] || events[0];
   return (
     <div className="timing">
-      <h3>Time per repetition</h3>
       <div className="legend">
         {phases.map(([key, label]) => (
           <span key={key}>
@@ -208,6 +227,51 @@ export function Timing({ events }) {
           </span>
         ))}
       </div>
+      {timeline && seconds > 0 && (
+        <div className="elapsed">
+          <svg
+            viewBox="0 0 1000 36"
+            preserveAspectRatio="none"
+            role="img"
+            aria-label="Completed repetitions along the session clock. Gaps indicate time outside completed repetitions."
+          >
+            {Array.from({ length: 101 }, (_, i) => (
+              <path
+                key={i}
+                d={"M" + i * 10 + " 0v" + (i % 10 ? 5 : 10)}
+                stroke="#799398"
+              />
+            ))}
+            {events.map((r, i) => (
+              <g key={i} opacity={i === index ? 1 : 0.55}>
+                {phases.map(([k], j) => (
+                  <rect
+                    key={k}
+                    className={k}
+                    x={
+                      (1000 *
+                        (r.at -
+                          phases
+                            .slice(j)
+                            .reduce((a, [key]) => a + r[key], 0))) /
+                      seconds
+                    }
+                    y="14"
+                    height="20"
+                    width={(1000 * r[k]) / seconds}
+                  />
+                ))}
+              </g>
+            ))}
+          </svg>
+          <div>
+            <span>0 s</span>
+            <span>Active time</span>
+            <span>{seconds.toFixed(1)} s</span>
+          </div>
+        </div>
+      )}
+      <h3>Time per repetition</h3>
       <div className="bars">
         {events.map((r, i) => (
           <button key={i} aria-pressed={i === index} onClick={() => select(i)}>

@@ -113,7 +113,7 @@ try {
     "none",
   );
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await click("Dashboard");
+  await click("Motion Lab");
   await click("Register patient");
   await checkLayout("registration");
   await form(
@@ -203,6 +203,38 @@ try {
   );
   assert.equal(saved, 200);
   await page.reload();
+  await page.getByText("Rep timeline").waitFor();
+  await checkLayout("populated");
+  await page.getByText("40° → 120°").waitFor();
+  await page.getByRole("searchbox").fill("No match");
+  assert.equal(
+    await page.getByRole("button", { name: "Start session" }).count(),
+    0,
+  );
+  await click("Clear search");
+  await page.setViewportSize({ width: 390, height: 844 });
+  const start = await page
+    .getByRole("button", { name: "Start session" })
+    .boundingBox();
+  assert.ok(start.y + start.height < 844);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await click("Start session");
+  await click("Cancel");
+  await click("Motion Lab");
+  await page.getByRole("button", { name: /Rep 2 / }).click();
+  await page.locator(".timing p").getByText("Rep 2", { exact: true }).waitFor();
+  await click("Patient profile");
+  await click("Plans");
+  await click("Revise plan");
+  await form({ target: "130" }, "Save plan");
+  await page
+    .getByText(/Active · v2/)
+    .first()
+    .waitFor();
+  await click("Motion Lab");
+  await page.getByText("No sessions saved for this selection.").waitFor();
+  assert.equal(await page.locator(".elapsed").count(), 0);
+
   await click("Patients");
   await page.getByText("Test Example", { exact: true }).click();
   await click("Progress");
