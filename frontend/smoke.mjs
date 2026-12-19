@@ -80,8 +80,42 @@ try {
   await page
     .waitForResponse((r) => r.url().endsWith("/api/state"), { timeout: 2000 })
     .catch(() => {});
+  async function checkLayout(name) {
+    for (const width of [320, 390, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => document.fonts.ready);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - innerWidth,
+      );
+      assert.equal(overflow, 0, name + " overflow at " + width);
+      if (process.env.PM_SHOTS && [390, 1440].includes(width)) {
+        await page.waitForTimeout(380);
+        await page.screenshot({ path: "preview-" + name + width + ".png" });
+      }
+    }
+  }
+  await checkLayout("login");
   await form({ username: "synthetic", password }, "Sign in");
+  await page.getByText("Clinic overview").waitFor();
+  await checkLayout("dashboard");
+  await click("Pause illustration");
+  await click("Play illustration");
+  await page.setViewportSize({ width: 390, height: 820 });
+  await click("Navigation");
+  await click("Exercise library");
+  await checkLayout("library");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(
+    await page
+      .locator(".extend")
+      .first()
+      .evaluate((el) => getComputedStyle(el).animationName),
+    "none",
+  );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await click("Dashboard");
   await click("Register patient");
+  await checkLayout("registration");
   await form(
     {
       name: "Test Example",
@@ -107,11 +141,13 @@ try {
       origin: "40",
       target: "120",
       sets: "1",
-      reps: "1",
+      reps: "2",
     },
     "Save plan",
   );
+  await checkLayout("plans");
   await click("Start session");
+  await checkLayout("setup");
   await click("Allow camera");
   await page
     .getByText(/ms inference/)
@@ -129,13 +165,13 @@ try {
     exercise: "knee",
     origin: 40,
     target: 120,
-    reps: 1,
+    reps: 2,
     sets: 1,
   });
   let t = 0;
-  for (const a of [30, 70, 130, 30])
+  for (const a of [30, 70, 130, 30, 70, 140, 30])
     for (let i = 0; i < 20; i++) m.sample(a, (t += 0.05));
-  assert.equal(m.events.length, 1);
+  assert.equal(m.events.length, 2);
   const saved = await page.evaluate(
     async (data) => {
       const db = await (await fetch("/api/state")).json();
@@ -159,7 +195,7 @@ try {
       token: randomUUID(),
       events: m.events,
       started: "2026-01-01T12:00:00Z",
-      ended: "2026-01-01T12:00:05Z",
+      ended: "2026-01-01T12:00:08Z",
       seconds: t,
       lost: 0,
       partial: 0,
@@ -171,6 +207,10 @@ try {
   await page.getByText("Test Example", { exact: true }).click();
   await click("Progress");
   await page.getByText(/mean excursion/).waitFor();
+  await page.getByText("Time per repetition").waitFor();
+  await page.getByRole("button", { name: /Rep 2 / }).click();
+  await page.locator(".timing p").getByText("Rep 2", { exact: true }).waitFor();
+  await checkLayout("progress");
   await click("Reports");
   const [pdf] = await Promise.all([
     page.waitForEvent("download"),

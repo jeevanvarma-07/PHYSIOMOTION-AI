@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Activity,
+  Menu,
+  X,
   LayoutDashboard,
   Users,
   LogOut,
@@ -14,6 +15,8 @@ import {
   History,
 } from "lucide-react";
 import "@fontsource-variable/inter";
+import "@fontsource-variable/manrope";
+import { Study, Timing } from "./Movement";
 import "./clinic.css";
 import Camera from "./Camera";
 import { templates } from "./motion";
@@ -62,7 +65,9 @@ const fields = {
     notes: "Therapist notes",
   },
 };
-const date = (e) => new Date(e.created).toLocaleDateString();
+const recorded = (e) => new Date(e.data.started || e.created);
+const date = (e) => recorded(e).toLocaleDateString();
+const localDay = (e) => recorded(e).toLocaleDateString("sv-SE");
 const title = (s) => s[0].toUpperCase() + s.slice(1);
 function Form({ kind, initial = {}, submit, cancel }) {
   return (
@@ -151,7 +156,10 @@ function Form({ kind, initial = {}, submit, cancel }) {
 function Brand() {
   return (
     <div className="brand">
-      <Activity size={32} />
+      <svg viewBox="0 0 38 38" aria-hidden="true">
+        <path d="M4 32L15 6h8L12 32Zm12 0 8-19 5 10-5 9Z" fill="currentColor" />
+        <circle cx="31" cy="8" r="5" fill="#00a182" />
+      </svg>
       PhysioMotion <b>AI</b>
     </div>
   );
@@ -161,38 +169,24 @@ function Login({ submit, error }) {
     <div className="login">
       <article>
         <Brand />
-        <div className="hero">
-          <small>Rehabilitation workspace</small>
-          <h1>
-            Intelligent movement.
-            <br />
-            <em>Measurable progress.</em>
-          </h1>
-          <svg viewBox="0 0 530 220" aria-hidden="true">
-            {Array.from({ length: 22 }, (_, i) => (
-              <path
-                key={i}
-                d={`M0 ${155 + i * 2} C140 ${212 - i * 6},140 ${-110 + i * 13},280 ${95 + i * 4} S390 ${275 - i * 10},530 ${20 + i * 6}`}
-                stroke="#57dfcc"
-                strokeOpacity={1 - i * 0.038}
-                fill="none"
-              />
-            ))}
-          </svg>
+        <Study />
+        <div>
+          <h2>Seated knee extension</h2>
+          <p>Movement illustration · Side view</p>
         </div>
-        <span>
-          <ShieldCheck size={18} /> Local processing · Video stays on this
-          device
-        </span>
       </article>
       <main>
         <div>
-          <small>Clinic access</small>
-          <h1>Welcome back</h1>
-          <p>Sign in to your clinical workspace.</p>
+          <small>Therapist & administrator access</small>
+          <h1>Clinic sign in</h1>
+          <p>Manage plans, measure movement and review sessions.</p>
           {error && <p role="alert">{error}</p>}
           <Form kind="login" submit={submit} />
-          <footer>Engineering preview · Synthetic records only</footer>
+          <footer>
+            <ShieldCheck />
+            Video stays on this device
+          </footer>
+          <p className="notice">Engineering preview · Synthetic records only</p>
         </div>
       </main>
     </div>
@@ -221,18 +215,6 @@ async function request(action, data) {
   if (!res.ok) throw Error(json.error);
   return json;
 }
-function Metrics({ rows }) {
-  return (
-    <div className="metrics">
-      {rows.map(([label, value]) => (
-        <section key={label}>
-          <span>{label}</span>
-          <h1>{value}</h1>
-        </section>
-      ))}
-    </div>
-  );
-}
 function Details({ data }) {
   return (
     <dl>
@@ -255,6 +237,8 @@ const menu = {
   "Session history": History,
 };
 function App() {
+  const [expanded, expand] = useState(false);
+
   const [db, update] = useState(null),
     [error, warn] = useState(""),
     [page, show] = useState("Dashboard"),
@@ -267,6 +251,8 @@ function App() {
     [from, since] = useState(""),
     [until, to] = useState("");
   function go(next, id, section = "Overview") {
+    window.scrollTo(0, 0);
+    expand(false);
     choose(id);
     show(next);
     switchTab(section);
@@ -337,46 +323,49 @@ function App() {
       patient.consent === "Granted" &&
       d.start <= new Date().toLocaleDateString("sv-SE");
     return (
-      <section key={e.id}>
-        <small>
-          {patient.name} · {d.status} · v{d.version}
-        </small>
-        <h2>{d.name}</h2>
-        <h3>
-          {templates[d.exercise].name} · {d.side}
-        </h3>
-        <p>
-          {d.sets} × {d.reps} reps · {d.origin}° → {d.target}° · Review{" "}
-          {d.review}
-        </p>
-        <p>{d.goals}</p>
-        {!patient.archived && (
-          <>
-            {d.status === "Active" &&
-              (ready ? (
-                <button
-                  onClick={() => {
-                    choose(patient.id);
-                    open(e);
-                  }}
-                >
-                  <ScanLine />
-                  Start session
-                </button>
-              ) : (
-                <p>Requires consent and a reached start date.</p>
-              ))}
-            <button
-              className="light"
-              onClick={() => {
-                profile(patient.id, "Plans");
-                edit({ kind: "plan", entry: e });
-              }}
-            >
-              Revise plan
-            </button>
-          </>
-        )}
+      <section key={e.id} className="plan">
+        <div>
+          <small>
+            {patient.name} · {d.status} · v{d.version}
+          </small>
+          <h2>{d.name}</h2>
+          <h3>
+            {templates[d.exercise].name} · {d.side}
+          </h3>
+          <p>
+            {d.sets} × {d.reps} reps · {d.origin}° → {d.target}° · Review{" "}
+            {d.review}
+          </p>
+          <p>{d.goals}</p>
+          {!patient.archived && (
+            <>
+              {d.status === "Active" &&
+                (ready ? (
+                  <button
+                    onClick={() => {
+                      choose(patient.id);
+                      open(e);
+                    }}
+                  >
+                    <ScanLine />
+                    Start session
+                  </button>
+                ) : (
+                  <p>Requires consent and a reached start date.</p>
+                ))}
+              <button
+                className="light"
+                onClick={() => {
+                  profile(patient.id, "Plans");
+                  edit({ kind: "plan", entry: e });
+                }}
+              >
+                Revise plan
+              </button>
+            </>
+          )}
+        </div>
+        <Study exercise={d.exercise} />
       </section>
     );
   }
@@ -398,6 +387,7 @@ function App() {
           {Math.round(100 * (1 - d.lost / d.seconds))}% tracked
         </p>
         <p>{d.comment}</p>
+        <Timing events={d.events} />
         <details>
           <summary>Camera estimates and assigned targets</summary>
           <Details data={plan} />
@@ -446,19 +436,26 @@ function App() {
     run(form.kind, { ...d, patient: pid, parent: form.entry?.id });
   }
   const trend = sessions.filter(
-    (e) =>
-      (!from || e.created.slice(0, 10) >= from) &&
-      (!until || e.created.slice(0, 10) <= until),
+    (e) => (!from || localDay(e) >= from) && (!until || localDay(e) <= until),
   );
   return (
     <div className="app">
       {!live && (
-        <aside>
+        <aside className={expanded ? "expanded" : ""}>
           <Brand />
           <small>{db.clinic}</small>
-          <nav>
+          <button
+            className="menuToggle"
+            aria-label="Navigation"
+            aria-expanded={expanded}
+            onClick={() => expand(!expanded)}
+          >
+            {expanded ? <X /> : <Menu />}
+          </button>
+          <nav aria-label="Clinic">
             {Object.entries(menu).map(([k, Icon]) => (
               <button
+                aria-current={k === page ? "page" : undefined}
                 className={k === page ? "selected" : ""}
                 key={k}
                 onClick={() => go(k)}
@@ -477,12 +474,23 @@ function App() {
           </footer>
         </aside>
       )}
-      <main>
-        <small>
-          PhysioMotion AI / Engineering preview · Synthetic records only
-        </small>
+      <main key={[page, pid, tab, form?.kind, live?.id].join("-")}>
+        <div className="context">
+          <span>{db.clinic}</span>
+          <span>Preview · Synthetic records only</span>
+        </div>
         <header>
-          <h1>{live ? "Live assessment" : p ? p.name : page}</h1>
+          <h1>
+            {live
+              ? "Live assessment"
+              : p
+                ? p.name
+                : form?.kind === "patient"
+                  ? "Register patient"
+                  : page === "Dashboard"
+                    ? "Clinic overview"
+                    : page}
+          </h1>
           {!live && !form && !p && ["Dashboard", "Patients"].includes(page) && (
             <button onClick={register}>
               <Plus />
@@ -521,7 +529,7 @@ function App() {
             <p>
               #{pid} · {p.area} · Consent {p.consent} · {db.user}
             </p>
-            <div className="tabs">
+            <div className="tabs" role="group" aria-label="Patient sections">
               {[
                 "Overview",
                 "Assessments",
@@ -532,6 +540,7 @@ function App() {
               ].map((t) => (
                 <button
                   key={t}
+                  aria-pressed={t === tab}
                   className={t === tab ? "" : "light"}
                   onClick={() => switchTab(t)}
                 >
@@ -631,12 +640,22 @@ function App() {
                       1,
                     );
                   return (
-                    <div key={e.id}>
+                    <div key={e.id} className="comparison">
                       <h3>
                         {date(e)} · {plan.exercise} {plan.side} · {rs.length}/
                         {plan.sets * plan.reps} reps
                       </h3>
-                      <progress value={rs.length} max={plan.sets * plan.reps} />
+                      <p>
+                        Plan v{plan.version} · Target {plan.origin}° →{" "}
+                        {plan.target}° · {e.data.lost.toFixed(1)} s tracking
+                        lost · {e.data.partial} incomplete
+                      </p>
+                      <Timing events={rs} />
+                      <progress
+                        aria-label="Repetitions completed"
+                        value={rs.length}
+                        max={plan.sets * plan.reps}
+                      />
                       <p>
                         {rs.length
                           ? avg((r) => r.max - r.min) +
@@ -657,53 +676,128 @@ function App() {
           <>
             {page === "Dashboard" && (
               <>
-                <Metrics
-                  rows={[
-                    ["Registered patients", patients.length],
-                    ["Active plans", active.length],
-                    [
-                      "Completed sessions",
-                      sessions.filter((e) => e.data.completed).length,
-                    ],
-                    ["Awaiting review", pending.length],
-                  ]}
-                />
-                <button onClick={() => go("Live assessment")}>
-                  <ScanLine />
-                  Start session
-                </button>
-                <h2>Recent activity</h2>
-                <section>
-                  {entries.length
-                    ? entries.slice(0, 8).map((e) => (
-                        <button
-                          className="row"
-                          key={e.id}
-                          onClick={() => profile(e.patient_id)}
-                        >
-                          <strong>{person(e).name}</strong>
-                          <span>{title(e.kind)} recorded</span>
-                          {date(e)} <ArrowRight />
+                <div className="desk">
+                  <div>
+                    <div className="launch">
+                      <div>
+                        <small>Live assessment</small>
+                        <h2>Measure movement</h2>
+                        <p>
+                          Choose an active plan and check the camera before
+                          starting.
+                        </p>
+                        <button onClick={() => go("Live assessment")}>
+                          <ScanLine />
+                          Start session
                         </button>
-                      ))
-                    : "Register a patient to begin."}
-                </section>
-                <h2>Upcoming plan reviews</h2>
-                {records(
-                  active
-                    .filter(
-                      (e) =>
-                        e.data.review >= new Date().toLocaleDateString("sv-SE"),
-                    )
-                    .sort((a, b) => a.data.review.localeCompare(b.data.review))
-                    .slice(0, 5),
-                  planCard,
-                )}
+                      </div>
+                      <Study />
+                    </div>
+                    <h2>Recent activity</h2>
+                    <section className="feed">
+                      {entries.length
+                        ? entries.slice(0, 8).map((e) => (
+                            <button
+                              className="row"
+                              key={e.id}
+                              onClick={() =>
+                                profile(
+                                  e.patient_id,
+                                  {
+                                    assessment: "Assessments",
+                                    plan: "Plans",
+                                    review: "History",
+                                    session: "History",
+                                  }[e.kind],
+                                )
+                              }
+                            >
+                              <span className="initial" aria-hidden="true">
+                                {person(e).name[0]}
+                              </span>
+                              <strong>{person(e).name}</strong>
+                              <span>{title(e.kind)} recorded</span>
+                              <time>{date(e)}</time>
+                              <ArrowRight />
+                            </button>
+                          ))
+                        : "Register a patient to begin."}
+                    </section>
+                  </div>
+                  <div className="rail">
+                    <section>
+                      <h2>Caseload</h2>
+                      {[
+                        [
+                          Users,
+                          "Registered patients",
+                          patients.length,
+                          "Patients",
+                        ],
+                        [
+                          BookOpen,
+                          "Active plans",
+                          active.length,
+                          "Live assessment",
+                        ],
+                        [
+                          History,
+                          "Completed sessions",
+                          sessions.filter((e) => e.data.completed).length,
+                          "Session history",
+                        ],
+                        [
+                          ScanLine,
+                          "Awaiting review",
+                          pending.length,
+                          "Session history",
+                        ],
+                      ].map(([Icon, label, value, target]) => (
+                        <button
+                          key={label}
+                          className="stat"
+                          onClick={() => go(target)}
+                        >
+                          <Icon />
+                          {label}
+                          <b>{value}</b>
+                        </button>
+                      ))}
+                    </section>
+                    <section>
+                      <h2>Plan reviews</h2>
+                      {active.length ? (
+                        active
+                          .slice()
+                          .sort((a, b) =>
+                            a.data.review.localeCompare(b.data.review),
+                          )
+                          .slice(0, 5)
+                          .map((e) => (
+                            <button
+                              key={e.id}
+                              className="due"
+                              onClick={() => profile(e.patient_id, "Plans")}
+                            >
+                              <time>{e.data.review}</time>
+                              <strong>{person(e).name}</strong>
+                              <span>{templates[e.data.exercise].name}</span>
+                            </button>
+                          ))
+                      ) : (
+                        <p>
+                          Review dates appear here when a plan becomes active.
+                        </p>
+                      )}
+                    </section>
+                  </div>
+                </div>
               </>
             )}
             {page === "Patients" && (
               <section>
                 <input
+                  aria-label="Search patients"
                   placeholder="Search by name, region or ID"
                   value={query}
                   onChange={(e) => search(e.target.value)}
@@ -742,19 +836,23 @@ function App() {
             )}
             {page === "Live assessment" && records(active, planCard)}
             {page === "Session history" && records(sessions, history)}
-            {page === "Exercise library" &&
-              Object.values(templates).map((t) => (
-                <section key={t.name}>
-                  <small>Template v1 · Unvalidated</small>
-                  <h2>{t.name}</h2>
-                  <p>
-                    {t.view} view · Left or right · {t.labels}
-                  </p>
-                  Included angle at the middle joint{" "}
-                  {t.sign > 0 ? "increases" : "decreases"} toward target.
-                  Minimum visibility 0.65.
-                </section>
-              ))}
+            {page === "Exercise library" && (
+              <div className="library">
+                {Object.entries(templates).map(([key, t]) => (
+                  <section key={t.name}>
+                    <Study exercise={key} />
+                    <small>Template v1 · Unvalidated</small>
+                    <h2>{t.name}</h2>
+                    <p>
+                      {t.view} view · Left or right · {t.labels}
+                    </p>
+                    Included angle at the middle joint{" "}
+                    {t.sign > 0 ? "increases" : "decreases"} toward target.
+                    Minimum visibility 0.65.
+                  </section>
+                ))}
+              </div>
+            )}
           </>
         )}
       </main>

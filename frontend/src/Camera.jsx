@@ -1,3 +1,4 @@
+import { Study } from "./Movement";
 import { useState, useEffect, useRef } from "react";
 import { templates, points, angle, Motion } from "./motion";
 import { FilesetResolver, PoseLandmarker } from "@mediapipe/tasks-vision";
@@ -191,11 +192,17 @@ export default function Camera({ entry, close, save }) {
       <p>
         {plan.instructions} {plan.restrictions}
       </p>
-      <div className="live">
+      <div className={m && mode !== "Summary" ? "live measuring" : "live"}>
         <div>
           {mode !== "Summary" && (
             <>
-              <div className="preview">
+              {device === null && (
+                <div className="setupGuide">
+                  <Study exercise={plan.exercise} />
+                  <span>{template.view} camera view · Illustration</span>
+                </div>
+              )}
+              <div className="preview" hidden={device === null}>
                 <video muted playsInline ref={video} />
                 <canvas ref={canvas} />
               </div>
@@ -298,7 +305,6 @@ export default function Camera({ entry, close, save }) {
                   ? "· Above speed target"
                   : ""}
               </p>
-              <button onClick={pause}>Pause</button>
             </>
           ) : (
             mode !== "Summary" && (
@@ -336,9 +342,12 @@ export default function Camera({ entry, close, save }) {
             )
           )}
           {m && mode !== "Summary" && (
-            <button className="danger" onClick={stop}>
-              Stop session
-            </button>
+            <div className="transport">
+              {state.running && <button onClick={pause}>Pause</button>}
+              <button className="danger" onClick={stop}>
+                Stop session
+              </button>
+            </div>
           )}
           {(!m || mode === "Summary") && (
             <button className="light" onClick={close}>

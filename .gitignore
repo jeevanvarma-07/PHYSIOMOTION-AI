@@ -55,3 +55,7 @@ frontend/public/wasm/
 .local-key
 
 *.pmbackup
+
+/preview-dist/
+/frontend/preview-*.png
+/frontend/preview-test.mjs

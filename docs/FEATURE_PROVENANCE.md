@@ -5,3 +5,4 @@
 |Exercise measurement|Google Tasks Vision|Apache-2.0 runtime, model separate|Package|Local gating, geometry, timed FSM|Synthetic and negative video|
 |Record history, analysis and reports|Original|Project|New|Entry links, charts, PDF|Django and Edge|
 |Other five projects|See comparison|No imports|Conceptual review|Independent implementation|Static only|
+|Movement illustrations and time comparison|Original React and SVG|Project|New|Articulated demonstrations and stored phase timings|Edge responsive test|
