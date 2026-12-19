@@ -306,6 +306,15 @@ export function Timing({ events, timeline = false, seconds }) {
         <br />
         Estimated angle {selected.min.toFixed(1)}° – {selected.max.toFixed(1)}°
         · Peak speed {selected.peak.toFixed(1)} °/s
+        {Object.hasOwn(selected, "trunk") && (
+          <>
+            {" "}
+            · Torso change{" "}
+            {selected.trunk == null
+              ? "unavailable"
+              : selected.trunk.toFixed(1) + "°"}
+          </>
+        )}
       </p>
     </div>
   );

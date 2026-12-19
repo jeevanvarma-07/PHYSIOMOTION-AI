@@ -64,6 +64,7 @@ class Plan(forms.Form):
     origin = forms.FloatField(min_value=0, max_value=180)
     target = forms.FloatField(min_value=0, max_value=180)
     hold = forms.FloatField(min_value=0, max_value=600, required=False)
+    trunkLimit = forms.FloatField(min_value=0.1, max_value=180, required=False)
     speed = forms.FloatField(min_value=1, max_value=2000, required=False)
     instructions = note()
     restrictions = note()
@@ -80,6 +81,24 @@ def number(v, upper):
     return v
 
 
+def tracking_stats(raw, count):
+    if not isinstance(raw, dict) or not isinstance(raw.get("excluded"), dict):
+        raise ValueError
+    frames = number(raw["frames"], 10_000_000)
+    breaks = number(raw["interruptions"], frames)
+    allowed = {"absent", "crowd", "hidden", "outside", "short", "jump", "gap", "recovering"}
+    excluded = raw["excluded"]
+    if set(excluded) - allowed or type(frames) is not int or type(breaks) is not int:
+        raise ValueError
+    if any(type(n) is not int or not 0 < n <= frames for n in excluded.values()):
+        raise ValueError
+    skipped = sum(excluded.values())
+    if (bool(skipped) != bool(breaks) or breaks > skipped or
+            breaks > frames - skipped + 1 or frames - skipped < 3 * count):
+        raise ValueError
+    return dict(frames=frames, excluded=excluded, interruptions=breaks)
+
+
 def measurement(d, plan):
     duration = number(d["seconds"], 86400)
     lost = number(d["lost"], duration)
@@ -92,7 +111,9 @@ def measurement(d, plan):
         raise ValueError
     if type(partial) is not int:
         raise ValueError
+    tracking = tracking_stats(d["tracking"], len(reps)) if "tracking" in d else None
     end = 0
+    occupied = 0
     cleaned = []
     for r in reps:
         row = {k: number(r[k], limit) for k, limit in dict(
@@ -104,11 +125,16 @@ def measurement(d, plan):
                 or row["max"] < max(plan["origin"], plan["target"])
                 or row["mean"] > row["peak"] or row["hold"] < .1 or not row["out"] or not row["back"]):
             raise ValueError
+        occupied += elapsed
+        if tracking is not None:
+            row["trunk"] = None if r.get("trunk") is None else number(r["trunk"], 180)
         end = row["at"]
         cleaned.append(row)
-    return dict(started=started.isoformat(), ended=ended.isoformat(), events=cleaned, seconds=duration, lost=lost, partial=partial,
+    if occupied + lost > duration + .01:
+        raise ValueError
+    return dict(tracking=tracking, started=started.isoformat(), ended=ended.isoformat(), events=cleaned, seconds=duration, lost=lost, partial=partial,
                 comment=str(d.get("comment", ""))[:1000], model="Pose Lite 1",
-                algorithm="2D v1", completed=len(reps) == plan["sets"] * plan["reps"])
+                algorithm="2D v2" if tracking is not None else "2D v1", completed=len(reps) == plan["sets"] * plan["reps"])
 
 
 @never_cache

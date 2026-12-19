@@ -49,7 +49,16 @@ class Workflow(TestCase):
         plan = self.post("plan", **data).json()["id"]
         result = dict(patient=self.pid, parent=plan, started="2026-01-01T12:00:00Z", ended="2026-01-01T12:00:05Z", seconds=5, lost=0, partial=0,
             token=str(uuid4()), events=[dict(min=50,max=150,peak=170,mean=70,out=1,hold=.5,back=1,at=4)])
+        result["tracking"] = dict(frames=120, interruptions=1, excluded={"jump": 2})
+        result["events"][0]["trunk"] = 12.4
+        for invalid in ({"frames": 1}, {"excluded": {"unknown": 1}}, {"interruptions": -1}):
+            bad = dict(result, tracking={**result["tracking"], **invalid})
+            self.assertEqual(self.post("session", **bad).status_code, 400)
         sid = self.post("session", **result).json()["id"]
+        saved = Entry.objects.get(pk=sid).data
+        self.assertEqual(saved["algorithm"], "2D v2")
+        self.assertEqual(saved["events"][0]["trunk"], 12.4)
+        self.assertEqual(saved["tracking"]["excluded"], {"jump": 2})
         self.assertEqual(self.post("session", **result).status_code, 400)
         self.assertEqual(self.post("review", parent=sid, patient=self.pid, outcome="Approved", notes="Test").status_code, 200)
         self.assertEqual(self.post("plan", parent=plan, **dict(data, target=55)).status_code, 200)

@@ -19,6 +19,7 @@ import "@fontsource/ibm-plex-sans/latin-500.css";
 import "@fontsource/ibm-plex-sans/latin-600.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import { Study, Timing } from "./Movement";
+import { Quality, PersonalBaseline } from "./Quality";
 import Lab from "./Lab";
 import "./clinic.css";
 import "./lab.css";
@@ -61,6 +62,7 @@ const fields = {
     sets: "Sets",
     hold: "Minimum hold (s)",
     speed: "Speed ceiling (°/s)",
+    trunkLimit: "Torso change for review (°)",
     instructions: "Instructions",
     restrictions: "Restrictions",
   },
@@ -96,6 +98,7 @@ function Form({ kind, initial = {}, submit, cancel }) {
                       "target",
                       "hold",
                       "speed",
+                      "trunkLimit",
                     ].includes(k)
                   ? "number"
                   : "text";
@@ -143,7 +146,8 @@ function Form({ kind, initial = {}, submit, cancel }) {
       {kind === "plan" && (
         <p>
           Included angle increases for knee and shoulder, decreases for elbow.
-          Use thresholds at least 5° apart.
+          Use thresholds at least 5° apart. The optional torso threshold flags
+          movement for review without changing the rep count.
         </p>
       )}
       <button>
@@ -399,6 +403,7 @@ function App() {
           {Math.round(100 * (1 - d.lost / d.seconds))}% tracked
         </p>
         <p>{d.comment}</p>
+        <Quality tracking={d.tracking} events={d.events} plan={plan} />
         <Timing events={d.events} />
         <details>
           <summary>Camera estimates and assigned targets</summary>
@@ -654,6 +659,12 @@ function App() {
                     />
                   </label>
                 </div>
+                <PersonalBaseline
+                  key={from + "-" + until}
+                  sessions={trend}
+                  plans={plans}
+                  reviews={reviews}
+                />
                 {records(trend, (e) => {
                   const plan = plans.find((a) => a.id === e.parent_id).data,
                     rs = e.data.events;

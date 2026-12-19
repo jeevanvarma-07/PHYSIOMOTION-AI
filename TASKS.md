@@ -5,3 +5,4 @@
 - Extend automated browser coverage through positive pose tracking, live controls and therapist review. Expand source audit, licensing and security review. Validate non-Latin PDF fonts and accessibility.
 Verify mobile fixed session controls with real camera input, landscape orientation, virtual keyboards and screen readers.
 Check timeline readability with long recordings and repeat patient selection tests with a large synthetic roster.
+Prioritize independent annotation and physical webcam tests of v2, including error versus tracking availability. Test tilted cameras and true multi-person cases. Continue supervised-only use with synthetic records.

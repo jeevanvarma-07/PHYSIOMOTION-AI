@@ -70,9 +70,11 @@ export class Motion {
     this.value = null;
     this.speed = null;
     this.phase = "Waiting for start";
+    this.tilt = null;
+    this.startTilt = null;
     this.since = null;
   }
-  sample(raw, t) {
+  sample(raw, t, tilt = null) {
     if (
       !Number.isFinite(t) ||
       t < 0 ||
@@ -96,6 +98,11 @@ export class Motion {
     this.value =
       prev === null ? raw : prev + (raw - prev) * (1 - Math.exp(-gap / 0.06));
     this.speed = prev === null ? null : (this.value - prev) / gap;
+    this.tilt = Number.isFinite(tilt)
+      ? this.tilt === null
+        ? tilt
+        : this.tilt + (tilt - this.tilt) * (1 - Math.exp(-gap / 0.1))
+      : null;
     const { origin, target, hold, reps, sets } = this.plan;
     if (this.events.length >= reps * sets) {
       this.phase = "Target count reached";
@@ -108,16 +115,26 @@ export class Motion {
         this.since ??= t;
         if (t - this.since >= 0.12) this.phase = "Ready";
         this.start = this.value;
+        this.startTilt = this.tilt;
         this.begin = t;
       } else if (this.phase === "Ready") {
         if (this.sign * (this.value - origin) < 2) return;
-        this.rep = { min: this.start, max: this.start, peak: 0, path: 0 };
+        this.rep = {
+          min: this.start,
+          max: this.start,
+          peak: 0,
+          path: 0,
+          trunk: this.startTilt === null ? null : 0,
+        };
         this.phase = "Moving";
         this.since = null;
       } else this.since = null;
       if (!this.rep) return;
     }
     const r = this.rep;
+    if (this.tilt === null) r.trunk = null;
+    if (r.trunk !== null)
+      r.trunk = Math.max(r.trunk, Math.abs(this.tilt - this.startTilt));
     r.min = Math.min(r.min, this.value);
     r.max = Math.max(r.max, this.value);
     r.path += Math.abs(this.value - prev);
@@ -151,6 +168,7 @@ export class Motion {
       if (t - this.since >= 0.12) {
         this.events.push({
           min: r.min,
+          trunk: r.trunk,
           max: r.max,
           peak: r.peak,
           mean: Math.min(r.peak, r.path / (t - this.begin)),
@@ -162,6 +180,7 @@ export class Motion {
         this.rep = null;
         this.phase = "Ready";
         this.start = this.value;
+        this.startTilt = this.tilt;
         this.begin = t;
       }
     } else this.since = null;

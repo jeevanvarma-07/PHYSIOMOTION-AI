@@ -41,10 +41,23 @@ def report(patient):
             for width, color in [(300, "#e5edef"), (300 * count / goal, "#087975")]:
                 bar.add(Rect(0, 0, width, 8, fillColor=HexColor(color), strokeColor=None))
             parts.append(bar)
+            tracking = d.get("tracking")
+            if tracking:
+                excluded = tracking["excluded"]
+                accepted = tracking["frames"] - sum(excluded.values())
+                line(f"Tracking / {accepted} of {tracking['frames']} accepted frames / {tracking['interruptions']} interruptions")
+                if excluded:
+                    line("Excluded frames / " + ", ".join(f"{k} {n}" for k, n in excluded.items()))
+                line("Torso change is an image-plane estimate relative to each rep start. Review is clinician-led.")
             for i, r in enumerate(d["events"], 1):
                 line(f"Rep {i} / {r['min']:.1f} to {r['max']:.1f} deg / peak {r['peak']:.1f} deg/s / mean {r['mean']:.1f} deg/s / out, hold, return (s) {r['out']:.2f}, {r['hold']:.2f}, {r['back']:.2f}")
+                if tracking:
+                    tilt = r.get("trunk")
+                    flag = tilt is not None and plan.get("trunkLimit") and tilt > plan["trunkLimit"]
+                    line("Torso change unavailable" if tilt is None else
+                         f"Torso change {tilt:.1f} deg" + (" / Above review threshold" if flag else ""))
         for k, v in d.items():
-            if k != "events" and v is not None and v != "":
+            if k not in ("events", "tracking") and v is not None and v != "":
                 line(f"{k.title()} · {v}")
         parts.append(Spacer(1, 8))
     SimpleDocTemplate(stream).build(parts)

@@ -1,6 +1,8 @@
 import { Study } from "./Movement";
 import { useState, useEffect, useRef } from "react";
-import { templates, points, angle, Motion } from "./motion";
+import { templates, points, Motion } from "./motion";
+import { TrackingGate, trackingStats, recordFrame, reasons } from "./tracking";
+import { Quality } from "./Quality";
 import { FilesetResolver, PoseLandmarker } from "@mediapipe/tasks-vision";
 
 export default function Camera({ entry, close, save }) {
@@ -21,6 +23,8 @@ export default function Camera({ entry, close, save }) {
     elapsed: 0,
     running: false,
     token: crypto.randomUUID(),
+    tracking: trackingStats(),
+    bad: false,
   }).current;
   const elapsed = () =>
     state.elapsed +
@@ -29,6 +33,7 @@ export default function Camera({ entry, close, save }) {
     state.elapsed = elapsed();
     state.running = false;
     engine.current?.reset();
+    state.bad = false;
     set("Paused");
   }
   function stop() {
@@ -39,6 +44,7 @@ export default function Camera({ entry, close, save }) {
   }
   useEffect(() => {
     if (device === null) return;
+    const gate = new TrackingGate(plan);
     let disposed = false,
       stream,
       model,
@@ -57,6 +63,7 @@ export default function Camera({ entry, close, save }) {
     function fail(e) {
       if (disposed) return;
       if (state.running) pause();
+      confirm(false);
       end();
       warn(e.message || "Camera unavailable");
       display({});
@@ -106,8 +113,9 @@ export default function Camera({ entry, close, save }) {
             const w = (c.width = v.videoWidth),
               h = (c.height = v.videoHeight);
             const ps = points(lm, plan),
-              raw = angle(ps, w, h);
-            if (lm) {
+              frameData = gate.read(result.landmarks, w, h, now / 1000),
+              raw = frameData.value;
+            if (lm && raw !== null) {
               function line(a, b, color, width) {
                 if (!(a?.visibility >= 0.65 && b?.visibility >= 0.65)) return;
                 ctx.strokeStyle = color;
@@ -139,7 +147,12 @@ export default function Camera({ entry, close, save }) {
             previous = raw;
             const m = engine.current;
             if (state.running) {
-              m.sample(raw, elapsed());
+              state.bad = recordFrame(
+                state.tracking,
+                frameData.reason,
+                state.bad,
+              );
+              m.sample(raw, elapsed(), frameData.tilt);
               if (m.value != null) {
                 state.min = Math.min(state.min ?? 180, m.value);
                 state.max = Math.max(state.max ?? 0, m.value);
@@ -151,7 +164,7 @@ export default function Camera({ entry, close, save }) {
               angle: state.running ? m.value : raw,
               quality:
                 raw === null
-                  ? "Tracking unavailable"
+                  ? reasons[frameData.reason]
                   : Math.round(Math.min(...ps.map((p) => p.visibility)) * 100) +
                     "% visibility",
               latency: Math.round(latency),
@@ -241,6 +254,11 @@ export default function Camera({ entry, close, save }) {
           {mode === "Summary" && (
             <>
               <h3>Session summary</h3>
+              <Quality
+                tracking={state.tracking}
+                events={m.events}
+                plan={plan}
+              />
               <p>
                 {m.partial} incomplete · {m.lost.toFixed(1)} s tracking lost
               </p>
@@ -262,6 +280,7 @@ export default function Camera({ entry, close, save }) {
                     seconds: state.elapsed,
                     lost: m.lost,
                     partial: m.partial,
+                    tracking: state.tracking,
                     comment,
                   })
                 }
@@ -299,6 +318,17 @@ export default function Camera({ entry, close, save }) {
           {state.running ? (
             <>
               <h3>{m.phase}</h3>
+              {m.rep && (
+                <p>
+                  Torso change{" "}
+                  {m.rep.trunk == null
+                    ? "unavailable"
+                    : m.rep.trunk.toFixed(1) + "°"}
+                  {plan.trunkLimit && m.rep.trunk > plan.trunkLimit
+                    ? " · Above review threshold"
+                    : ""}
+                </p>
+              )}
               <p>
                 {m.speed == null ? "—" : Math.round(m.speed)} °/s{" "}
                 {plan.speed && Math.abs(m.speed) > plan.speed

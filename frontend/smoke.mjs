@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import assert from "node:assert/strict";
-import { Motion } from "./src/motion.js";
+import { evaluate, fixture } from "./evaluate.mjs";
 const env = {
   ...process.env,
   SECRET_KEY: randomUUID(),
@@ -140,6 +140,7 @@ try {
       status: "Active",
       origin: "40",
       target: "120",
+      trunkLimit: "10",
       sets: "1",
       reps: "2",
     },
@@ -161,23 +162,14 @@ try {
   );
   console.log("Model loaded on fake stream, blocked absent body");
   await click("Cancel");
-  const m = new Motion({
-    exercise: "knee",
-    origin: 40,
-    target: 120,
-    reps: 2,
-    sets: 1,
-  });
-  let t = 0;
-  for (const a of [30, 70, 130, 30, 70, 140, 30])
-    for (let i = 0; i < 20; i++) m.sample(a, (t += 0.05));
-  assert.equal(m.events.length, 2);
-  const saved = await page.evaluate(
-    async (data) => {
-      const db = await (await fetch("/api/state")).json();
-      const plan = db.entries.find((e) => e.kind === "plan");
-      return (
-        await fetch("/api/session", {
+  const replay = evaluate(fixture("normal"));
+  assert.equal(replay.events.length, 2);
+  const record = async (day) =>
+    page.evaluate(
+      async (data) => {
+        const db = await (await fetch("/api/state")).json();
+        const plan = db.entries.find((e) => e.kind === "plan");
+        const res = await fetch("/api/session", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -188,20 +180,64 @@ try {
             patient: plan.patient_id,
             parent: plan.id,
           }),
-        })
-      ).status;
-    },
-    {
-      token: randomUUID(),
-      events: m.events,
-      started: "2026-01-01T12:00:00Z",
-      ended: "2026-01-01T12:00:08Z",
-      seconds: t,
-      lost: 0,
-      partial: 0,
-    },
-  );
-  assert.equal(saved, 200);
+        });
+        return res.status;
+      },
+      {
+        token: randomUUID(),
+        events: replay.events,
+        tracking: replay.stats,
+        seconds: replay.seconds,
+        lost: replay.lost,
+        partial: replay.partial,
+        started: "2026-01-0" + day + "T12:00:00Z",
+        ended: "2026-01-0" + day + "T12:00:08Z",
+      },
+    );
+  assert.equal(await record(1), 200);
+  await page.reload();
+  await click("Session history");
+  await page.getByText(/Above 10° in reps 2/).waitFor();
+  await click("Record review");
+  await form({ outcome: "Approved", notes: "Synthetic review" }, "Save review");
+  await page.getByText(/synthetic · Approved/).waitFor();
+  // Edge-only pose provider for a positive UI test, after real WASM rejected a blank stream.
+  // Intercept the test server response in memory. The production files are untouched.
+  await page.route("http://127.0.0.1:8127/assets/*.js", async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    const patched = body.replace(
+      /[$\w]+\.detectForVideo\([^()]+?\)/,
+      "window.nextTestPose()",
+    );
+    assert.notEqual(patched, body);
+    await route.fulfill({ response, body: patched });
+  });
+  await page.reload();
+  await page.evaluate((frames) => {
+    let i = 0;
+    window.nextTestPose = () => {
+      const poses = frames[i].poses;
+      if (window.runTestFrames) i = Math.min(i + 1, frames.length - 1);
+      return { landmarks: poses };
+    };
+  }, fixture("normal").frames);
+  await click("Start session");
+  await click("Allow camera");
+  await page.getByRole("checkbox").check();
+  await click("Start");
+  await click("Pause");
+  await click("Resume");
+  await page.evaluate(() => (window.runTestFrames = true));
+  await page
+    .getByText("2 / 2 reps", { exact: true })
+    .waitFor({ timeout: 25000 });
+  await click("Stop session");
+  await page.getByText(/Above 10° in reps 2/).waitFor();
+  await click("Save results");
+  await page.getByText("Tracking record").first().waitFor();
+  await page.unroute("http://127.0.0.1:8127/assets/*.js");
+  console.log("Synthetic landmark replay passed live controls and save");
   await page.reload();
   await page.getByText("Rep timeline").waitFor();
   await checkLayout("populated");
@@ -221,7 +257,10 @@ try {
   await click("Start session");
   await click("Cancel");
   await click("Motion Lab");
-  await page.getByRole("button", { name: /Rep 2 / }).click();
+  await page
+    .getByRole("button", { name: /Rep 2 / })
+    .first()
+    .click();
   await page.locator(".timing p").getByText("Rep 2", { exact: true }).waitFor();
   await click("Patient profile");
   await click("Plans");
@@ -238,9 +277,16 @@ try {
   await click("Patients");
   await page.getByText("Test Example", { exact: true }).click();
   await click("Progress");
-  await page.getByText(/mean excursion/).waitFor();
-  await page.getByText("Time per repetition").waitFor();
-  await page.getByRole("button", { name: /Rep 2 / }).click();
+  await page
+    .getByText(/mean excursion/)
+    .first()
+    .waitFor();
+  await page.getByText(/Compared with 1 earlier approved session/).waitFor();
+  await page.getByText("Time per repetition").first().waitFor();
+  await page
+    .getByRole("button", { name: /Rep 2 / })
+    .first()
+    .click();
   await page.locator(".timing p").getByText("Rep 2", { exact: true }).waitFor();
   await checkLayout("progress");
   await click("Reports");
