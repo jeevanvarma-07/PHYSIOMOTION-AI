@@ -1,5 +1,5 @@
 """Patient-only projections and therapist-controlled account enrollment."""
-from datetime import date
+from datetime import date, timedelta
 from secrets import token_hex
 
 from django.conf import settings
@@ -135,7 +135,16 @@ def patient_state(grant):
     assignments = []
     for e in plans.exclude(pk__in=replaced).order_by("-pk"):
         if e.data["status"] == "Active" and e.data["start"] <= date.today().isoformat():
-            assignments.append({"id": e.pk, "data": {k: e.data.get(k) for k in PLAN_FIELDS}})
+            assignments.append({"id": e.pk, "created": e.created, "data": {k: e.data.get(k) for k in PLAN_FIELDS}})
+    # Attendance must not depend on the 30-row recent history limit.
+    scheduled = [a["id"] for a in assignments if a["data"]["weekdays"]]
+    attendance = [
+        dict(plan=parent, saved=created, reps=len(events))
+        for parent, created, events in records.filter(
+            kind="session", parent_id__in=scheduled,
+            created__gte=timezone.now() - timedelta(days=15)
+        ).values_list("parent_id", "created", "data__events")
+    ]
     history = []
     for e in records.filter(kind="session", parent__in=plans).select_related("parent").order_by("-pk")[:30]:
         plan = e.parent.data
@@ -144,4 +153,4 @@ def patient_state(grant):
                             goal=plan["sets"] * plan["reps"], seconds=e.data["seconds"]))
     return JsonResponse(dict(user=p.user.username, role="patient", name=p.user.first_name,
                              clinic=grant.hospital.name, patient=p.pk, assignments=assignments,
-                             history=history))
+                             history=history, attendance=attendance))

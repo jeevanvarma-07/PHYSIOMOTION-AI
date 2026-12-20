@@ -32,7 +32,7 @@ export function Schedule({ plan }) {
   return <ScheduleDates plan={plan} />;
 }
 
-function ScheduleDates({ plan }) {
+export function useLocalDay() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const midnight = new Date(now);
@@ -45,6 +45,11 @@ function ScheduleDates({ plan }) {
       window.removeEventListener("focus", update);
     };
   }, [now]);
+  return now;
+}
+
+function ScheduleDates({ plan }) {
+  const now = useLocalDay();
   const next =
     plan.status && plan.status !== "Active" ? null : nextVisit(plan, now);
   return (

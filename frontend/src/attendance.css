@@ -1,0 +1,91 @@
+.attendance {
+  margin: 28px 0;
+  color: #102d37;
+}
+.attendance h2 {
+  margin: 0 0 4px;
+}
+.attendance p {
+  color: #48636a;
+  margin: 6px 0 14px;
+  line-height: 1.5;
+  font-size: 14px;
+}
+.attendanceTotals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 16px 0;
+}
+.attendanceTotals span {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.attendanceTotals b {
+  font: 500 20px var(--mono);
+  margin-right: 3px;
+}
+.attendance details {
+  border: 0;
+  border-top: 1px solid #b9ced2;
+  margin: 0;
+  padding: 0;
+}
+.attendance summary {
+  padding: 14px 4px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.attendance summary span {
+  float: right;
+  font: 500 13px/1.6 var(--mono);
+}
+.attendanceRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 12px;
+  background: white;
+  border-bottom: 1px solid #dce8eb;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.attendanceRow > div:last-child {
+  flex: none;
+  text-align: right;
+  font-weight: 600;
+}
+.attendance .saved {
+  color: #007568;
+}
+.attendance .due {
+  color: #8b4900;
+}
+.attendance .viewDue {
+  display: block;
+  padding: 0;
+  min-height: 44px;
+  color: #007568;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 14px;
+  margin: 0 0 -8px auto;
+}
+.attendance summary {
+  margin: 0;
+}
+#selectedExercise {
+  scroll-margin-top: 86px;
+}
+@media (max-width: 380px) {
+  .attendanceTotals {
+    gap: 6px 10px;
+  }
+  .attendanceRow {
+    gap: 6px;
+    padding: 10px 6px;
+  }
+}

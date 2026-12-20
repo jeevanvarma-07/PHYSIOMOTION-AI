@@ -1,3 +1,4 @@
+import Attendance from "./Attendance.jsx";
 import { Schedule } from "./Schedule";
 import { useEffect, useState } from "react";
 import { ArrowRight, LogOut, ScanLine } from "lucide-react";
@@ -329,7 +330,9 @@ export function PatientPortal({ db, run, error, brand, refresh }) {
                       {d.total > 1 &&
                         " · Exercise " + d.position + " of " + d.total}
                     </small>
-                    <h2>{templates[d.exercise].name}</h2>
+                    <h2 id="selectedExercise" tabIndex={-1}>
+                      {templates[d.exercise].name}
+                    </h2>
                     <Schedule plan={d} />
                     <dl>
                       <div>
@@ -392,6 +395,18 @@ export function PatientPortal({ db, run, error, brand, refresh }) {
                 </div>
               </>
             )}
+            <Attendance
+              plans={db.assignments}
+              sessions={db.attendance}
+              onChoose={(id) => {
+                pick(id);
+                requestAnimationFrame(() => {
+                  const heading = document.getElementById("selectedExercise");
+                  heading?.focus({ preventScroll: true });
+                  heading?.scrollIntoView({ block: "start" });
+                });
+              }}
+            />
             <h2>Recent sessions</h2>
             {db.history.length ? (
               <ol className="patientLog">

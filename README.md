@@ -32,3 +32,8 @@ Under Patients → Plans, create or revise a plan. Select the weekdays for super
 
 ## Assign several exercises
 Open Patients → Plans → Create plan. Enter the shared dates, goals and schedule. Set the first movement’s targets, then choose Add exercise. Each movement and side combination can appear once. Save the plan after entering all targets. To change the whole plan, use Revise plan on exercise 1. To remove the first movement, replace its fields with the movement you want to keep and remove the duplicate row. The patient chooses one movement at a time under Assigned exercise.
+
+## Check exercise attendance
+Open Patients → Progress or scroll down in My exercises. Expand a date to see scheduled movements and the highest rep count from a single saved session that day. View exercise opens the guide for a movement due today. It leaves the camera off.
+
+The last 14 local calendar days include today. Counting begins on the later of the assignment date and plan start. Only current active revisions with weekdays count. A saved attempt can have zero reps. No record means no session was saved here for that day. It cannot establish whether someone exercised elsewhere.

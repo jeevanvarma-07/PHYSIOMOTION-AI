@@ -1,3 +1,4 @@
+import Attendance from "./Attendance.jsx";
 import { Schedule, Weekdays } from "./Schedule";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -848,6 +849,14 @@ function App() {
             )}
             {tab === "Progress" && (
               <section>
+                <Attendance
+                  plans={active}
+                  sessions={sessions.map((e) => ({
+                    plan: e.parent_id,
+                    saved: e.created,
+                    reps: e.data.events.length,
+                  }))}
+                />
                 <h2>Session comparisons</h2>
                 <div className="fields">
                   <label>

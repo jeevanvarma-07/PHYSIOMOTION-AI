@@ -4,3 +4,5 @@ Partial release. Up to six distinct movement and side combinations per plan, one
 The responsive therapist workspace now includes animated movement illustrations and interactive rep timings. See docs/PROJECT_PITCH.md for comparison and demonstration guidance. The built-in Django administration console remains unchanged.
 Motion Lab is the current therapist home. It shows patient selection, plan-specific targets, camera setup and an elapsed-time chart for completed reps. Use .agents/README.md for project skill sources.
 The v2 measurement path includes confidence and continuity checks, per-rep torso change, optional review thresholds, saved quality records and personal comparisons. The local demo runs the tested patient portal build with migration 0003.
+
+Exercise attendance covers current scheduled revisions for 14 local days. Prior versions remain in history. No automatic missed-session alerts.

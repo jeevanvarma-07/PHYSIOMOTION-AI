@@ -14,3 +14,5 @@ Patient portal checks passed with 10 Django tests and 25 JavaScript tests across
 Weekly schedule tests cover invalid and duplicate days, plan revision history, patient visibility, flexible plans and local dates across a year boundary. Run node --test schedule.test.js motion.test.js quality.test.js in frontend. The Edge smoke test selects Monday and Thursday and checks the patient view at five widths.
 
 Multi-exercise coverage checks invalid second targets, cross-patient references, stale revisions, removal and patient visibility. The Edge workflow adds an elbow movement to a knee plan, reopens the revision and verifies the selected patient exercise at five viewport widths.
+
+Run node --test attendance.test.js schedule.test.js motion.test.js quality.test.js in frontend. Attendance tests cover 14 local dates, schedules, pre-assignment dates, retries, zero reps, patient isolation and the history cap. The Edge workflow checks the therapist and patient views and selecting a due movement.

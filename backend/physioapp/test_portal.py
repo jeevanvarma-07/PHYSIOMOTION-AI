@@ -153,3 +153,23 @@ class PortalTests(TestCase):
         self.assertEqual(len(self.patient.get("/api/state").json()["assignments"]), 1)
         self.assertEqual(self.post("plan", **payload).status_code, 400)
         self.assertTrue(Entry.objects.get(parent_id=other["id"]).data["retired"])
+
+    def test_attendance_has_own_scope_and_history_window(self):
+        self.activate()
+        for pk in self.plans:
+            plan = Entry.objects.get(pk=pk)
+            plan.data["weekdays"] = "1234567"
+            plan.save()
+            for i in range(32):
+                session = Entry.objects.create(
+                    patient=plan.patient, parent=plan, author=self.therapist, kind="session",
+                    data=dict(started="2026-01-01T12:00:00Z", seconds=4,
+                              events=[], notes="PRIVATE"))
+            Entry.objects.filter(pk=session.pk).update(created=session.created - timedelta(days=20))
+        state = self.patient.get("/api/state").json()
+        self.assertEqual(len(state["history"]), 30)
+        self.assertEqual(len(state["attendance"]), 31)
+        for row in state["attendance"]:
+            self.assertEqual(set(row), {"plan", "saved", "reps"})
+            self.assertEqual(row["plan"], self.plans[0])
+            self.assertEqual(row["reps"], 0)

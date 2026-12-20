@@ -10,3 +10,5 @@
 Weekly scheduling is a local extension. The Django plan form checks weekday numbers. Schedule.jsx and scheduleDate.js display the saved days and calculate the next date without external services.
 
 Multi-exercise plan editing and revision checks extend the local Django Entry model and React clinic form. Existing single-exercise plans remain editable.
+
+The local attendance.js calculation reads assigned weekdays, version creation times and server save times. Both portals use Attendance.jsx. All calculation runs on the local installation.

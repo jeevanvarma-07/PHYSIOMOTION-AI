@@ -15,3 +15,6 @@ Therapists can select exercise days for each plan revision. Motion Lab and the p
 
 ## Multi-exercise plans
 Therapists can assign up to six movement and side combinations in a single revision. Each exercise has its own targets, instructions and supervised session history.
+
+## Attendance
+Patients and therapists can check the last 14 days of scheduled exercises for current plans. Due exercises link back to the patient guide.

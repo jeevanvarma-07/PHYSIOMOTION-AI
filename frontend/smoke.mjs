@@ -84,6 +84,12 @@ try {
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => document.fonts.ready);
+      if (name === "attendance")
+        await page
+          .locator(".attendance")
+          .evaluate((el) =>
+            el.scrollIntoView({ block: "start", behavior: "instant" }),
+          );
       if (name === "multi")
         await page
           .locator(".extraMovement")
@@ -146,6 +152,8 @@ try {
   await click("Create plan");
   await page.getByLabel("Monday", { exact: true }).check();
   await page.getByLabel("Thursday", { exact: true }).check();
+  const today = new Date().toLocaleDateString("en-GB", { weekday: "long" });
+  await page.getByLabel(today, { exact: true }).check();
   await checkLayout("schedule");
   await form(
     {
@@ -235,7 +243,11 @@ try {
     "Activate account",
   );
   await page.getByText("My exercises").waitFor();
-  await page.getByText("Mon · Thu", { exact: true }).waitFor();
+  await page
+    .locator(".weekSummary")
+    .filter({ hasText: "Scheduled today" })
+    .waitFor();
+  await page.locator(".attendanceRow .saved").waitFor();
   await checkLayout("portal");
   await click("Refresh plans");
   await page.getByText("Plans refreshed.").waitFor();
@@ -365,6 +377,7 @@ try {
     .first()
     .click();
   await page.locator(".timing p").getByText("Rep 2", { exact: true }).waitFor();
+  assert.equal(await page.locator(".attendanceRow .due").count(), 2);
   await checkLayout("progress");
   await click("Reports");
   const [pdf] = await Promise.all([
@@ -377,7 +390,13 @@ try {
   await page.getByLabel("Assigned exercise").selectOption({ index: 1 });
   await page.getByText(/Exercise 2 of 2/).waitFor();
   await page.getByText("2 × 5").waitFor();
+  await page.locator(".attendance").scrollIntoViewIfNeeded();
+  await checkLayout("attendance");
+  await page.evaluate(() => window.scrollTo(0, 0));
   await checkLayout("second");
+  await page.locator(".viewDue").first().click();
+  await page.locator("#selectedExercise:focus").waitFor();
+  await page.getByText(/Exercise 1 of 2/).waitFor();
   await click("Sign out");
   await form({ username: "synthetic", password }, "Sign in");
   await click("Patient profile");

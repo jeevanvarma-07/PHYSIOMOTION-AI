@@ -9,3 +9,5 @@ Version 2 adds a normalized joint-spacing and continuity check ahead of the repe
 PortalAccess links a patient account to the issuing doctor and hospital. portal.py builds a separate response with current assignments and up to 30 session summaries. Both roles share the session validator. The server determines the author and checks plan ownership before saving.
 
 Each multi-exercise revision has a fresh bundle identifier and ordered movement entries. The first entry anchors edits. A new revision validates all movements before writing any rows inside the request transaction. Removed rows get an archived successor. Sessions retain the original plan entry ID.
+
+Patient attendance projects the plan ID, save timestamp and rep count for current scheduled assignments from the past 15 days. The extra day covers partial local dates. The browser groups the last 14 calendar dates including today. Session history keeps its separate 30-entry limit.
