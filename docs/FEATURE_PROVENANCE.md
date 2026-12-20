@@ -8,3 +8,5 @@
 |Movement illustrations and time comparison|Original React and SVG|Project|New|Articulated demonstrations and stored phase timings|Edge responsive test|
 
 Weekly scheduling is a local extension. The Django plan form checks weekday numbers. Schedule.jsx and scheduleDate.js display the saved days and calculate the next date without external services.
+
+Multi-exercise plan editing and revision checks extend the local Django Entry model and React clinic form. Existing single-exercise plans remain editable.

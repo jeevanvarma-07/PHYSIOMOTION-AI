@@ -77,92 +77,191 @@ const recorded = (e) => new Date(e.data.started || e.created);
 const date = (e) => recorded(e).toLocaleDateString();
 const localDay = (e) => recorded(e).toLocaleDateString("sv-SE");
 const title = (s) => s[0].toUpperCase() + s.slice(1);
-function Form({ kind, initial = {}, submit, cancel }) {
+const sharedKeys = ["name", "goals", "start", "review", "status"];
+const sharedFields = Object.fromEntries(
+  sharedKeys.map((k) => [k, fields.plan[k]]),
+);
+const movementFields = Object.fromEntries(
+  Object.entries(fields.plan).filter(([key]) => !sharedKeys.includes(key)),
+);
+function Fields({ kind, initial, definitions, prefix = "" }) {
+  return (
+    <div className="fields">
+      {definitions.exercise && (
+        <p className="angleHint">
+          Set angles at least 5° apart. Use a lower target for elbow flexion and
+          a higher target for knee or shoulder movement.
+        </p>
+      )}
+      {Object.entries(definitions).map(([k, v]) => {
+        const type =
+          k === "password"
+            ? "password"
+            : ["dob", "start", "review"].includes(k)
+              ? "date"
+              : [
+                    "angle",
+                    "reps",
+                    "sets",
+                    "origin",
+                    "target",
+                    "hold",
+                    "speed",
+                    "trunkLimit",
+                  ].includes(k)
+                ? "number"
+                : "text";
+        const required =
+          [
+            "username",
+            "password",
+            "area",
+            "name",
+            "dob",
+            "start",
+            "review",
+            "origin",
+            "target",
+            "sets",
+            "reps",
+          ].includes(k) ||
+          kind === "review" ||
+          (kind === "plan" && k === "goals");
+        return (
+          <label key={k}>
+            {Array.isArray(v) ? title(k) : v}
+            {required ? " *" : ""}
+            {Array.isArray(v) ? (
+              <select
+                name={prefix + k}
+                required={!!prefix}
+                defaultValue={initial[k] ?? ""}
+              >
+                {prefix && (
+                  <option value="" disabled>
+                    Choose {k}
+                  </option>
+                )}
+                {v.map((o) => (
+                  <option key={o} value={o}>
+                    {templates[o]?.name || o}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                name={prefix + k}
+                autoComplete={
+                  kind === "login"
+                    ? k === "password"
+                      ? "current-password"
+                      : "username"
+                    : undefined
+                }
+                defaultValue={initial[k] ?? ""}
+                required={required}
+                type={type}
+                step="any"
+              />
+            )}
+          </label>
+        );
+      })}
+    </div>
+  );
+}
+function Form({ kind, initial = {}, submit, cancel, siblings = [] }) {
+  const [extra, setExtra] = useState(() =>
+    siblings.map((e) => ({ ...e, key: String(e.id) })),
+  );
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         const form = new FormData(e.target);
         const data = Object.fromEntries(form);
-        if (kind === "plan") data.weekdays = form.getAll("weekday").join("");
+        if (kind === "plan") {
+          data.weekdays = form.getAll("weekday").join("");
+          data.additional = extra.map((row) => {
+            const item = row.id ? { id: row.id } : {};
+            for (const field of Object.keys(movementFields)) {
+              const key = row.key + "." + field;
+              item[field] = data[key];
+              delete data[key];
+            }
+            return item;
+          });
+        }
         delete data.weekday;
         submit(data);
       }}
     >
-      <div className="fields">
-        {Object.entries(fields[kind]).map(([k, v]) => {
-          const type =
-            k === "password"
-              ? "password"
-              : ["dob", "start", "review"].includes(k)
-                ? "date"
-                : [
-                      "angle",
-                      "reps",
-                      "sets",
-                      "origin",
-                      "target",
-                      "hold",
-                      "speed",
-                      "trunkLimit",
-                    ].includes(k)
-                  ? "number"
-                  : "text";
-          const required =
-            [
-              "username",
-              "password",
-              "area",
-              "name",
-              "dob",
-              "start",
-              "review",
-              "origin",
-              "target",
-              "sets",
-              "reps",
-            ].includes(k) ||
-            kind === "review" ||
-            (kind === "plan" && k === "goals");
-          return (
-            <label key={k}>
-              {Array.isArray(v) ? title(k) : v}
-              {required ? " *" : ""}
-              {Array.isArray(v) ? (
-                <select name={k} defaultValue={initial[k]}>
-                  {v.map((o) => (
-                    <option key={o} value={o}>
-                      {templates[o]?.name || o}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <input
-                  name={k}
-                  autoComplete={
-                    kind === "login"
-                      ? k === "password"
-                        ? "current-password"
-                        : "username"
-                      : undefined
-                  }
-                  defaultValue={initial[k] ?? ""}
-                  required={required}
-                  type={type}
-                  step="any"
-                />
-              )}
-            </label>
-          );
-        })}
-      </div>
-      {kind === "plan" && (
+      {kind === "plan" ? (
         <>
+          <Fields kind={kind} initial={initial} definitions={sharedFields} />
           <Weekdays value={initial.weekdays} />
           <p>
-            Included angle increases for knee and shoulder, decreases for elbow.
-            Use thresholds at least 5° apart. The optional torso threshold flags
-            movement for review without changing the rep count.
+            All exercises follow this schedule. Choose each movement and side
+            once.
+          </p>
+          <fieldset className="extraMovement">
+            <legend>Exercise 1</legend>
+            <Fields
+              kind={kind}
+              initial={initial}
+              definitions={movementFields}
+            />
+          </fieldset>
+        </>
+      ) : (
+        <Fields kind={kind} initial={initial} definitions={fields[kind]} />
+      )}
+      {extra.map((row, index) => (
+        <fieldset className="extraMovement" key={row.key}>
+          <legend>Exercise {index + 2}</legend>
+          <Fields
+            kind="plan"
+            initial={row.data}
+            definitions={movementFields}
+            prefix={row.key + "."}
+          />
+          <button
+            type="button"
+            className="light"
+            onClick={() => {
+              if (
+                !row.id ||
+                window.confirm(
+                  "Remove this exercise from the next revision? Saved sessions will stay in history.",
+                )
+              )
+                setExtra(extra.filter((x) => x.key !== row.key));
+            }}
+          >
+            Remove exercise {index + 2}
+          </button>
+        </fieldset>
+      ))}
+      {kind === "plan" && (
+        <>
+          {extra.length < 5 && (
+            <button
+              type="button"
+              className="light"
+              onClick={() => {
+                const key = crypto.randomUUID();
+                setExtra([...extra, { key, data: {} }]);
+                requestAnimationFrame(() =>
+                  document.getElementsByName(key + ".exercise")[0]?.focus(),
+                );
+              }}
+            >
+              <Plus size={16} /> Add exercise
+            </button>
+          )}
+          <p>
+            The optional torso threshold flags movement for review without
+            changing the rep count.
           </p>
         </>
       )}
@@ -392,7 +491,9 @@ function App() {
   const all = entries.filter((e) => !p || e.patient_id === pid);
   const by = (k) => all.filter((e) => e.kind === k);
   const plans = by("plan"),
-    current = plans.filter((e) => !plans.some((r) => r.parent_id === e.id));
+    current = plans.filter(
+      (e) => !e.data.retired && !plans.some((r) => r.parent_id === e.id),
+    );
   const active = current.filter(
     (e) => e.data.status === "Active" && !person(e).archived,
   );
@@ -418,6 +519,11 @@ function App() {
             {patient.name} · {d.status} · v{d.version}
           </small>
           <h2>{d.name}</h2>
+          {d.total > 1 && (
+            <small>
+              Exercise {d.position} of {d.total}
+            </small>
+          )}
           <h3>
             {templates[d.exercise].name} · {d.side}
           </h3>
@@ -443,15 +549,17 @@ function App() {
                 ) : (
                   <p>Requires consent and a reached start date.</p>
                 ))}
-              <button
-                className="light"
-                onClick={() => {
-                  profile(patient.id, "Plans");
-                  edit({ kind: "plan", entry: e });
-                }}
-              >
-                Revise plan
-              </button>
+              {(!d.position || d.position === 1) && (
+                <button
+                  className="light"
+                  onClick={() => {
+                    profile(patient.id, "Plans");
+                    edit({ kind: "plan", entry: e });
+                  }}
+                >
+                  Revise plan
+                </button>
+              )}
             </>
           )}
         </div>
@@ -611,10 +719,25 @@ function App() {
           <section>
             <h2>
               {form.entry && form.kind === "plan" ? "Revise" : title(form.kind)}{" "}
-              {form.kind === "plan" ? "· One exercise per plan" : ""}
+              {form.kind === "plan"
+                ? form.entry
+                  ? "plan"
+                  : "· Exercise targets"
+                : ""}
             </h2>
             <Form
               kind={form.kind}
+              siblings={
+                form.entry?.data.bundle
+                  ? current
+                      .filter(
+                        (x) =>
+                          x.data.bundle === form.entry.data.bundle &&
+                          x.id !== form.entry.id,
+                      )
+                      .sort((a, b) => a.data.position - b.data.position)
+                  : []
+              }
               initial={
                 form.kind === "patient"
                   ? p

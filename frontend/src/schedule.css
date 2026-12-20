@@ -75,3 +75,27 @@
     width: 100%;
   }
 }
+.extraMovement {
+  min-inline-size: 0;
+  border: 0;
+  border-top: 1px solid #94aeb4;
+  margin: 24px 0 10px;
+  padding: 16px 0 0;
+  scroll-margin-top: 70px;
+}
+.extraMovement legend {
+  padding-right: 14px;
+  font-weight: 600;
+  font-size: 18px;
+  color: #102d37;
+}
+.extraMovement button.light {
+  color: #b42337;
+}
+.angleHint {
+  grid-column: 1/-1;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #385460;
+}

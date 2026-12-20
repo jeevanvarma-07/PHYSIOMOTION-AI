@@ -84,10 +84,19 @@ try {
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => document.fonts.ready);
+      if (name === "multi")
+        await page
+          .locator(".extraMovement")
+          .last()
+          .evaluate((el) =>
+            el.scrollIntoView({ block: "start", behavior: "instant" }),
+          );
       if (name === "schedule")
-        await page.getByText("Weekly schedule").evaluate((el) =>
-          el.scrollIntoView({ block: "center", behavior: "instant" }),
-        );
+        await page
+          .getByText("Weekly schedule")
+          .evaluate((el) =>
+            el.scrollIntoView({ block: "center", behavior: "instant" }),
+          );
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - innerWidth,
       );
@@ -317,7 +326,23 @@ try {
   await click("Patient profile");
   await click("Plans");
   await click("Revise plan");
+  await click("Add exercise");
+  const second = page.getByRole("group", { name: "Exercise 2", exact: true });
+  await second.locator("select").first().selectOption("elbow");
+  await second.locator("select").last().selectOption("Right");
+  for (const [field, value] of Object.entries({
+    origin: "150",
+    target: "60",
+    reps: "5",
+    sets: "2",
+  }))
+    await second.locator('[name$=".' + field + '"]').fill(value);
+  await checkLayout("multi");
   await form({ target: "130" }, "Save plan");
+  await page.getByText("Exercise 2 of 2").waitFor();
+  await click("Revise plan");
+  assert.equal(await second.locator('[name$=".target"]').inputValue(), "60");
+  await click("Cancel");
   await page
     .getByText(/Active · v2/)
     .first()
@@ -347,6 +372,15 @@ try {
     page.getByText("Download PDF").click(),
   ]);
   assert.equal(await pdf.failure(), null);
+  await click("Sign out");
+  await form({ username, password: patientPassword }, "Sign in");
+  await page.getByLabel("Assigned exercise").selectOption({ index: 1 });
+  await page.getByText(/Exercise 2 of 2/).waitFor();
+  await page.getByText("2 × 5").waitFor();
+  await checkLayout("second");
+  await click("Sign out");
+  await form({ username: "synthetic", password }, "Sign in");
+  await click("Patient profile");
   await click("Overview");
   page.once("dialog", (dialog) => dialog.accept());
   await click("Revoke access");

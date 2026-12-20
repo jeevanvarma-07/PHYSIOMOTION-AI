@@ -29,3 +29,6 @@ For tracking evaluation, run node evaluate.mjs in frontend. See docs/EVALUATION.
 
 ## Weekly exercise days
 Under Patients → Plans, create or revise a plan. Select the weekdays for supervised exercise, then save. Leave every day clear for a flexible plan. The patient portal shows the next scheduled day using the device calendar. An extra session is still possible. The schedule does not track attendance.
+
+## Assign several exercises
+Open Patients → Plans → Create plan. Enter the shared dates, goals and schedule. Set the first movement’s targets, then choose Add exercise. Each movement and side combination can appear once. Save the plan after entering all targets. To change the whole plan, use Revise plan on exercise 1. To remove the first movement, replace its fields with the movement you want to keep and remove the duplicate row. The patient chooses one movement at a time under Assigned exercise.

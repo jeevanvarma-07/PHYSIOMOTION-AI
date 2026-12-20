@@ -7,3 +7,5 @@ API references: [Django CSRF](https://docs.djangoproject.com/en/5.2/howto/csrf/)
 Version 2 adds a normalized joint-spacing and continuity check ahead of the repetition engine. After rejection it needs 200 ms of consistent frames. The projected torso axis is filtered with a 100 ms time constant. Only aggregate reason counts and per-rep peak torso changes are saved. See docs/EVALUATION.md for baseline rules.
 
 PortalAccess links a patient account to the issuing doctor and hospital. portal.py builds a separate response with current assignments and up to 30 session summaries. Both roles share the session validator. The server determines the author and checks plan ownership before saving.
+
+Each multi-exercise revision has a fresh bundle identifier and ordered movement entries. The first entry anchors edits. A new revision validates all movements before writing any rows inside the request transaction. Removed rows get an archived successor. Sessions retain the original plan entry ID.

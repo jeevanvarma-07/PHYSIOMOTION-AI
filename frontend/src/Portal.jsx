@@ -299,8 +299,10 @@ export function PatientPortal({ db, run, error, brand, refresh }) {
                     >
                       {db.assignments.map((e) => (
                         <option key={e.id} value={e.id}>
-                          {templates[e.data.exercise].name} · {e.data.side} ·{" "}
-                          {e.data.name}
+                          {templates[e.data.exercise].name} · {e.data.side}
+                          {db.assignments.some(
+                            (other) => other.data.name !== e.data.name,
+                          ) && " · " + e.data.name}
                         </option>
                       ))}
                     </select>
@@ -324,6 +326,8 @@ export function PatientPortal({ db, run, error, brand, refresh }) {
                   <div className="controls">
                     <small>
                       {d.name} · v{d.version}
+                      {d.total > 1 &&
+                        " · Exercise " + d.position + " of " + d.total}
                     </small>
                     <h2>{templates[d.exercise].name}</h2>
                     <Schedule plan={d} />

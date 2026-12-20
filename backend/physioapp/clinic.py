@@ -262,14 +262,63 @@ def dispatch(request, action, d):
             p.date_of_birth = data["dob"]
             p.save()
         if action == "plan":
-            direction = -1 if data["exercise"] == "elbow" else 1
-            if (data["target"] - data["origin"]) * direction < 5 or data["review"] < data["start"]:
-                return error("Check dates and direction. Separate thresholds by at least 5°.")
-            data.update(version=parent.data["version"] + 1 if parent else 1, template=1)
+            return save_plan(p, user, parent, data, d)
     entry = Entry.objects.create(patient=p, author=user, kind=action, data=data,
                                  parent=parent, token=token)
     Audit.objects.create(actor=user, action=action, subject=p.pk)
     return JsonResponse({"patient": p.pk, "id": entry.pk})
+
+def save_plan(patient, user, parent, first, payload):
+    # One immutable entry per movement keeps session links stable across revisions.
+    if parent and parent.data.get("retired"):
+        return error("This movement has been removed.")
+    extras = payload.get("additional", [])
+    if not isinstance(extras, list) or len(extras) > 5:
+        return error("Choose up to six movements per plan.")
+    previous = {}
+    if parent and parent.data.get("bundle"):
+        if parent.data["position"] != 1 or "additional" not in payload:
+            return error("Open the full plan before revising it.")
+        previous = {e.pk: e for e in Entry.objects.filter(
+            patient=patient, kind="plan", data__bundle=parent.data["bundle"]
+        ).exclude(pk=parent.pk)}
+    shared = {k: first[k] for k in ("name", "goals", "start", "review", "status", "weekdays")}
+    rows = [(first, parent)]
+    for index, item in enumerate(extras, 2):
+        if not isinstance(item, dict):
+            return error("Invalid exercise.")
+        prior = None
+        if "id" in item:
+            key = item["id"]
+            if type(key) is not int or key not in previous:
+                return error("Exercise does not belong to this revision.")
+            prior = previous.pop(key)
+        form = Plan({**item, **shared})
+        if not form.is_valid():
+            return error(f"Exercise {index} · {form.errors.as_text()}")
+        rows.append((json.loads(json.dumps(form.cleaned_data, default=str)), prior))
+    version = parent.data["version"] + 1 if parent else 1
+    bundle = uuid4().hex
+    seen = set()
+    for index, (data, _) in enumerate(rows, 1):
+        movement = (data["exercise"], data["side"])
+        if movement in seen:
+            return error(f"Exercise {index} repeats a movement on the same side.")
+        seen.add(movement)
+        direction = -1 if data["exercise"] == "elbow" else 1
+        if (data["target"] - data["origin"]) * direction < 5 or data["review"] < data["start"]:
+            return error(f"Exercise {index} · Check dates and direction. Separate thresholds by at least 5°.")
+        data.update(version=version, template=1, position=index, total=len(rows))
+        if len(rows) > 1:
+            data["bundle"] = bundle
+    for prior in previous.values():
+        Entry.objects.create(patient=patient, author=user, kind="plan", parent=prior,
+            data={**prior.data, "status": "Archived", "retired": True, "bundle": None, "version": version})
+    for data, prior in reversed(rows):
+        entry = Entry.objects.create(patient=patient, author=user, kind="plan", data=data, parent=prior)
+    Audit.objects.create(actor=user, action="plan", subject=patient.pk)
+    return JsonResponse({"patient": patient.pk, "id": entry.pk})
+
 
 def save_session(patient, actor, parent, payload):
     if (patient.archived or patient.details.get("consent") != "Granted"

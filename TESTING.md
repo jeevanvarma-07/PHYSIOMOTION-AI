@@ -12,3 +12,5 @@ Version 2 supersedes the earlier test counts. From frontend run node --test moti
 Patient portal checks passed with 10 Django tests and 25 JavaScript tests across the app. Edge exercised invitation, activation, responsive layouts, sign-in, synthetic movement replay, saving, therapist review and revocation. Replay tests the interface and persistence. Physical camera accuracy remains unverified.
 
 Weekly schedule tests cover invalid and duplicate days, plan revision history, patient visibility, flexible plans and local dates across a year boundary. Run node --test schedule.test.js motion.test.js quality.test.js in frontend. The Edge smoke test selects Monday and Thursday and checks the patient view at five widths.
+
+Multi-exercise coverage checks invalid second targets, cross-patient references, stale revisions, removal and patient visibility. The Edge workflow adds an elbow movement to a knee plan, reopens the revision and verifies the selected patient exercise at five viewport widths.

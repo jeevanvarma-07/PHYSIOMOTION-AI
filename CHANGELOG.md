@@ -12,3 +12,6 @@ Therapists can invite patients and revoke access. Patients can set a password, v
 
 ## Weekly schedules
 Therapists can select exercise days for each plan revision. Motion Lab and the patient portal show the next scheduled day.
+
+## Multi-exercise plans
+Therapists can assign up to six movement and side combinations in a single revision. Each exercise has its own targets, instructions and supervised session history.

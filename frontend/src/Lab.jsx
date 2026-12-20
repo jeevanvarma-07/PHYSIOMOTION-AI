@@ -245,6 +245,11 @@ export default function Lab({
                   ) : (
                     <p className="planName">{d.name}</p>
                   )}
+                  {d.total > 1 && (
+                    <small>
+                      Exercise {d.position} of {d.total}
+                    </small>
+                  )}
                   <Schedule plan={d} />
                   <h2>{template.name}</h2>
                   <dl>

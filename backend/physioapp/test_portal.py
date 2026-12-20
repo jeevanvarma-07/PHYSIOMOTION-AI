@@ -127,3 +127,29 @@ class PortalTests(TestCase):
         assignments = self.patient.get("/api/state").json()["assignments"]
         self.assertEqual([a["data"]["weekdays"] for a in assignments], ["147"])
         self.assertFalse(Entry.objects.get(pk=self.plans[0]).data["weekdays"])
+
+    def test_plan_bundle_revision_and_removal(self):
+        self.activate()
+        original = Entry.objects.get(pk=self.plans[0])
+        second = dict(exercise="elbow", side="Right", sets=2, reps=5, origin=150, target=160)
+        payload = dict(original.data, patient=self.pid, parent=original.pk, additional=[second])
+        self.assertEqual(self.post("plan", **payload).status_code, 400)
+        self.assertFalse(Entry.objects.filter(parent=original).exists())
+        second["target"] = 60
+        second["id"] = self.plans[1]
+        self.assertEqual(self.post("plan", **payload).status_code, 400)
+        del second["id"]
+        result = self.post("plan", **payload)
+        self.assertEqual(result.status_code, 200)
+        first, other = self.patient.get("/api/state").json()["assignments"]
+        self.assertEqual(first["id"], result.json()["id"])
+        self.assertEqual(other["data"]["target"], 60)
+        self.assertEqual(other["data"]["version"], 2)
+        self.assertNotIn("bundle", other["data"])
+        payload.update(parent=other["id"], additional=[])
+        self.assertEqual(self.post("plan", **payload).status_code, 400)
+        payload.update(parent=first["id"])
+        self.assertEqual(self.post("plan", **payload).status_code, 200)
+        self.assertEqual(len(self.patient.get("/api/state").json()["assignments"]), 1)
+        self.assertEqual(self.post("plan", **payload).status_code, 400)
+        self.assertTrue(Entry.objects.get(parent_id=other["id"]).data["retired"])
