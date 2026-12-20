@@ -6,3 +6,5 @@
 |Record history, analysis and reports|Original|Project|New|Entry links, charts, PDF|Django and Edge|
 |Other five projects|See comparison|No imports|Conceptual review|Independent implementation|Static only|
 |Movement illustrations and time comparison|Original React and SVG|Project|New|Articulated demonstrations and stored phase timings|Edge responsive test|
+
+Weekly scheduling is a local extension. The Django plan form checks weekday numbers. Schedule.jsx and scheduleDate.js display the saved days and calculate the next date without external services.

@@ -1,3 +1,4 @@
+import { Schedule } from "./Schedule";
 import { useEffect, useState } from "react";
 import { ArrowRight, LogOut, ScanLine } from "lucide-react";
 import { Study } from "./Movement";
@@ -325,6 +326,7 @@ export function PatientPortal({ db, run, error, brand, refresh }) {
                       {d.name} · v{d.version}
                     </small>
                     <h2>{templates[d.exercise].name}</h2>
+                    <Schedule plan={d} />
                     <dl>
                       <div>
                         <dt>Body side</dt>

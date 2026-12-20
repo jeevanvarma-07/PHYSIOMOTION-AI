@@ -1,3 +1,4 @@
+import { Schedule } from "./Schedule";
 import { useState } from "react";
 import {
   ArrowUpRight,
@@ -244,6 +245,7 @@ export default function Lab({
                   ) : (
                     <p className="planName">{d.name}</p>
                   )}
+                  <Schedule plan={d} />
                   <h2>{template.name}</h2>
                   <dl>
                     <div>

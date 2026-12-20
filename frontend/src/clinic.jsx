@@ -1,3 +1,4 @@
+import { Schedule, Weekdays } from "./Schedule";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -81,7 +82,11 @@ function Form({ kind, initial = {}, submit, cancel }) {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        submit(Object.fromEntries(new FormData(e.target)));
+        const form = new FormData(e.target);
+        const data = Object.fromEntries(form);
+        if (kind === "plan") data.weekdays = form.getAll("weekday").join("");
+        delete data.weekday;
+        submit(data);
       }}
     >
       <div className="fields">
@@ -152,11 +157,14 @@ function Form({ kind, initial = {}, submit, cancel }) {
         })}
       </div>
       {kind === "plan" && (
-        <p>
-          Included angle increases for knee and shoulder, decreases for elbow.
-          Use thresholds at least 5° apart. The optional torso threshold flags
-          movement for review without changing the rep count.
-        </p>
+        <>
+          <Weekdays value={initial.weekdays} />
+          <p>
+            Included angle increases for knee and shoulder, decreases for elbow.
+            Use thresholds at least 5° apart. The optional torso threshold flags
+            movement for review without changing the rep count.
+          </p>
+        </>
       )}
       <button>
         {kind === "login" ? "Sign in" : "Save " + kind} <ArrowRight size={17} />
@@ -417,6 +425,7 @@ function App() {
             {d.sets} × {d.reps} reps · {d.origin}° → {d.target}° · Review{" "}
             {d.review}
           </p>
+          <Schedule plan={d} />
           <p>{d.goals}</p>
           {!patient.archived && (
             <>

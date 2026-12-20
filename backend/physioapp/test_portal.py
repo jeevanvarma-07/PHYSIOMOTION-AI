@@ -113,3 +113,17 @@ class PortalTests(TestCase):
         PatientProfile.objects.filter(pk=self.pid).update(doctor=new_doctor)
         self.assertEqual(self.patient.get("/api/state").status_code, 403)
         self.assertEqual(self.send("login", username=self.invite["username"], password=self.password).status_code, 401)
+
+    def test_weekday_schedule(self):
+        self.activate()
+        payload = dict(Entry.objects.get(pk=self.plans[0]).data, patient=self.pid,
+                       parent=self.plans[0])
+        for invalid in ("0", "11", "8", "Mon"):
+            payload["weekdays"] = invalid
+            self.assertEqual(self.post("plan", **payload).status_code, 400)
+        payload["weekdays"] = "741"
+        response = self.post("plan", **payload)
+        self.assertEqual(response.status_code, 200)
+        assignments = self.patient.get("/api/state").json()["assignments"]
+        self.assertEqual([a["data"]["weekdays"] for a in assignments], ["147"])
+        self.assertFalse(Entry.objects.get(pk=self.plans[0]).data["weekdays"])

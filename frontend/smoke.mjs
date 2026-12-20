@@ -84,6 +84,10 @@ try {
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => document.fonts.ready);
+      if (name === "schedule")
+        await page.getByText("Weekly schedule").evaluate((el) =>
+          el.scrollIntoView({ block: "center", behavior: "instant" }),
+        );
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - innerWidth,
       );
@@ -131,6 +135,9 @@ try {
   await page.getByText("Clinician entered", { exact: false }).waitFor();
   await click("Plans");
   await click("Create plan");
+  await page.getByLabel("Monday", { exact: true }).check();
+  await page.getByLabel("Thursday", { exact: true }).check();
+  await checkLayout("schedule");
   await form(
     {
       name: "Test movement",
@@ -219,6 +226,7 @@ try {
     "Activate account",
   );
   await page.getByText("My exercises").waitFor();
+  await page.getByText("Mon · Thu", { exact: true }).waitFor();
   await checkLayout("portal");
   await click("Refresh plans");
   await page.getByText("Plans refreshed.").waitFor();

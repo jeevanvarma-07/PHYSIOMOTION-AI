@@ -1,7 +1,7 @@
 # Priority queue
 - Verify all three movements and both sides with a physical webcam, including occlusion, abrupt disconnect, permission denial and re-entry. Compare to independent annotations.
 - Address main-thread latency and long sessions. Add session reauthentication without losing unsaved results, user inactivity locking and unsaved-change prompts.
-- Add multi-exercise plan revisions, template administration, explicit schedules, adherence trends and configurable sorting.
+- Add multi-exercise plan revisions, template administration, schedule exceptions, adherence trends and configurable sorting.
 - Compare synthetic replay results with physical camera sessions. Expand source audit, licensing and security review. Validate non-Latin PDF fonts and accessibility.
 Verify mobile fixed session controls with real camera input, landscape orientation, virtual keyboards and screen readers.
 Check timeline readability with long recordings and repeat patient selection tests with a large synthetic roster.

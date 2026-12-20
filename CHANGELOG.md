@@ -9,3 +9,6 @@ Added tracking exclusion reasons, torso-change estimates, approved-session compa
 
 ## Local patient portal
 Therapists can invite patients and revoke access. Patients can set a password, view current exercises, save supervised sessions and review recent totals. Apply migration 0003 before starting this build.
+
+## Weekly schedules
+Therapists can select exercise days for each plan revision. Motion Lab and the patient portal show the next scheduled day.

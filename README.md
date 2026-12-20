@@ -26,3 +26,6 @@ Start with ./scripts/start.ps1 -CreateAdmin once, then ./scripts/start.ps1 for s
 
 Rebuild changes with npm run build in frontend, then restart the server. Use the single-origin launcher. Legacy pages, seed script, requirements.txt and old deployment instructions belong to upstream and are inactive. See TESTING.md and SECURITY.md.
 For tracking evaluation, run node evaluate.mjs in frontend. See docs/EVALUATION.md. To view a personal baseline, approve a completed test session in History, save another on the same plan version and open Progress.
+
+## Weekly exercise days
+Under Patients → Plans, create or revise a plan. Select the weekdays for supervised exercise, then save. Leave every day clear for a flexible plan. The patient portal shows the next scheduled day using the device calendar. An extra session is still possible. The schedule does not track attendance.

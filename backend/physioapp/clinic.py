@@ -53,6 +53,14 @@ class Assessment(forms.Form):
 
 
 class Plan(forms.Form):
+    weekdays = forms.RegexField(regex=r"^[1-7]{1,7}\Z", required=False)
+
+    def clean_weekdays(self):
+        days = self.cleaned_data["weekdays"]
+        if len(set(days)) != len(days):
+            raise forms.ValidationError("Choose each weekday only once.")
+        return "".join(sorted(days))
+
     name = forms.CharField(max_length=100)
     goals = forms.CharField(max_length=1000)
     start = forms.DateField()
