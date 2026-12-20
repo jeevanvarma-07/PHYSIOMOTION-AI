@@ -15,15 +15,20 @@ export function profile(events) {
     metrics.map(([key, , , fn]) => [key, median(events.map(fn))]),
   );
 }
+function sameSetup(a, b) {
+  return (
+    a.patient_id === b.patient_id &&
+    a.parent_id === b.parent_id &&
+    a.data.algorithm === b.data.algorithm &&
+    a.data.model === b.data.model
+  );
+}
 // A revision changes the reference conditions. Each earlier approved session
 // has equal weight regardless of the number of completed repetitions.
 export function compare(candidate, sessions, reviews) {
   const prior = sessions.filter(
     (s) =>
-      s.patient_id === candidate.patient_id &&
-      s.parent_id === candidate.parent_id &&
-      s.data.algorithm === candidate.data.algorithm &&
-      s.data.model === candidate.data.model &&
+      sameSetup(s, candidate) &&
       s.data.events.length &&
       Date.parse(s.data.ended) < Date.parse(candidate.data.started) &&
       reviews(s)[0]?.data.outcome === "Approved",
@@ -49,4 +54,25 @@ export function compare(candidate, sessions, reviews) {
       };
     }),
   };
+}
+
+export function sessionSeries(candidate, sessions, reviews, key) {
+  const metric = metrics.find(([id]) => id === key);
+  const rows = sessions
+    .filter((s) => sameSetup(s, candidate))
+    .sort(
+      (a, b) =>
+        Date.parse(b.data.started) - Date.parse(a.data.started) || b.id - a.id,
+    )
+    .map((s) => ({
+      id: s.id,
+      started: s.data.started,
+      reps: s.data.events.length,
+      outcome: reviews(s)[0]?.data.outcome || "Awaiting review",
+      value: median(s.data.events.map(metric[3])),
+    }));
+  const peak = rows.reduce((max, r) => Math.max(max, r.value ?? 0), 0);
+  const step = peak > 50 ? 10 : peak > 5 ? 1 : 0.1;
+  const limit = Math.max(1, Math.ceil(peak / step) * step);
+  return { rows, limit, label: metric[1], unit: metric[2] };
 }

@@ -6,3 +6,5 @@ Motion Lab is the current therapist home. It shows patient selection, plan-speci
 The v2 measurement path includes confidence and continuity checks, per-rep torso change, optional review thresholds, saved quality records and personal comparisons. The local demo runs the tested patient portal build with migration 0003.
 
 Exercise attendance covers current scheduled revisions for 14 local days. Prior versions remain in history. No automatic missed-session alerts.
+
+The therapist Progress tab plots session medians for excursion, time per rep, speed and torso change. The graph includes review status. Baselines use earlier approved sessions only.

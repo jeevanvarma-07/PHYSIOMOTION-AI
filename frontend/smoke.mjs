@@ -84,6 +84,12 @@ try {
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => document.fonts.ready);
+      if (name === "trends")
+        await page
+          .locator(".sessionTrend")
+          .evaluate((el) =>
+            el.scrollIntoView({ block: "start", behavior: "instant" }),
+          );
       if (name === "attendance")
         await page
           .locator(".attendance")
@@ -379,6 +385,16 @@ try {
   await page.locator(".timing p").getByText("Rep 2", { exact: true }).waitFor();
   assert.equal(await page.locator(".attendanceRow .due").count(), 2);
   await checkLayout("progress");
+  const bars = page.locator(".trendRow");
+  assert.equal(await bars.count(), 2);
+  await page.getByLabel("Trend measure").selectOption("duration");
+  assert.equal(await page.locator(".charted th").textContent(), "Time per rep");
+  await bars.last().click();
+  assert.equal(await bars.last().getAttribute("aria-pressed"), "true");
+  await page.getByText(/A baseline needs/).waitFor();
+  await bars.first().click();
+  await page.getByText(/Compared with 1 earlier approved session/).waitFor();
+  await checkLayout("trends");
   await click("Reports");
   const [pdf] = await Promise.all([
     page.waitForEvent("download"),

@@ -1,3 +1,4 @@
+import Trends from "./Trends";
 import { useState } from "react";
 import { reasons } from "./tracking";
 import { compare } from "./baseline";
@@ -75,6 +76,7 @@ function reading(n, unit, delta = false) {
 }
 export function PersonalBaseline({ sessions, plans, reviews }) {
   const [id, select] = useState(null);
+  const [measure, change] = useState("range");
   const options = sessions
     .filter((s) => s.data.events.length)
     .sort((a, b) => Date.parse(b.data.started) - Date.parse(a.data.started));
@@ -102,6 +104,14 @@ export function PersonalBaseline({ sessions, plans, reviews }) {
         {planOf(candidate).version} · {candidate.data.events.length} complete
         reps
       </p>
+      <Trends
+        movement={
+          templates[planOf(candidate).exercise].name +
+          " · " +
+          planOf(candidate).side
+        }
+        {...{ candidate, sessions, reviews, select, measure, change }}
+      />
       {prior.length ? (
         <p>
           Compared with {prior.length} earlier approved{" "}
@@ -131,7 +141,10 @@ export function PersonalBaseline({ sessions, plans, reviews }) {
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.key}>
+            <tr
+              key={r.key}
+              className={r.key === measure ? "charted" : undefined}
+            >
               <th scope="row">{r.label}</th>
               <td>{reading(r.current, r.unit)}</td>
               {prior.length > 0 && (
@@ -145,7 +158,8 @@ export function PersonalBaseline({ sessions, plans, reviews }) {
         </tbody>
       </table>
       <p className="explain">
-        A dash means no measurement was available.
+        A dash means no measurement was available.{" "}
+        {prior.length > 0 && "Change uses unrounded values."}
         {prior.length > 0 && (
           <>
             {" "}

@@ -12,3 +12,5 @@ Weekly scheduling is a local extension. The Django plan form checks weekday numb
 Multi-exercise plan editing and revision checks extend the local Django Entry model and React clinic form. Existing single-exercise plans remain editable.
 
 The local attendance.js calculation reads assigned weekdays, version creation times and server save times. Both portals use Attendance.jsx. All calculation runs on the local installation.
+
+Trends.jsx renders an interactive SVG bar chart using the local baseline.js median and eligibility rules. The graph uses saved session events and requires no external chart service.

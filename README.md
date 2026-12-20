@@ -37,3 +37,6 @@ Open Patients → Plans → Create plan. Enter the shared dates, goals and sched
 Open Patients → Progress or scroll down in My exercises. Expand a date to see scheduled movements and the highest rep count from a single saved session that day. View exercise opens the guide for a movement due today. It leaves the camera off.
 
 The last 14 local calendar days include today. Counting begins on the later of the assignment date and plan start. Only current active revisions with weekdays count. A saved attempt can have zero reps. No record means no session was saved here for that day. It cannot establish whether someone exercised elsewhere.
+
+## Compare movement measurements
+In Patients → Progress, set the date range and choose a session with completed reps. Select a trend measure. Each bar shows the median across completed reps for one session. Select a bar to compare that session with earlier approved sessions from the same plan revision and tracking setup. A longer bar means a larger value. Whether that matters depends on the exercise and its goals.

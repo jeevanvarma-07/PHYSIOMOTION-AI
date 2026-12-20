@@ -110,3 +110,91 @@
     grid-column: 1/-1;
   }
 }
+.sessionTrend {
+  margin: 18px 0 22px;
+  padding: 16px;
+  background: white;
+  border: 1px solid var(--line);
+}
+.sessionTrend label {
+  max-width: 360px;
+}
+.sessionTrend p {
+  font-size: 14px;
+  color: #385460;
+}
+.trendScale {
+  display: flex;
+  justify-content: space-between;
+  font: 500 12px var(--mono);
+  margin: 18px 10px 4px;
+}
+.trendList {
+  max-height: 340px;
+  overflow: auto;
+}
+.trendList button.trendRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  margin: 0;
+  padding: 12px 10px;
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+  color: #102d37;
+  background: white;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 500;
+}
+.trendList button.trendRow[aria-pressed="true"] {
+  background: #e2f5ef;
+  box-shadow: inset 3px 0 #007568;
+}
+.trendList button.trendRow:hover {
+  background: #f0f6f7;
+}
+.trendList button.trendRow:focus-visible {
+  outline: 2px solid #007568;
+  outline-offset: -2px;
+}
+.trendList button.trendRow:disabled {
+  opacity: 1;
+  color: #52686f;
+}
+.trendList .trendRow svg {
+  width: 100%;
+  height: 8px;
+  grid-column: 1/-1;
+}
+.trendMeta {
+  grid-column: 1/-1;
+  font-size: 13px;
+  color: #385460;
+}
+.trendRow strong {
+  font: 500 14px var(--mono);
+}
+@media (max-width: 520px) {
+  .sessionTrend {
+    padding: 10px;
+    margin-inline: -6px;
+  }
+  .trendList button.trendRow {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+.baseline .charted {
+  background: #d9eee9;
+  box-shadow: inset 3px 0 #007568;
+}
+.baseline .charted th:first-child {
+  padding-left: 9px;
+}
+.sessionTrend h4 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { fixture, evaluate } from "./evaluate.mjs";
 import { TrackingGate, torso } from "./src/tracking.js";
-import { compare, median } from "./src/baseline.js";
+import { compare, median, sessionSeries } from "./src/baseline.js";
 
 for (const mode of [
   "normal",
@@ -88,4 +88,39 @@ test("personal comparison isolates plans, patients, latest review status, time a
   assert.equal(result.rows[0].reference, 6);
   assert.equal(result.rows[0].delta, 5);
   assert.equal(result.rows[3].delta, null);
+  const mismatch = session(13);
+  mismatch.data.model = "b";
+  const series = sessionSeries(
+    current,
+    [...others, mismatch],
+    () => [],
+    "range",
+  );
+  assert.deepEqual(
+    series.rows.map((r) => r.id),
+    [11, 8, 4, 3],
+  );
+  assert.equal(series.rows[2].value, 4);
+  assert.ok(series.limit >= 11);
+});
+test("trend distinguishes a measured zero from absent torso data and orders by start", () => {
+  const sample = (id, day, events) => ({
+    id,
+    patient_id: 2,
+    parent_id: 5,
+    data: { started: "2026-01-" + day, events },
+  });
+  const rows = [
+    sample(2, 10, [{ trunk: null }]),
+    sample(1, 12, [{ trunk: 0 }]),
+    sample(3, 11, []),
+  ];
+  const series = sessionSeries(rows[0], rows, () => [], "trunk");
+  assert.deepEqual(
+    series.rows.map((r) => r.value),
+    [0, null, null],
+  );
+  assert.equal(series.limit, 1);
+  assert.equal(series.rows[1].reps, 0);
+  assert.equal(series.rows[0].outcome, "Awaiting review");
 });
