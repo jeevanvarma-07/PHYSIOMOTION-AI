@@ -17,3 +17,5 @@ Camera.jsx displays liveCue.js output while the session runs. A frame stall over
 The setup check requires accepted angle estimates within a 5° span for 700 ms. Gaps longer than 350 ms and rejected frames reset the interval. A 5% frame inset is an advisory framing aid. Setup does not adjust prescribed targets or the motion counting algorithm.
 
 Benchmark runs entirely in the therapist browser. Replay inputs are generated in memory. The empty-scene model instance closes after each run or page exit. Report downloads use local browser blobs. No patient data enters the benchmark.
+
+Benchmark holds trial results in component memory. The trial bypasses patient session saving and has no prescribed rep cap. Camera cleanup precedes the observer form. Downloaded summaries omit landmarks, video, identifiers and device labels. The export does not authenticate the origin of the stream.

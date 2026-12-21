@@ -20,3 +20,5 @@ The local liveCue.js module reads the existing Motion state and TrackingGate rea
 Local setupCheck.js uses the existing pose landmarks and tracking rejection reason. CameraSetup.jsx renders per-joint states and stability. The guide uses the existing camera canvas. No additional model, storage or service is involved.
 
 The benchmark extends the local evaluate.mjs harness. Browser and CLI share src/evaluation.js. The empty-scene test uses the existing MediaPipe pose model on generated canvas inputs. No external dataset or patient record is used.
+
+Trial.jsx uses the existing camera component and motion counter. trialStats.js compares counts and computes frame coverage. webcam-check.mjs is a local Playwright diagnostic that runs the installed pose model against a real video device and prints aggregate results only.

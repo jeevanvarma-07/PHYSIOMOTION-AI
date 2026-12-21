@@ -1,3 +1,4 @@
+import Trial from "./Trial";
 import { useState, useEffect, useRef } from "react";
 import { Download, Play } from "lucide-react";
 import { benchmark, scenarios, summarize } from "./evaluation";
@@ -29,17 +30,19 @@ const names = [
   "Rep counter alone",
   "Counter with tracking gate",
 ];
-function download(data) {
+function download(data, filename = "physiomotion-benchmark.json") {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(
     new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
   );
-  link.download = "physiomotion-benchmark.json";
+  link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
 export default function Benchmark() {
+  const [trial, showTrial] = useState(false);
+  const [rowsLive, record] = useState([]);
   const [suite] = useState(benchmark);
   const [scenario, choose] = useState("");
   const [movement, pick] = useState("");
@@ -69,6 +72,15 @@ export default function Benchmark() {
       if (!controller.signal.aborted) setProgress(null);
     }
   }
+  if (trial)
+    return (
+      <Trial
+        back={() => showTrial(false)}
+        rows={rowsLive}
+        add={(row) => record([...rowsLive, row])}
+        download={download}
+      />
+    );
   return (
     <div className="bench">
       <div className="printHeading">
@@ -103,6 +115,9 @@ export default function Benchmark() {
           <Download size={17} /> Export full report
         </button>
       </div>
+      <button disabled={progress !== null} onClick={() => showTrial(true)}>
+        Webcam trial
+      </button>
       <div className="benchGrid">
         <div>
           <div className="benchFilters">

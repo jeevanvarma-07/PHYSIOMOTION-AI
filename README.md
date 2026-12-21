@@ -49,3 +49,6 @@ After Allow camera, check the three named joints under the preview. The dashed l
 
 ## Competition demo
 Sign in as a therapist and open Benchmark. Choose Instant jump to show a false count, then Hidden joint to show the visibility tradeoff. Run model test for device timings. See [three-minute demo](docs/COMPETITION_DEMO.md) and [evaluation protocol](docs/EVALUATION.md).
+
+## Webcam trial
+Open Benchmark → Webcam trial as the therapist. Use one consenting volunteer. Keep the supervising observer outside the image. Set the movement, side and agreed boundaries. Confirm the framing, wait for stable tracking and press Start. Count only during active trial time. Stop, enter the observer count and reveal the comparison. Download results before leaving Benchmark. This technical test does not create a patient session.

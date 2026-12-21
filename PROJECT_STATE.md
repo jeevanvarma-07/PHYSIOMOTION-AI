@@ -14,3 +14,5 @@ Live cues use the therapist’s plan and current tracking estimates. Synthetic r
 Camera setup includes a framing guide and an angle stability check. Side and camera orientation remain manual checks. The margin is advisory.
 
 The competition demo includes reproducible synthetic replay and empty-scene inference. It does not establish accuracy on human movement. See docs/COMPETITION_DEMO.md for the walkthrough.
+
+An Iriun webcam delivered live frames. One six-second check detected a single pose in all 149 processed frames. The right shoulder passed 148 frames and reached stability. The right elbow passed 97 without reaching stability. This is an unlabelled device check only. Observer-labelled rep count and independent angle accuracy remain open.

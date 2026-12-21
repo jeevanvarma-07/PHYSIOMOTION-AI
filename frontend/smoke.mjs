@@ -314,30 +314,34 @@ try {
   await page.getByText("My exercises").waitFor();
   // Edge-only pose provider for a positive UI test, after real WASM rejected a blank stream.
   // Intercept the test server response in memory. The production files are untouched.
-  await page.route("http://127.0.0.1:8127/assets/*.js", async (route) => {
-    const response = await route.fetch();
-    const body = await response.text();
-    const patched = body.replaceAll(
-      /[$\w]+\.detectForVideo\([^()]+?\)/g,
-      "window.nextTestPose()",
-    );
-    assert.notEqual(patched, body);
-    await route.fulfill({ response, body: patched });
-  });
-  await page.reload();
-  await page.evaluate((frames) => {
-    let i = 0;
-    window.nextTestPose = () => {
-      const poses = window.hideTestPose ? [] : frames[i].poses;
-      if (window.edgeTest && poses.length) {
-        const copy = structuredClone(poses);
-        copy[0][27].x = 0.02;
-        return { landmarks: copy };
-      }
-      if (window.runTestFrames) i = Math.min(i + 1, frames.length - 1);
-      return { landmarks: poses };
-    };
-  }, fixture("normal").frames);
+  async function installReplay() {
+    await page.route("http://127.0.0.1:8127/assets/*.js", async (route) => {
+      const response = await route.fetch();
+      const body = await response.text();
+      const patched = body.replaceAll(
+        /[$\w]+\.detectForVideo\([^()]+?\)/g,
+        "window.nextTestPose()",
+      );
+      assert.notEqual(patched, body);
+      await route.fulfill({ response, body: patched });
+    });
+    await page.reload();
+    await page.evaluate((frames) => {
+      let i = 0;
+      window.nextTestPose = () => {
+        const poses = window.hideTestPose ? [] : frames[i].poses;
+        if (window.edgeTest && poses.length) {
+          const copy = structuredClone(poses);
+          copy[0][27].x = 0.02;
+          return { landmarks: copy };
+        }
+        if (window.runTestFrames) i = Math.min(i + 1, frames.length - 1);
+        window.atEnd = i === frames.length - 1;
+        return { landmarks: poses };
+      };
+    }, fixture("normal").frames);
+  }
+  await installReplay();
   await click("Set up camera");
   await click("Allow camera");
   await page.evaluate(() => (window.edgeTest = true));
@@ -499,6 +503,33 @@ try {
   console.log(
     "Patient invitation, activation, sign-in, session, therapist review and revocation passed",
   );
+  await installReplay();
+  await page.getByText("Clinic overview").waitFor();
+  await click("Benchmark");
+  await click("Webcam trial");
+  await checkLayout("trial");
+  await form({ origin: "40", target: "120" }, "Set up trial");
+  await click("Allow camera");
+  await page.getByRole("checkbox").check();
+  await click("Start");
+  await page.getByText("Trial running").waitFor();
+  await page.waitForTimeout(500);
+  await page.evaluate(() => (window.runTestFrames = true));
+  await page.waitForFunction(() => window.atEnd);
+  await page.waitForTimeout(400);
+  assert.equal(await page.getByText(/2 \/ .*reps/).count(), 0);
+  await click("Stop trial");
+  await page.getByLabel("Observer count").fill("3");
+  await click("Reveal comparison");
+  await page.getByText("0 of 1 counts match", { exact: false }).waitFor();
+  assert.equal(await page.locator(".trialNumbers b").nth(1).innerText(), "2");
+  await checkLayout("trialResult");
+  const [trialDownload] = await Promise.all([
+    page.waitForEvent("download"),
+    click("Download trial results"),
+  ]);
+  assert.equal(await trialDownload.failure(), null);
+  console.log("Blind observer comparison passed with synthetic replay");
   console.log("Synthetic workflow passed");
 } finally {
   await browser?.close();

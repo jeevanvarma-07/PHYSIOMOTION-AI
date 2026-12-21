@@ -14,6 +14,7 @@ export default function Camera({
   close,
   save,
   patientMode = false,
+  trial = false,
   saving = false,
 }) {
   const plan = entry.data,
@@ -34,6 +35,7 @@ export default function Camera({
     running: false,
     token: crypto.randomUUID(),
     tracking: trackingStats(),
+    latencies: [],
     bad: false,
   }).current;
   const elapsed = () =>
@@ -51,6 +53,17 @@ export default function Camera({
     pause();
     state.ended = new Date().toISOString();
     shutdown.current();
+    if (trial) {
+      save({
+        plan,
+        detected: engine.current.events.length,
+        partial: engine.current.partial,
+        seconds: state.elapsed,
+        tracking: state.tracking,
+        latencies: state.latencies,
+      });
+      return;
+    }
     set("Summary");
   }
   useEffect(() => {
@@ -211,6 +224,7 @@ export default function Camera({
                 frameData.reason,
                 state.bad,
               );
+              if (trial) state.latencies.push(latency);
               m.sample(raw, elapsed(), frameData.tilt);
               if (m.value != null) {
                 state.min = Math.min(state.min ?? 180, m.value);
@@ -257,7 +271,7 @@ export default function Camera({
   }, [device]);
   const m = engine.current,
     n = m?.events.length || 0;
-  const cue = state.running ? liveCue(m, info.reason) : null;
+  const cue = state.running && !trial ? liveCue(m, info.reason) : null;
   return (
     <section>
       <h2>
@@ -326,6 +340,17 @@ export default function Camera({
                   >
                     {m ? "Resume" : "Start"}
                   </button>
+                </div>
+              )}
+              {trial && state.running && (
+                <div className="liveCue">
+                  <strong>Trial running</strong>
+                  <b>{Math.floor(elapsed())} s</b>
+                  <span>
+                    {info.reason
+                      ? reasons[info.reason]
+                      : "Count hidden · Stop when the observer is ready."}
+                  </span>
                 </div>
               )}
               {cue && (
@@ -441,14 +466,20 @@ export default function Camera({
             Start {plan.origin}° → target {plan.target}° · hold {plan.hold || 0}{" "}
             s
           </p>
-          <h2>
-            {n} / {plan.reps * plan.sets} reps
-          </h2>
-          <p>
-            Set {Math.min(plan.sets, 1 + Math.floor(n / plan.reps))} of{" "}
-            {plan.sets} · {elapsed().toFixed(1)} s
-          </p>
-          {state.running ? (
+          {trial ? (
+            <p>Observer trial · Count hidden until submission</p>
+          ) : (
+            <>
+              <h2>
+                {n} / {plan.reps * plan.sets} reps
+              </h2>
+              <p>
+                Set {Math.min(plan.sets, 1 + Math.floor(n / plan.reps))} of{" "}
+                {plan.sets} · {elapsed().toFixed(1)} s
+              </p>
+            </>
+          )}
+          {state.running && !trial ? (
             <>
               {!info.reason && m.rep && (
                 <p>
@@ -473,7 +504,7 @@ export default function Camera({
             <div className="transport">
               {state.running && <button onClick={pause}>Pause</button>}
               <button className="danger" onClick={stop}>
-                Stop session
+                {trial ? "Stop trial" : "Stop session"}
               </button>
             </div>
           )}

@@ -30,3 +30,6 @@ The preview now highlights joints near the edge, reports visibility for each req
 
 ## Competition benchmark
 Added a therapist benchmark with 120 generated replay cases, an on-device empty-scene test, report export and printing. The offline CLI now accepts batches with separate performed and observable counts.
+
+## Observer comparison
+Added a separate webcam trial that hides the predicted count until a reference is entered. The local export includes per-trial errors, tracking coverage and inference timings.

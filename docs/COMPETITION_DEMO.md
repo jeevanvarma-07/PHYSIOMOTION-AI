@@ -31,3 +31,6 @@ Return to Motion Lab. Open an existing synthetic session and point out tracking 
 ## If asked about accuracy
 
 The counting tests use generated joint coordinates. They skip the camera model. The empty-scene test exercises the model without people. For human accuracy we still need independently annotated, held-out movements across people, cameras, sides, lighting and occlusion. Report angle error with availability and count error against both performed and observable reps.
+
+## Optional observer trial
+Before the presentation, use a consenting volunteer and an independent supervising observer. Open Benchmark → Webcam trial. Use the same side, view and thresholds for each repeated trial. Have the observer record the count before reveal, including zero-motion controls. Keep all attempts, including disagreements and failed camera setups. Report the number of trials with the mean absolute count error and frame coverage. Download results before navigating away. Do not present a single match as a population accuracy estimate.
