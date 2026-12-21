@@ -18,3 +18,5 @@ Multi-exercise coverage checks invalid second targets, cross-patient references,
 Run node --test attendance.test.js schedule.test.js motion.test.js quality.test.js in frontend. Attendance tests cover 14 local dates, schedules, pre-assignment dates, retries, zero reps, patient isolation and the history cap. The Edge workflow checks the therapist and patient views and selecting a due movement.
 
 The quality suite checks graph ordering, model and revision isolation, review labels, missing values and measured zero. Edge switches metrics, selects older and newer sessions, checks table highlighting and verifies layout at five viewport widths.
+
+Run node --test liveCue.test.js motion.test.js attendance.test.js schedule.test.js quality.test.js from frontend. Live cue tests cover elbow direction, holds, interruption, completion and threshold priority. The Edge smoke test hides and restores a synthetic pose, checks pause and resumes to target count. Test real camera stalls separately.

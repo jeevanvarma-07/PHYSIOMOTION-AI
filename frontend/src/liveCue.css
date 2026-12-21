@@ -1,0 +1,66 @@
+.liveCue {
+  background: #102d37;
+  color: white;
+  padding: 14px 18px;
+  border-left: 5px solid #8ae5ca;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 15px;
+  line-height: 1.4;
+  margin: 8px 0 12px;
+  min-height: 100px;
+}
+.liveCue strong {
+  font-size: clamp(18px, 2vw, 23px);
+  font-weight: 600;
+}
+.liveCue span {
+  grid-column: 1/-1;
+  color: #e2f0f0;
+}
+.liveCue b {
+  font: 500 16px var(--mono);
+  color: #8ae5ca;
+}
+.liveCue.check {
+  border-color: #ffc275;
+}
+.liveCue.check strong {
+  color: #ffd39b;
+}
+.liveCue.done {
+  background: #005a50;
+}
+.measuring .preview {
+  scroll-margin-top: 12px;
+}
+@media (max-width: 520px) {
+  .liveCue {
+    padding: 10px 12px;
+    gap: 4px 8px;
+    min-height: 118px;
+  }
+  .liveCue b {
+    font-size: 14px;
+  }
+}
+.measuring select[hidden] {
+  display: none;
+}
+.liveCue strong {
+  overflow-wrap: anywhere;
+}
+.liveCue b {
+  white-space: nowrap;
+}
+@media (max-width: 380px) {
+  .liveCue {
+    grid-template-columns: 1fr;
+    min-height: 146px;
+  }
+  .liveCue b {
+    grid-row: 1;
+  }
+}

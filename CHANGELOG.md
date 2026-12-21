@@ -21,3 +21,6 @@ Patients and therapists can check the last 14 days of scheduled exercises for cu
 
 ## Session trends
 Therapists can switch between four measurements and select a session directly from the graph to update the personal baseline table.
+
+## Live feedback
+Both camera views show movement phases, hold countdowns, tracking recovery hints and alerts for configured speed and torso thresholds.

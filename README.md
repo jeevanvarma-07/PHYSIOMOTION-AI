@@ -40,3 +40,6 @@ The last 14 local calendar days include today. Counting begins on the later of t
 
 ## Compare movement measurements
 In Patients → Progress, set the date range and choose a session with completed reps. Select a trend measure. Each bar shows the median across completed reps for one session. Select a bar to compare that session with earlier approved sessions from the same plan revision and tracking setup. A longer bar means a larger value. Whether that matters depends on the exercise and its goals.
+
+## Follow live cues
+After the therapist confirms setup, start the session. Read the panel below the video for the rep phase, target, hold time and count. If tracking drops, the camera message replaces the movement cue. A lost rep must start again. Pause hides the panel. At the target count, choose Stop session to review and save.

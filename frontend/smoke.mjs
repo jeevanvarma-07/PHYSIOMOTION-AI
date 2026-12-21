@@ -84,6 +84,12 @@ try {
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => document.fonts.ready);
+      if (name === "cue" || name === "lost")
+        await page
+          .locator(".preview")
+          .evaluate((el) =>
+            el.scrollIntoView({ block: "start", behavior: "instant" }),
+          );
       if (name === "trends")
         await page
           .locator(".sessionTrend")
@@ -277,7 +283,7 @@ try {
   await page.evaluate((frames) => {
     let i = 0;
     window.nextTestPose = () => {
-      const poses = frames[i].poses;
+      const poses = window.hideTestPose ? [] : frames[i].poses;
       if (window.runTestFrames) i = Math.min(i + 1, frames.length - 1);
       return { landmarks: poses };
     };
@@ -286,12 +292,21 @@ try {
   await click("Allow camera");
   await page.getByRole("checkbox").check();
   await click("Start");
+  await page.locator(".liveCue").getByText("Ready", { exact: true }).waitFor();
+  await checkLayout("cue");
+  await page.evaluate(() => (window.hideTestPose = true));
+  await page.locator(".liveCue").getByText("Tracking unavailable").waitFor();
+  await checkLayout("lost");
+  await page.evaluate(() => (window.hideTestPose = false));
+  await page.locator(".liveCue").getByText("Ready", { exact: true }).waitFor();
   await click("Pause");
+  assert.equal(await page.locator(".liveCue").count(), 0);
   await click("Resume");
   await page.evaluate(() => (window.runTestFrames = true));
   await page
     .getByText("2 / 2 reps", { exact: true })
     .waitFor({ timeout: 25000 });
+  await page.locator(".liveCue").getByText("Target count reached").waitFor();
   await click("Stop session");
   await page.getByText("Session summary").waitFor();
   assert.equal(await page.getByText(/Above 10°/).count(), 0);

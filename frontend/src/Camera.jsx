@@ -1,3 +1,5 @@
+import { liveCue, cameraHint } from "./liveCue";
+import "./liveCue.css";
 import { Study } from "./Movement";
 import { useState, useEffect, useRef } from "react";
 import { templates, points, Motion } from "./motion";
@@ -103,14 +105,25 @@ export default function Camera({
         numPoses: 2,
       });
       if (disposed) return end();
-      let lastFrame = performance.now();
+      let lastFrame = performance.now(),
+        stalled = false;
       function draw() {
         if (disposed) return;
         try {
           const now = performance.now();
           if (now - lastFrame > 1800)
             throw Error("Video stalled. Reconnect camera.");
+          if (now - lastFrame > 350 && !stalled) {
+            stalled = true;
+            display({
+              ready: false,
+              angle: null,
+              reason: "gap",
+              quality: reasons.gap,
+            });
+          }
           if (v.readyState >= 2 && v.currentTime !== last) {
+            stalled = false;
             last = v.currentTime;
             const result = model.detectForVideo(v, now);
             const latency = performance.now() - now;
@@ -166,6 +179,7 @@ export default function Camera({
             }
             display({
               stamp: performance.now(),
+              reason: frameData.reason,
               ready: stable !== null && now - stable >= 700,
               angle: state.running ? m.value : raw,
               quality:
@@ -199,6 +213,7 @@ export default function Camera({
   }, [device]);
   const m = engine.current,
     n = m?.events.length || 0;
+  const cue = state.running ? liveCue(m, info.reason) : null;
   return (
     <section>
       <h2>
@@ -225,11 +240,27 @@ export default function Camera({
                 <video muted playsInline ref={video} />
                 <canvas ref={canvas} />
               </div>
+              {cue && (
+                <div className={"liveCue " + cue.kind}>
+                  <strong aria-live="polite">{cue.title}</strong>
+                  <b
+                    aria-label={
+                      n + " of " + plan.reps * plan.sets + " repetitions"
+                    }
+                  >
+                    {n}/{plan.reps * plan.sets} reps
+                  </b>
+                  <span aria-live={cue.kind === "check" ? "polite" : "off"}>
+                    {cue.detail}
+                  </span>
+                </div>
+              )}
               {device === null ? (
                 <button onClick={() => select("")}>Allow camera</button>
               ) : (
                 <select
                   aria-label="Camera"
+                  hidden={state.running}
                   disabled={state.running}
                   value={device}
                   onChange={(e) => {
@@ -331,8 +362,7 @@ export default function Camera({
           </p>
           {state.running ? (
             <>
-              <h3>{m.phase}</h3>
-              {m.rep && (
+              {!info.reason && m.rep && (
                 <p>
                   Torso change{" "}
                   {m.rep.trunk == null
@@ -344,8 +374,8 @@ export default function Camera({
                 </p>
               )}
               <p>
-                {m.speed == null ? "—" : Math.round(m.speed)} °/s{" "}
-                {plan.speed && Math.abs(m.speed) > plan.speed
+                {info.reason || m.speed == null ? "—" : Math.round(m.speed)} °/s{" "}
+                {!info.reason && plan.speed && Math.abs(m.speed) > plan.speed
                   ? "· Above speed target"
                   : ""}
               </p>
@@ -366,7 +396,9 @@ export default function Camera({
                 <p>
                   {info.ready
                     ? "Tracking stable"
-                    : "Waiting for stable tracking"}
+                    : info.reason
+                      ? cameraHint(info.reason, plan)
+                      : "Waiting for stable tracking"}
                 </p>
                 <button
                   disabled={!confirmed || !info.ready}
@@ -380,6 +412,11 @@ export default function Camera({
                     state.running = true;
                     state.start = performance.now();
                     set("Live");
+                    requestAnimationFrame(() =>
+                      video.current?.parentElement?.scrollIntoView({
+                        block: "start",
+                      }),
+                    );
                   }}
                 >
                   {m ? "Resume" : "Start"}

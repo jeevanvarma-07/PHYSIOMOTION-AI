@@ -8,3 +8,5 @@ The v2 measurement path includes confidence and continuity checks, per-rep torso
 Exercise attendance covers current scheduled revisions for 14 local days. Prior versions remain in history. No automatic missed-session alerts.
 
 The therapist Progress tab plots session medians for excursion, time per rep, speed and torso change. The graph includes review status. Baselines use earlier approved sessions only.
+
+Live cues use the therapist’s plan and current tracking estimates. Synthetic replay covers interruption and recovery. Physical camera tests remain open.

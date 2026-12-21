@@ -14,3 +14,5 @@ Multi-exercise plan editing and revision checks extend the local Django Entry mo
 The local attendance.js calculation reads assigned weekdays, version creation times and server save times. Both portals use Attendance.jsx. All calculation runs on the local installation.
 
 Trends.jsx renders an interactive SVG bar chart using the local baseline.js median and eligibility rules. The graph uses saved session events and requires no external chart service.
+
+The local liveCue.js module reads the existing Motion state and TrackingGate reason. It adds no inference model, recording or network calls.
