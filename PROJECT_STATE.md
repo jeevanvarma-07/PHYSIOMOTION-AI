@@ -12,3 +12,5 @@ The therapist Progress tab plots session medians for excursion, time per rep, sp
 Live cues use the therapist’s plan and current tracking estimates. Synthetic replay covers interruption and recovery. Physical camera tests remain open.
 
 Camera setup includes a framing guide and an angle stability check. Side and camera orientation remain manual checks. The margin is advisory.
+
+The competition demo includes reproducible synthetic replay and empty-scene inference. It does not establish accuracy on human movement. See docs/COMPETITION_DEMO.md for the walkthrough.

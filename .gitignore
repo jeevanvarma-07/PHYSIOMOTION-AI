@@ -64,3 +64,5 @@ frontend/public/wasm/
 /.agents/skills/*
 !/.agents/skills/design-md/
 /.impeccable/
+/frontend/preview-benchmark.json
+/frontend/preview-benchmark.pdf

@@ -15,3 +15,5 @@ Patient attendance projects the plan ID, save timestamp and rep count for curren
 Camera.jsx displays liveCue.js output while the session runs. A frame stall over 350 ms suppresses the last angle and replaces movement cues with a tracking message. Current torso change drives the live threshold cue. The session record retains peak change for review.
 
 The setup check requires accepted angle estimates within a 5° span for 700 ms. Gaps longer than 350 ms and rejected frames reset the interval. A 5% frame inset is an advisory framing aid. Setup does not adjust prescribed targets or the motion counting algorithm.
+
+Benchmark runs entirely in the therapist browser. Replay inputs are generated in memory. The empty-scene model instance closes after each run or page exit. Report downloads use local browser blobs. No patient data enters the benchmark.

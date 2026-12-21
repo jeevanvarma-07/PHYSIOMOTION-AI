@@ -134,6 +134,42 @@ try {
   await form({ username: "synthetic", password }, "Sign in");
   await page.getByText("Clinic overview").waitFor();
   await checkLayout("dashboard");
+  await click("Benchmark");
+  await page.getByText("120 / 120", { exact: true }).waitFor();
+  await click("Run model test");
+  await page.getByText("Median inference").waitFor({ timeout: 30000 });
+  await page.getByLabel("Test condition").selectOption("jump");
+  await page.getByText("12 / 12", { exact: true }).waitFor();
+  await checkLayout("benchmark");
+  const [report] = await Promise.all([
+    page.waitForEvent("download"),
+    click("Export full report"),
+  ]);
+  const data = JSON.parse(
+    await (
+      await import("node:fs/promises")
+    ).readFile(await report.path(), "utf8"),
+  );
+  assert.equal(data.rows.length, 120);
+  assert.equal(data.emptyScenes.samples.length, 30);
+  console.log(
+    "Model results",
+    data.emptyScenes.medianMs,
+    data.emptyScenes.p95Ms,
+    data.emptyScenes.falseFrames,
+  );
+  await report.saveAs("preview-benchmark.json");
+  await click("Clear filters");
+  await page.pdf({
+    path: "preview-benchmark.pdf",
+    format: "A4",
+    printBackground: true,
+  });
+  await page.getByLabel("Test condition").selectOption("hidden");
+  await page.getByLabel("Movement").selectOption("elbow");
+  await page.locator(".benchMethod").first().getByText("4 / 4").waitFor();
+  await click("Clear filters");
+  await click("Motion Lab");
   await click("Pause illustration");
   await click("Play illustration");
   await page.setViewportSize({ width: 390, height: 820 });
@@ -281,8 +317,8 @@ try {
   await page.route("http://127.0.0.1:8127/assets/*.js", async (route) => {
     const response = await route.fetch();
     const body = await response.text();
-    const patched = body.replace(
-      /[$\w]+\.detectForVideo\([^()]+?\)/,
+    const patched = body.replaceAll(
+      /[$\w]+\.detectForVideo\([^()]+?\)/g,
       "window.nextTestPose()",
     );
     assert.notEqual(patched, body);

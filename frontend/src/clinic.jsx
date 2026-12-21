@@ -1,8 +1,10 @@
+import Benchmark from "./Benchmark";
 import Attendance from "./Attendance.jsx";
 import { Schedule, Weekdays } from "./Schedule";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  Gauge,
   Menu,
   X,
   LayoutDashboard,
@@ -392,6 +394,7 @@ const menu = {
   "Exercise library": BookOpen,
   "Live assessment": ScanLine,
   "Session history": History,
+  Benchmark: Gauge,
 };
 function App() {
   const [expanded, expand] = useState(false);
@@ -987,6 +990,7 @@ function App() {
             )}
             {page === "Live assessment" && records(active, planCard)}
             {page === "Session history" && records(sessions, history)}
+            {page === "Benchmark" && <Benchmark />}
             {page === "Exercise library" && (
               <div className="library">
                 {Object.entries(templates).map(([key, t]) => (

@@ -46,3 +46,6 @@ After the therapist confirms setup, start the session. Read the panel below the 
 
 ## Check camera framing
 After Allow camera, check the three named joints under the preview. The dashed line marks a 5% margin. An amber ring means a tracked joint is near the edge. Leave room for the movement and wait for Tracking stable. The therapist still confirms the side and viewing direction. This check does not calibrate the lens or verify measurement accuracy.
+
+## Competition demo
+Sign in as a therapist and open Benchmark. Choose Instant jump to show a false count, then Hidden joint to show the visibility tradeoff. Run model test for device timings. See [three-minute demo](docs/COMPETITION_DEMO.md) and [evaluation protocol](docs/EVALUATION.md).

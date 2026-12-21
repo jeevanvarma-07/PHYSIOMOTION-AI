@@ -27,3 +27,6 @@ Both camera views show movement phases, hold countdowns, tracking recovery hints
 
 ## Camera setup
 The preview now highlights joints near the edge, reports visibility for each required joint and shows progress toward a stable view before Start and Resume.
+
+## Competition benchmark
+Added a therapist benchmark with 120 generated replay cases, an on-device empty-scene test, report export and printing. The offline CLI now accepts batches with separate performed and observable counts.

@@ -32,3 +32,25 @@ The torso value is the largest absolute change from the rep start in projected s
 The personal baseline uses earlier sessions with the same patient, plan revision, algorithm and model within the selected dates. Only sessions whose latest review is Approved contribute. The reference for each measure is the median of available session medians. A single reference session offers a comparison but says little about variation.
 
 Before claiming real-world accuracy, freeze the gates and independently label held-out sequences across participants, views, devices, lighting and occlusion. Report count error, missing time, accepted frames, angle error and timing together.
+
+## Reproducible competition benchmark
+
+From frontend, run `node evaluate.mjs --suite` or open Benchmark as a therapist. The full JSON export includes all cases even when filters are active. Print results uses the active selection. The CLI runs only the landmark suite.
+
+Each of ten scripted conditions runs across knee, elbow and shoulder, both sides and two frame sizes (640 × 480 and 480 × 640). Frames are spaced at 25 Hz with a half-second interruption in the delay case. A partial attempt stops short. An instant jump represents a marker fault with zero actual cycles. The jitter case adds a deterministic sine wave with 3° amplitude. These are repeated variations of the same scripts. Perfect agreement here cannot predict performance on new people.
+
+| Method | Exact observable counts | Mean absolute count error per sequence |
+| --- | ---: | ---: |
+| Target crossings | 36/120 | 0.75 |
+| Rep counter alone | 96/120 | 0.20 |
+| Counter with tracking gate | 120/120 | 0.00 |
+
+The guard accepted 18,288 of 19,560 frames. Mean absolute error of the projected angle against the generated angle was 0.21° across accepted frames. Most generated coordinates have no noise. This measures geometry and injected perturbations only. The simulator completed 204 physical cycles. With 72 interrupted cycles excluded, the observable count was 132. The guarded counter recorded 132. The prescribed two-rep cap also applies in the replay. Count agreement cannot establish correct event timing.
+
+Run model test loads the same local pose asset as the camera view in video mode. It discards five warm-ups and times 10 dark, 10 light and 10 striped frames. The report records every measured call, the median and the nearest-rank 95th percentile. These inputs do not exercise human landmark detection under motion. Timing varies with system load.
+
+## Evaluate a labelled batch
+
+Run `node evaluate.mjs --batch path-to-trials.json` in frontend. Use an array of replay records in the schema above. Add `performed` to each record for independently counted complete physical cycles, including occluded ones. Keep `expected` for the observable count. Use de-identified authorized reference inputs outside the repository. Never include patient identifiers or raw video.
+
+The batch report gives count errors against observable cycles, physical count mean absolute error for the gated counter, labelled and accepted angle counts, and a frame-weighted absolute angle error. Trials without accepted reference angles contribute no angle measurements. Review rejected frames alongside errors. The tool cannot verify independence of annotations.
