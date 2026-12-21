@@ -43,3 +43,6 @@ In Patients → Progress, set the date range and choose a session with completed
 
 ## Follow live cues
 After the therapist confirms setup, start the session. Read the panel below the video for the rep phase, target, hold time and count. If tracking drops, the camera message replaces the movement cue. A lost rep must start again. Pause hides the panel. At the target count, choose Stop session to review and save.
+
+## Check camera framing
+After Allow camera, check the three named joints under the preview. The dashed line marks a 5% margin. An amber ring means a tracked joint is near the edge. Leave room for the movement and wait for Tracking stable. The therapist still confirms the side and viewing direction. This check does not calibrate the lens or verify measurement accuracy.

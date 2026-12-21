@@ -1,4 +1,6 @@
-import { liveCue, cameraHint } from "./liveCue";
+import CameraSetup from "./CameraSetup.jsx";
+import { SetupCheck, setupView, margin } from "./setupCheck";
+import { liveCue } from "./liveCue";
 import "./liveCue.css";
 import { Study } from "./Movement";
 import { useState, useEffect, useRef } from "react";
@@ -40,6 +42,7 @@ export default function Camera({
   function pause() {
     state.elapsed = elapsed();
     state.running = false;
+    display({});
     engine.current?.reset();
     state.bad = false;
     set("Paused");
@@ -53,13 +56,12 @@ export default function Camera({
   useEffect(() => {
     if (device === null) return;
     const gate = new TrackingGate(plan);
+    const setup = new SetupCheck();
     let disposed = false,
       stream,
       model,
       frame,
-      last = -1,
-      stable = null,
-      previous = null;
+      last = -1;
     function end() {
       disposed = true;
       cancelAnimationFrame(frame);
@@ -109,16 +111,26 @@ export default function Camera({
         stalled = false;
       function draw() {
         if (disposed) return;
+        if (document.hidden) {
+          lastFrame = performance.now();
+          frame = requestAnimationFrame(draw);
+          return;
+        }
         try {
           const now = performance.now();
           if (now - lastFrame > 1800)
             throw Error("Video stalled. Reconnect camera.");
           if (now - lastFrame > 350 && !stalled) {
             stalled = true;
+            setup.reset();
+            canvas.current
+              ?.getContext("2d")
+              ?.clearRect(0, 0, canvas.current.width, canvas.current.height);
             display({
               ready: false,
               angle: null,
               reason: "gap",
+              setup: setupView(plan, null, "gap", 0),
               quality: reasons.gap,
             });
           }
@@ -156,16 +168,44 @@ export default function Camera({
                 ctx.fill();
               }
             }
-            if (
-              raw === null ||
-              now - lastFrame > 350 ||
-              Math.abs(previous - raw) > 5
-            )
-              stable = null;
-            else stable ??= now;
-            previous = raw;
+            let check;
+            if (!state.running) {
+              const progress = setup.read(raw, now);
+              check = setupView(
+                plan,
+                lm ? ps : null,
+                frameData.reason,
+                progress,
+              );
+              ctx.save();
+              for (const [i, joint] of check.joints.entries()) {
+                if (joint.state !== "Near edge") continue;
+                ctx.strokeStyle = "#ffc275";
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.arc(ps[i].x * w, ps[i].y * h, 13, 0, Math.PI * 2);
+                ctx.stroke();
+              }
+              ctx.setLineDash([10, 8]);
+              ctx.lineWidth = 3;
+              ctx.shadowColor = "#102d37";
+              ctx.shadowBlur = 3;
+              ctx.strokeStyle = check.joints.some(
+                (j) => j.state === "Near edge",
+              )
+                ? "#ffc275"
+                : "#ffffff";
+              ctx.strokeRect(
+                w * margin,
+                h * margin,
+                w * (1 - 2 * margin),
+                h * (1 - 2 * margin),
+              );
+              ctx.restore();
+            }
             const m = engine.current;
             if (state.running) {
+              setup.reset();
               state.bad = recordFrame(
                 state.tracking,
                 frameData.reason,
@@ -178,9 +218,10 @@ export default function Camera({
               }
             }
             display({
-              stamp: performance.now(),
+              stamp: now,
+              setup: check,
               reason: frameData.reason,
-              ready: stable !== null && now - stable >= 700,
+              ready: check?.progress === 1,
               angle: state.running ? m.value : raw,
               quality:
                 raw === null
@@ -201,7 +242,10 @@ export default function Camera({
     }
     open().catch(fail);
     function hidden() {
-      if (document.hidden && state.running) pause();
+      if (!document.hidden || disposed) return;
+      if (state.running) pause();
+      setup.reset();
+      display({});
     }
     document.addEventListener("visibilitychange", hidden);
     window.addEventListener("pagehide", end);
@@ -240,6 +284,50 @@ export default function Camera({
                 <video muted playsInline ref={video} />
                 <canvas ref={canvas} />
               </div>
+              {!state.running && device !== null && (
+                <CameraSetup
+                  info={info}
+                  template={template}
+                  side={plan.side}
+                  confirmed={confirmed}
+                />
+              )}
+              {!state.running && device !== null && (
+                <div className="setupActions">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={confirmed}
+                      onChange={(e) => confirm(e.target.checked)}
+                    />{" "}
+                    {patientMode
+                      ? "My therapist has checked my side and camera view"
+                      : "Therapist confirms side and camera orientation"}
+                  </label>
+                  <button
+                    disabled={!confirmed || !info.ready}
+                    onClick={() => {
+                      if (performance.now() - info.stamp > 350) {
+                        display({});
+                        return;
+                      }
+                      engine.current ??= new Motion(plan);
+                      state.started ??= new Date().toISOString();
+                      state.running = true;
+                      display({});
+                      state.start = performance.now();
+                      set("Live");
+                      requestAnimationFrame(() =>
+                        video.current?.parentElement?.scrollIntoView({
+                          block: "start",
+                        }),
+                      );
+                    }}
+                  >
+                    {m ? "Resume" : "Start"}
+                  </button>
+                </div>
+              )}
               {cue && (
                 <div className={"liveCue " + cue.kind}>
                   <strong aria-live="polite">{cue.title}</strong>
@@ -380,50 +468,7 @@ export default function Camera({
                   : ""}
               </p>
             </>
-          ) : (
-            mode !== "Summary" && (
-              <>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={confirmed}
-                    onChange={(e) => confirm(e.target.checked)}
-                  />{" "}
-                  {patientMode
-                    ? "My therapist has checked my side and camera view"
-                    : "Therapist confirms side and camera orientation"}
-                </label>
-                <p>
-                  {info.ready
-                    ? "Tracking stable"
-                    : info.reason
-                      ? cameraHint(info.reason, plan)
-                      : "Waiting for stable tracking"}
-                </p>
-                <button
-                  disabled={!confirmed || !info.ready}
-                  onClick={() => {
-                    if (performance.now() - info.stamp > 350) {
-                      display({});
-                      return;
-                    }
-                    engine.current ??= new Motion(plan);
-                    state.started ??= new Date().toISOString();
-                    state.running = true;
-                    state.start = performance.now();
-                    set("Live");
-                    requestAnimationFrame(() =>
-                      video.current?.parentElement?.scrollIntoView({
-                        block: "start",
-                      }),
-                    );
-                  }}
-                >
-                  {m ? "Resume" : "Start"}
-                </button>
-              </>
-            )
-          )}
+          ) : null}
           {m && mode !== "Summary" && (
             <div className="transport">
               {state.running && <button onClick={pause}>Pause</button>}

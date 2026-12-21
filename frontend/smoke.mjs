@@ -84,7 +84,12 @@ try {
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => document.fonts.ready);
-      if (name === "cue" || name === "lost")
+      if (
+        name === "framing" ||
+        name === "position" ||
+        name === "cue" ||
+        name === "lost"
+      )
         await page
           .locator(".preview")
           .evaluate((el) =>
@@ -196,6 +201,10 @@ try {
   assert.ok(
     await page.getByRole("button", { name: "Start", exact: true }).isDisabled(),
   );
+  await page
+    .locator(".cameraSetup")
+    .getByText(/camera faces you/)
+    .waitFor();
   console.log("Model loaded on fake stream, blocked absent body");
   await click("Cancel");
   const replay = evaluate(fixture("normal"));
@@ -284,12 +293,28 @@ try {
     let i = 0;
     window.nextTestPose = () => {
       const poses = window.hideTestPose ? [] : frames[i].poses;
+      if (window.edgeTest && poses.length) {
+        const copy = structuredClone(poses);
+        copy[0][27].x = 0.02;
+        return { landmarks: copy };
+      }
       if (window.runTestFrames) i = Math.min(i + 1, frames.length - 1);
       return { landmarks: poses };
     };
   }, fixture("normal").frames);
   await click("Set up camera");
   await click("Allow camera");
+  await page.evaluate(() => (window.edgeTest = true));
+  await page.locator(".cameraSetup").getByText("Near edge").first().waitFor();
+  await checkLayout("framing");
+  await page.evaluate(() => (window.edgeTest = false));
+  await page.locator(".cameraSetup").getByText("Tracking stable").waitFor();
+  assert.equal(
+    await page.getByRole("button", { name: "Start", exact: true }).isDisabled(),
+    true,
+  );
+  await page.locator(".jointReadings").getByText("Visible").nth(2).waitFor();
+  await checkLayout("position");
   await page.getByRole("checkbox").check();
   await click("Start");
   await page.locator(".liveCue").getByText("Ready", { exact: true }).waitFor();

@@ -13,3 +13,5 @@ Each multi-exercise revision has a fresh bundle identifier and ordered movement 
 Patient attendance projects the plan ID, save timestamp and rep count for current scheduled assignments from the past 15 days. The extra day covers partial local dates. The browser groups the last 14 calendar dates including today. Session history keeps its separate 30-entry limit.
 
 Camera.jsx displays liveCue.js output while the session runs. A frame stall over 350 ms suppresses the last angle and replaces movement cues with a tracking message. Current torso change drives the live threshold cue. The session record retains peak change for review.
+
+The setup check requires accepted angle estimates within a 5° span for 700 ms. Gaps longer than 350 ms and rejected frames reset the interval. A 5% frame inset is an advisory framing aid. Setup does not adjust prescribed targets or the motion counting algorithm.

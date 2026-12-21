@@ -24,3 +24,6 @@ Therapists can switch between four measurements and select a session directly fr
 
 ## Live feedback
 Both camera views show movement phases, hold countdowns, tracking recovery hints and alerts for configured speed and torso thresholds.
+
+## Camera setup
+The preview now highlights joints near the edge, reports visibility for each required joint and shows progress toward a stable view before Start and Resume.

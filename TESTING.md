@@ -20,3 +20,5 @@ Run node --test attendance.test.js schedule.test.js motion.test.js quality.test.
 The quality suite checks graph ordering, model and revision isolation, review labels, missing values and measured zero. Edge switches metrics, selects older and newer sessions, checks table highlighting and verifies layout at five viewport widths.
 
 Run node --test liveCue.test.js motion.test.js attendance.test.js schedule.test.js quality.test.js from frontend. Live cue tests cover elbow direction, holds, interruption, completion and threshold priority. The Edge smoke test hides and restores a synthetic pose, checks pause and resumes to target count. Test real camera stalls separately.
+
+Run node --test setupCheck.test.js liveCue.test.js motion.test.js attendance.test.js schedule.test.js quality.test.js in frontend. Camera checks cover missing joints, frame margins, crowded scenes, gradual drift and timestamp gaps. Edge uses a blank stream followed by synthetic poses to test edge warnings, therapist confirmation, live tracking and resume.

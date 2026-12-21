@@ -10,3 +10,5 @@ Exercise attendance covers current scheduled revisions for 14 local days. Prior 
 The therapist Progress tab plots session medians for excursion, time per rep, speed and torso change. The graph includes review status. Baselines use earlier approved sessions only.
 
 Live cues use the therapist’s plan and current tracking estimates. Synthetic replay covers interruption and recovery. Physical camera tests remain open.
+
+Camera setup includes a framing guide and an angle stability check. Side and camera orientation remain manual checks. The margin is advisory.

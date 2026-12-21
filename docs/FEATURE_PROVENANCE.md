@@ -16,3 +16,5 @@ The local attendance.js calculation reads assigned weekdays, version creation ti
 Trends.jsx renders an interactive SVG bar chart using the local baseline.js median and eligibility rules. The graph uses saved session events and requires no external chart service.
 
 The local liveCue.js module reads the existing Motion state and TrackingGate reason. It adds no inference model, recording or network calls.
+
+Local setupCheck.js uses the existing pose landmarks and tracking rejection reason. CameraSetup.jsx renders per-joint states and stability. The guide uses the existing camera canvas. No additional model, storage or service is involved.

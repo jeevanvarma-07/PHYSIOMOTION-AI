@@ -1,0 +1,90 @@
+.cameraSetup {
+  padding: 14px 0 10px;
+  color: #102d37;
+}
+.setupHeading,
+.setupMeter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.setupHeading span {
+  color: #48636a;
+  font-size: 14px;
+}
+.jointReadings {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+  margin: 12px 0;
+  border-block: 1px solid #cbdbdf;
+}
+.jointReadings > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 9px 0;
+  font-size: 14px;
+  flex: 1 1 auto;
+}
+.jointReadings b {
+  color: #904800;
+  font-weight: 600;
+}
+.jointReadings [data-state="Visible"] {
+  color: #007568;
+}
+.jointReadings [data-state="Waiting"] {
+  color: #48636a;
+}
+.setupMeter progress {
+  flex: 1;
+  min-width: 40px;
+  height: 10px;
+}
+.setupMeter strong {
+  font-size: 14px;
+}
+.cameraSetup p {
+  margin: 8px 0;
+  line-height: 1.4;
+}
+@media (max-width: 600px) {
+  .jointReadings {
+    display: block;
+  }
+  .jointReadings > div {
+    padding: 5px 0;
+  }
+}
+.setupActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.setupActions label {
+  flex: 1 1 190px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.setupActions input {
+  flex: none;
+}
+.live .setupActions button {
+  margin: 0;
+  min-width: 96px;
+}
+@media (max-width: 520px) {
+  .live .setupActions button {
+    width: 100%;
+  }
+}
