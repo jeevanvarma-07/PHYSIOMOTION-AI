@@ -357,6 +357,7 @@ async function request(action, data) {
     data
       ? {
           method: "POST",
+          signal: AbortSignal.timeout?.(30000),
           headers: {
             "Content-Type": "application/json",
             "X-CSRFToken": document.cookie
@@ -366,12 +367,12 @@ async function request(action, data) {
           },
           body: JSON.stringify(data),
         }
-      : {},
+      : {signal: AbortSignal.timeout?.(30000)},
   );
   const json = await res
     .json()
     .catch(() => ({ error: "Request denied. Refresh and sign in again." }));
-  if (!res.ok) throw Error(json.error);
+  if (!res.ok || json.error) throw Object.assign(Error(json.error), { status: res.status });
   return json;
 }
 function Details({ data }) {
@@ -426,8 +427,10 @@ function App() {
   async function run(action, data) {
     warn("");
     try {
-      const result = data ? await request(action, data) : {};
+      const result = data ? await request(action, action === "session" ? { ...data, account: db.user } : data) : {};
       const fresh = await request("state");
+      if (action === "session" && fresh.user !== db.user)
+        throw Object.assign(Error("Sign in again to confirm your save."), {status: 401});
       update(fresh);
       if (fresh.role === "patient") {
         return result;
@@ -444,9 +447,18 @@ function App() {
           }[action],
         );
       else go("Dashboard");
+      return result;
     } catch (e) {
+      if (action === "session") throw e;
       warn(e.message);
     }
+  }
+  async function reconnect(password) {
+    await request("state");
+    await request("login", {username: db.user, password});
+    const fresh = await request("state");
+    if (fresh.user !== db.user || fresh.role !== db.role)
+      throw Error("Unable to verify this account.");
   }
   async function refresh() {
     try {
@@ -472,7 +484,7 @@ function App() {
     );
   if (db.role === "patient")
     return (
-      <PatientPortal
+      <PatientPortal request={request} reconnect={reconnect}
         db={db}
         run={run}
         error={error}
@@ -715,7 +727,7 @@ function App() {
         {error && <p role="alert">{error}</p>}
         {live ? (
           <Camera
-            entry={live}
+            entry={live} request={request} patient={pid} reconnect={reconnect} account={db.user}
             close={() => profile(pid, "Plans")}
             save={(d) => run("session", { ...d, patient: pid })}
           />

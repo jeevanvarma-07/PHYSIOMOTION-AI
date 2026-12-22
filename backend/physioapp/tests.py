@@ -54,12 +54,21 @@ class Workflow(TestCase):
         for invalid in ({"frames": 1}, {"excluded": {"unknown": 1}}, {"interruptions": -1}):
             bad = dict(result, tracking={**result["tracking"], **invalid})
             self.assertEqual(self.post("session", **bad).status_code, 400)
-        sid = self.post("session", **result).json()["id"]
+        scope = dict(patient=self.pid, parent=plan)
+        self.assertEqual(self.post("draft", op="keep", **result).status_code, 200)
+        restored = self.post("draft", op="read", **scope).json()["draft"]
+        self.assertEqual(restored["token"], result["token"])
+        self.assertEqual(self.post("draft", op="keep", **dict(result, token=str(uuid4()))).status_code, 409)
+        sid = self.post("session", **scope, **restored).json()["id"]
+        self.assertIsNone(self.post("draft", op="read", **scope).json()["draft"])
         saved = Entry.objects.get(pk=sid).data
         self.assertEqual(saved["algorithm"], "2D v2")
         self.assertEqual(saved["events"][0]["trunk"], 12.4)
         self.assertEqual(saved["tracking"]["excluded"], {"jump": 2})
-        self.assertEqual(self.post("session", **result).status_code, 400)
+        self.assertEqual(self.post("session", **result).json()["id"], sid)
+        self.assertEqual(self.post("session", **result, comment="Different").status_code, 409)
+        self.assertEqual(self.post("session", **result, account="other").status_code, 401)
+        self.assertEqual(Entry.objects.filter(token=result["token"]).count(), 1)
         self.assertEqual(self.post("review", parent=sid, patient=self.pid, outcome="Approved", notes="Test").status_code, 200)
         self.assertEqual(self.post("plan", parent=plan, **dict(data, target=55)).status_code, 200)
         self.assertEqual(Entry.objects.get(pk=sid).parent.data["target"], 60)

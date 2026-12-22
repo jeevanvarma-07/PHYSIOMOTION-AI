@@ -1,5 +1,7 @@
 # Executed on Windows
 
+Recovery regression in frontend/smoke.mjs reloads a stopped two-rep session, expires the login, restores access and drops the first successful save response before retrying. Django tests check account isolation, draft discard, altered retries and a single stored record. Run scripts/start.ps1 to migrate an existing Windows preview before opening the updated UI.
+
 ## Android 0.1.0
 
 API 37 x86_64 emulator, airplane mode, Wi-Fi and cameras off. Signed release passed APK v2/v3 verification, cold startup, first-run password setup, install -r of the same APK and therapist sign-in with the original account. Sample Patient and the assigned plan loaded. A deliberately isolated debug run also exercised patient activation, assignment access, PDF generation and 30 blank frames with zero false detections. This measures empty-scene behavior only.

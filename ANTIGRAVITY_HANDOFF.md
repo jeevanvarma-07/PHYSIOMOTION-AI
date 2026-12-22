@@ -1,4 +1,4 @@
-# PhysioMotion Android 0.1.0
+# PhysioMotion Android 0.2.0
 
 Open this PhysioBuddy folder in Antigravity. Read AGENTS.md, PROJECT_STATE.md and TESTING.md. Keep the approved Motion Lab design. Use synthetic records only.
 
@@ -9,6 +9,12 @@ Copy android/PhysioMotion.apk to a 64-bit Android phone (ARM64 or x86_64, Androi
 On first launch choose different passwords of at least 12 characters for demo.therapist and demo.admin. Store them privately. Sign in as demo.therapist. Open Sample Patient and issue a patient invitation. Sign out and use the activation flow on that same installation to set a separate patient password. The seeded username is synthetic.001.
 
 The phone has its own database. A desktop invitation cannot activate an account on the phone. A therapist on another device cannot see sessions saved here. Clearing app storage or uninstalling removes local records. Exported reports may remain in the selected folder.
+
+## Recover a stopped session
+
+Wait for the message confirming that measurements were kept. Within 24 hours, sign in on the same installation with the original account and open the same exercise using the camera setup or start session button. The summary opens before camera access. Review the measurements, add any comment and choose Save results or Discard results. A saved or discarded summary no longer appears.
+
+Only the current authorized plan can reopen a draft. The app keeps one stopped summary per account and plan. Active movement, observer trials, video and unsaved comments do not survive closing the app. If sign-in expires while the summary is open, sign back in there and save again. If a save confirmation is lost, retry without changing the comment.
 
 ## Rebuild on Windows
 
@@ -32,7 +38,7 @@ Run the script from the project root. It builds the frontend separately from the
 
 ## December 28 priorities
 
-1. Test migration to a newer version with synthetic records. Same-version reinstall passed. Check interrupted saves and recovery after process death.
+1. Test migration to a newer version with synthetic records. Same-version reinstall passed. Verify recovery after Android process death and an update from 0.1.0.
 2. On a physical phone later, test camera refusal and retry, background and resume, rotation, native PDF and JSON saving, printing and offline restart. Record device, Android version, WebView version and failures.
 3. After the app passes those checks, run the supervised observer protocol. Report errors, rejected frames and device performance separately. Empty scenes cannot establish movement accuracy.
 4. Keep cross-device care out of the offline build until there is an approved secure sync design. Review dependency licenses, privacy and clinical validation before wider distribution.

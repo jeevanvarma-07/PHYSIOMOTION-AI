@@ -375,7 +375,25 @@ try {
   await click("Stop session");
   await page.getByText("Session summary").waitFor();
   assert.equal(await page.getByText(/Above 10°/).count(), 0);
+  await page.getByText(/Measurements kept/).waitFor();
+  await page.reload();
+  await click("Set up camera");
+  await page.getByText(/Recovered measurements/).waitFor();
+  await page.getByText("2 / 2 reps", {exact: true}).waitFor();
   await page.getByLabel("Session comment").fill("Portal replay");
+  await page.context().clearCookies({name: "sessionid"});
+  await click("Save results");
+  await page.getByLabel("Password for " + username).fill(patientPassword);
+  await click("Sign back in");
+  await page.getByLabel("Session comment").waitFor();
+  assert.equal(await page.getByLabel("Session comment").inputValue(), "Portal replay");
+  await page.route("**/api/session", async route => {
+    const response = await route.fetch();
+    assert.equal(response.status(), 200);
+    await route.abort();
+  }, { times: 1 });
+  await click("Save results");
+  await page.getByText(/No confirmation received/).waitFor();
   await click("Save results");
   await page.getByRole("status").waitFor();
   await page

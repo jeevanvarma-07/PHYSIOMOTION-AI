@@ -1,6 +1,7 @@
 import json
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
+from django.utils import timezone
 from uuid import uuid4, UUID
 
 from django import forms
@@ -13,7 +14,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_http_methods
 
-from .models import Audit, Entry, PatientProfile, User
+from .models import Audit, Entry, PatientProfile, User, SessionDraft
 from .report import report
 from . import portal
 
@@ -187,6 +188,8 @@ def dispatch(request, action, d):
         return JsonResponse({})
     if not user.is_authenticated:
         return JsonResponse({"user": None}) if action == "state" else error("Sign in", 401)
+    if action in ("session", "draft") and d.get("account", user.username) != user.username:
+        return error("Sign back in to the original account.", 401)
     if user.is_superuser and action == "state":
         return JsonResponse(dict(user=user.username, admin=True))
     if not user.is_staff:
@@ -196,14 +199,14 @@ def dispatch(request, action, d):
             return error("Patient access has ended.", 403)
         if action == "state":
             return portal.patient_state(grant)
-        if action != "session":
+        if action not in ("session", "draft"):
             return error("Patient accounts can only submit assigned sessions.", 403)
         p = grant.patient
         if d.get("patient") != p.pk:
             return error("This patient is not assigned to your account.", 403)
         parent = get_object_or_404(Entry, pk=int(d["parent"]), patient=p,
                                    kind="plan", author=grant.doctor.user)
-        return save_session(p, user, parent, d)
+        return save_session(p, user, parent, d, action)
     doctor = getattr(user, "doctorprofile", None)
     if not user.is_doctor or not doctor or not doctor.hospital_id:
         return error("Requires a therapist assigned to a clinic", 403)
@@ -220,7 +223,7 @@ def dispatch(request, action, d):
         p = get_object_or_404(patients, pk=int(request.GET["patient"]))
         Audit.objects.create(actor=user, action=action, subject=p.pk)
         return report(p)
-    if action not in ("patient", "archive", "assessment", "plan", "session", "review"):
+    if action not in ("patient", "archive", "assessment", "plan", "session", "draft", "review"):
         return error("Unknown command")
     p = None
     if action != "patient" or d.get("patient"):
@@ -236,13 +239,13 @@ def dispatch(request, action, d):
     else:
         if p and p.archived:
             return error("Restore patient first")
-        if action in ("session", "review") or (action == "plan" and d.get("parent")):
+        if action in ("session", "draft", "review") or (action == "plan" and d.get("parent")):
             parent = get_object_or_404(Entry, pk=int(d["parent"]), patient=p,
                                        kind="session" if action == "review" else "plan")
             if action != "review" and Entry.objects.filter(parent=parent, kind="plan").exists():
                 return error("Plan changed. Refresh before continuing.")
-        if action == "session":
-            return save_session(p, user, parent, d)
+        if action in ("session", "draft"):
+            return save_session(p, user, parent, d, action)
         else:
             form = dict(patient=Patient, assessment=Assessment, plan=Plan, review=Review)[action](d)
             if not form.is_valid():
@@ -320,16 +323,45 @@ def save_plan(patient, user, parent, first, payload):
     return JsonResponse({"patient": patient.pk, "id": entry.pk})
 
 
-def save_session(patient, actor, parent, payload):
+def save_session(patient, actor, parent, payload, action):
     if (patient.archived or patient.details.get("consent") != "Granted"
             or parent.data["status"] != "Active"
             or parent.data["start"] > date.today().isoformat()):
         return error("Requires consent and an active plan")
     if Entry.objects.filter(parent=parent, kind="plan").exists():
         return error("Plan changed. Refresh before continuing.")
+    drafts = SessionDraft.objects.filter(author=actor, plan=parent)
+    if action == "draft":
+        SessionDraft.objects.filter(created__lt=timezone.now() - timedelta(hours=24)).delete()
+        if payload["op"] == "read":
+            draft = drafts.first()
+            return JsonResponse({"draft": dict(draft.data, token=str(draft.token)) if draft else None})
+        token = UUID(str(payload["token"]))
+        if payload["op"] == "discard":
+            drafts.filter(token=token).delete()
+            return JsonResponse({})
+        if payload["op"] != "keep" or Entry.objects.filter(token=token).exists():
+            return error("Check history before continuing.", 409)
+        values = measurement(payload, parent.data)
+        if values["tracking"] is None:
+            values.pop("tracking")
+        values["comment"] = ""
+        draft, created = SessionDraft.objects.get_or_create(
+            author=actor, plan=parent, defaults={"token": token, "data": values})
+        if not created and (draft.token != token or draft.data != values):
+            return error("Another summary is waiting for review.", 409)
+        return JsonResponse({})
     data = measurement(payload, parent.data)
     data["source"] = "Therapist" if actor.is_staff else "Patient portal"
+    token = UUID(str(payload["token"]))
+    existing = Entry.objects.filter(token=token, patient=patient, author=actor,
+                                    parent=parent, kind="session").first()
+    if existing:
+        if existing.data != data:
+            return error("Session already saved with different details. Check history.", 409)
+        return JsonResponse({"patient": patient.pk, "id": existing.pk})
     entry = Entry.objects.create(patient=patient, author=actor, kind="session", data=data,
-                                 parent=parent, token=UUID(str(payload["token"])))
+                                 parent=parent, token=token)
+    drafts.filter(token=token).delete()
     Audit.objects.create(actor=actor, action="session", subject=patient.pk)
     return JsonResponse({"patient": patient.pk, "id": entry.pk})

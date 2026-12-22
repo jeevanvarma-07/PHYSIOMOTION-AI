@@ -1,5 +1,7 @@
 # Data flow
 
+Migration 0004 adds SessionDraft. The draft endpoint checks the same patient, author access, consent and active plan as a session save. It stores validated measurements without comments and removes expired copies on the next authorized draft operation. Saving deletes the matching draft in the same transaction. A retry with identical normalized data, author, patient, plan and token returns the existing entry ID.
+
 The Android activity copies versioned assets into private storage. Chaquopy runs Django on a random loopback port. Requests require the matching host and a process-specific HttpOnly cookie. SQLite and the Django key live outside the versioned runtime so app updates can reuse them.
 React/Vite → same-origin Django session and CSRF middleware → assigned DoctorProfile and Hospital → SQLite. WhiteNoise serves frontend/dist. Only clinic.py and restricted Django admin are routed. Upstream WebSockets and views are disconnected. PatientProfile holds current details. Entry retains each edit, assessment, plan, session and review. Parent links identify predecessor, immutable prescription or reviewed session. Session UUIDs deduplicate retries. Audit stores actor, action and subject ID. Reports use ReportLab in memory.
 

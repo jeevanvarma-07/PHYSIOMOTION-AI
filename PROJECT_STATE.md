@@ -1,5 +1,7 @@
 # Engineering preview
 
+Android 0.2.0 adds stopped-session recovery for patients and therapists. The synthetic browser workflow passed. Physical-device process death and upgrade checks remain open.
+
 Android 0.1.0 embeds the clinic on one device. Follow [the handoff](ANTIGRAVITY_HANDOFF.md) for setup and open checks.
 Local Django/React build on branch physiomotion. Initial supervised path and offline vision assets installed. Run scripts/start.ps1 -Demo. See TESTING for evidence.
 Partial release. Up to six distinct movement and side combinations per plan, one active therapist session, superuser administration and a separate patient portal for supervised sessions. Plans accept optional weekly exercise days. No remote access, full template editor or validated clinical accuracy. Comparison is a focused source review. Hardware, final dependency rights and deployment review remain open.

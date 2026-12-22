@@ -1,5 +1,7 @@
 # Priority queue
 
+Check Android 0.2.0 upgrade and force-stop recovery with synthetic data. A browser reload passed. Recovery currently starts when the user stops a session.
+
 Verify device camera lifecycle, native exports, interrupted sessions and measured accuracy. See [Android handoff](ANTIGRAVITY_HANDOFF.md).
 - Verify all three movements and both sides with a physical webcam, including occlusion, abrupt disconnect, permission denial and re-entry. Compare to independent annotations.
 - Address main-thread latency and long sessions. Add session reauthentication without losing unsaved results, user inactivity locking and unsaved-change prompts.

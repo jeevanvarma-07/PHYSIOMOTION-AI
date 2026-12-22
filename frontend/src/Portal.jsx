@@ -197,10 +197,10 @@ export function Access({ patient, request, refresh }) {
   );
 }
 
-export function PatientPortal({ db, run, error, brand, refresh }) {
+export function PatientPortal({ request, reconnect, db, run, error, brand, refresh }) {
   const [selected, pick] = useState(null);
   const [live, open] = useState(null);
-  const [sending, wait] = useState(false);
+
   const [saved, confirm] = useState(false);
   const [fresh, mark] = useState(false);
   const entry =
@@ -217,13 +217,11 @@ export function PatientPortal({ db, run, error, brand, refresh }) {
     return () => window.removeEventListener("beforeunload", protect);
   }, [live]);
   async function save(measurement) {
-    if (sending) return;
-    wait(true);
+
     const result = await run("session", {
       ...measurement,
       patient: db.patient,
     });
-    wait(false);
     if (result) {
       open(null);
       confirm(true);
@@ -255,7 +253,7 @@ export function PatientPortal({ db, run, error, brand, refresh }) {
               save={save}
               close={() => open(null)}
               patientMode
-              saving={sending}
+              request={request} patient={db.patient} reconnect={reconnect} account={db.user}
             />
           </>
         ) : (

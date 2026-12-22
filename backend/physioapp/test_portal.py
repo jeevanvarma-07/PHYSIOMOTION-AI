@@ -78,7 +78,14 @@ class PortalTests(TestCase):
                       source="Therapist", completed=True)
         self.assertEqual(self.send("session", patient=self.ids[1], parent=self.plans[1], **result).status_code, 403)
         self.assertEqual(self.send("session", patient=self.pid, parent=self.plans[1], **result).status_code, 404)
-        sid = self.send("session", patient=self.pid, parent=self.plans[0], **result).json()["id"]
+        scope = dict(patient=self.pid, parent=self.plans[0])
+        self.assertEqual(self.send("draft", op="read", patient=self.ids[1], parent=self.plans[1]).status_code, 403)
+        self.assertEqual(self.send("draft", op="keep", comment="PRIVATE", **scope, **result).status_code, 200)
+        self.assertIsNone(self.post("draft", op="read", **scope).json()["draft"])
+        self.assertNotContains(self.send("draft", op="read", **scope), "PRIVATE")
+        self.send("draft", op="discard", **scope, token=result["token"])
+        self.assertIsNone(self.send("draft", op="read", **scope).json()["draft"])
+        sid = self.send("session", **scope, **result).json()["id"]
         entry = Entry.objects.get(pk=sid)
         self.assertEqual(entry.author.username, self.invite["username"])
         self.assertEqual(entry.data["source"], "Patient portal")

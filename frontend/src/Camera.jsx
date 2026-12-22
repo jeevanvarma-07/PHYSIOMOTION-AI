@@ -15,8 +15,62 @@ export default function Camera({
   save,
   patientMode = false,
   trial = false,
-  saving = false,
+  reconnect, account, request, patient,
 }) {
+  const [saving, busy] = useState(false);
+  const [locked, lock] = useState(false);
+  const [problem, report] = useState("");
+  const pending = useRef(false);
+  const [checking, check] = useState(!trial);
+  const [checkpoint, mark] = useState("");
+  function draft(op, payload = {}) {
+    return request("draft", { ...payload, op, account, patient, parent: entry.id });
+  }
+  function measurement() {
+    const m = engine.current;
+    return {
+      token: state.token, started: state.started, ended: state.ended,
+      parent: entry.id, events: m.events, seconds: state.elapsed,
+      lost: m.lost, partial: m.partial, tracking: state.tracking,
+    };
+  }
+  async function discard() {
+    if (!engine.current) return close();
+    if (!window.confirm("Discard this unsaved session?")) return;
+    busy(true);
+    try {
+      await draft("discard", {token: state.token});
+      close();
+    } catch (err) {
+      if (err.status === 401) lock(true);
+      report("Could not confirm discard. Try again.");
+    } finally {
+      busy(false);
+    }
+  }
+  async function submit(e) {
+    e.preventDefault();
+    if (pending.current) return;
+    pending.current = true;
+    busy(true);
+    report("");
+    try {
+      if (locked) {
+        await reconnect(e.currentTarget.elements.password.value);
+        lock(false);
+        return;
+      }
+      await save({ ...measurement(), comment });
+    } catch (err) {
+      if (err.status === 401) lock(true);
+      report(err instanceof TypeError || err.name === "TimeoutError"
+        ? "No confirmation received. Keep this page open and retry."
+        : err.message);
+    } finally {
+      pending.current = false;
+      busy(false);
+    }
+  }
   const plan = entry.data,
     template = templates[plan.exercise];
   const video = useRef(),
@@ -65,7 +119,30 @@ export default function Camera({
       return;
     }
     set("Summary");
+    busy(true);
+    draft("keep", measurement())
+      .then(() => mark("Measurements kept for 24 hours. Save results to include your comment."))
+      .catch(err => {
+        if (err.status === 401) lock(true);
+        report("Recovery copy unavailable. Keep this screen open until saved.");
+      })
+      .finally(() => busy(false));
   }
+  useEffect(() => {
+    if (trial) return;
+    let active = true;
+    draft("read").then(({draft: d}) => {
+      if (!active || !d) return;
+      Object.assign(state, {token: d.token, started: d.started, ended: d.ended,
+        elapsed: d.seconds, tracking: d.tracking});
+      engine.current = {events: d.events, lost: d.lost, partial: d.partial};
+      mark("Recovered measurements from " + new Date(d.ended).toLocaleString() + ". Review before saving.");
+      set("Summary");
+    }).catch(() => {
+      if (active) report("Could not check for unsaved results. Reopen this exercise to retry.");
+    }).finally(() => { if (active) check(false); });
+    return () => { active = false; };
+  }, []);
   useEffect(() => {
     if (device === null) return;
     const gate = new TrackingGate(plan);
@@ -273,6 +350,10 @@ export default function Camera({
       window.removeEventListener("pagehide", end);
     };
   }, [device]);
+  if (checking) return <p>Checking for unsaved results...</p>;
+  if (problem && mode === "Setup") return (
+    <section><p role="alert">{problem}</p><button onClick={close}>Back to plan</button></section>
+  );
   const m = engine.current,
     n = m?.events.length || 0;
   const cue = state.running && !trial ? liveCue(m, info.reason) : null;
@@ -408,6 +489,7 @@ export default function Camera({
           {mode === "Summary" && (
             <>
               <h3>Session summary</h3>
+              {checkpoint && <p>{checkpoint}</p>}
               {patientMode ? (
                 <p>
                   Save this session to share your results and comment with your
@@ -423,32 +505,26 @@ export default function Camera({
               <p>
                 {m.partial} incomplete · {m.lost.toFixed(1)} s tracking lost
               </p>
-              <label>
-                Session comment
-                <textarea
-                  value={comment}
-                  onChange={(e) => note(e.target.value)}
-                />
-              </label>
-              <button
-                disabled={saving}
-                onClick={() =>
-                  save({
-                    token: state.token,
-                    started: state.started,
-                    ended: state.ended,
-                    parent: entry.id,
-                    events: m.events,
-                    seconds: state.elapsed,
-                    lost: m.lost,
-                    partial: m.partial,
-                    tracking: state.tracking,
-                    comment,
-                  })
-                }
-              >
-                {saving ? "Saving…" : "Save results"}
-              </button>
+              <form onSubmit={submit}>
+                {problem && <p role="alert">{problem}</p>}
+                {locked ? (
+                  <label>
+                    Password for {account}
+                    <input type="password" name="password" required autoComplete="current-password" />
+                  </label>
+                ) : (
+                  <label>
+                    Session comment
+                    <textarea disabled={saving} maxLength={1000} value={comment}
+                      onChange={(e) => note(e.target.value)} />
+                  </label>
+                )}
+                {locked && <p>Your summary stays here while you sign in. Save it after signing in.</p>}
+                <button disabled={saving}>
+                  {locked ? (saving ? "Signing in..." : "Sign back in") :
+                    (saving ? "Saving..." : "Save results")}
+                </button>
+              </form>
             </>
           )}
         </div>
@@ -516,10 +592,7 @@ export default function Camera({
             <button
               className="light"
               disabled={saving}
-              onClick={() => {
-                if (!m || window.confirm("Discard this unsaved session?"))
-                  close();
-              }}
+              onClick={discard}
             >
               {m ? "Discard results" : "Cancel"}
             </button>

@@ -207,3 +207,14 @@ class PortalAccess(models.Model):
     hospital = models.ForeignKey(Hospital, on_delete=models.CASCADE)
     issued = models.DateTimeField(auto_now=True)
     activated = models.DateTimeField(null=True)
+
+
+class SessionDraft(models.Model):
+    author = models.ForeignKey(User, on_delete=models.CASCADE)
+    plan = models.ForeignKey(Entry, on_delete=models.CASCADE)
+    token = models.UUIDField()
+    data = models.JSONField()
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("author", "plan")
