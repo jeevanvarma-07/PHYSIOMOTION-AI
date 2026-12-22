@@ -1,5 +1,7 @@
 # Data flow
 
+Camera.jsx owns each stream and pose model. On interruption it pauses the active clock, queues progress and clears confirmation. A detached request stops any stream that resolves late. Android defers a pending permission grant until resume and sends a background event on stop. Page hiding also closes capture.
+
 FormMonitor reads accepted frames after Motion.sample. It uses three to five stable initial readings and records the largest same-direction change sustained across at least 250 ms and three readings. A lost auxiliary landmark invalidates the check for that rep. Rep counting remains independent. Only the numeric formChange field accompanies each completed rep. No new frame or coordinate storage is required.
 
 The camera uses the assigned template’s landmarks, image-plane angle direction and configured thresholds. Movements can share a joint triplet. The therapist verifies orientation and exercise identity. Offline guides come from frontend/public/movements and do not supply frames to the tracker.

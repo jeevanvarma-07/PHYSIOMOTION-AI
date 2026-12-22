@@ -1,5 +1,7 @@
 # Initial engineering increment
 
+Version 0.6.0 pauses on orientation changes, releases the camera on backgrounding, handles late streams and explains how to retry after permission or device failures.
+
 Version 0.5.0 highlights sustained movement changes, supports therapist review limits and carries per-rep observations into recovered sessions and reports.
 
 Android 0.4.0 adds six movements, nine offline video guides, a joint filter and plans with up to nine exercises. New installations ask for the clinic name and start without patient records.

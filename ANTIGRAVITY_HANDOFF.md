@@ -1,4 +1,4 @@
-# PhysioMotion Android 0.5.0
+# PhysioMotion Android 0.6.0
 
 Open this PhysioBuddy folder in Antigravity. Read AGENTS.md, PROJECT_STATE.md and TESTING.md. Keep the approved Motion Lab design. Use synthetic records only.
 
@@ -35,6 +35,12 @@ Look for an amber segment and live message. Expand Form by repetition after stop
 
 Use frontend/src/formCheck.js and frontend/formCheck.test.js for the measurement logic. The stored formChange value is the largest sustained change, or null when unavailable. Older records may omit the key. Test any change with both camera orientations, both sides and therapist annotations before relying on it.
 
+## Camera interruptions
+
+Allow camera starts capture. Android prefers the front camera when available. Switch devices during setup or while paused. If you leave the app or disconnect the camera, choose Reconnect camera when ready. Check the side and framing again, then select Resume. A screen rotation pauses the session for another view check. Stop session still opens the summary when the camera is unavailable.
+
+If Android blocks access, open the app’s camera permission in Android Settings. The app only requests video. The simulated browser checks do not exercise the phone’s permission dialog or hardware.
+
 ## Recover an interrupted exercise
 
 Each completed repetition and pause triggers a local recovery write. After an interruption, reopen the same exercise in the same account within 24 hours of the last successful write. The camera stays off. Choose Allow camera, repeat the setup check and confirm the view before resuming. Stop session opens the summary without requiring camera access. A movement that was underway must start again. An abrupt shutdown can lose everything since the last confirmed write.
@@ -67,7 +73,7 @@ Run the script from the project root. It builds the frontend separately from the
 
 ## December 28 priorities
 
-1. Test migration to a newer version with synthetic records. Same-version reinstall passed. Verify recovery after Android process death and an update from 0.3.0.
+1. Test migration to a newer version with synthetic records. Same-version reinstall passed. Verify recovery after Android process death and an update from 0.5.0.
 2. On a physical phone later, test camera refusal and retry, background and resume, rotation, native PDF and JSON saving, printing and offline restart. Record device, Android version, WebView version and failures.
 3. After the app passes those checks, run the supervised observer protocol. Report errors, rejected frames and device performance separately. Empty scenes cannot establish movement accuracy.
 4. Keep cross-device care out of the offline build until there is an approved secure sync design. Review dependency licenses, privacy and clinical validation before wider distribution.

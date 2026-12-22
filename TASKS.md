@@ -1,5 +1,7 @@
 # Priority queue
 
+On Android 0.6.0, verify the first camera prompt, deny and retry, background and lock, lens change, muted track and rotation. Confirm the camera indicator clears and no unfinished rep is counted.
+
 Evaluate the version 0.5.0 form checks against independent annotations, including wrong starting positions, camera shift and auxiliary landmark occlusion. Keep observer labels independent of the live cue.
 
 Verify Android 0.4.0 playback, clean setup and upgrades. Review the nine illustrations with a physiotherapist before any real patient use.

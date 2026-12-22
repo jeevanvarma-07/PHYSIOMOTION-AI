@@ -23,7 +23,7 @@ public final class MainActivity extends Activity {
     private String origin;
     private PermissionRequest camera;
     private byte[] pending;
-    private boolean foreground;
+    private boolean foreground, grantOnResume;
     private TextView status;
 
     @Override public void onCreate(Bundle state) {
@@ -130,7 +130,9 @@ public final class MainActivity extends Activity {
             ok->{if(ok&&!isDestroyed())web.loadUrl(origin+"/");});
     }
     private void answer(boolean ok){
+        grantOnResume=false;
         if(camera==null)return;
+        if(ok && !foreground){grantOnResume=true;return;}
         if(ok)camera.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
         else camera.deny();
         camera=null;
@@ -167,7 +169,18 @@ public final class MainActivity extends Activity {
             catch(Exception e){notice("Unable to save file");}
         });
     }
-    @Override protected void onResume(){super.onResume();foreground=true;if(web!=null)web.onResume();}
+    @Override protected void onResume(){
+        super.onResume();
+        foreground=true;
+        if(web!=null)web.onResume();
+        if(grantOnResume) answer(checkSelfPermission(Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED);
+    }
+    @Override protected void onStop(){
+        answer(false);
+        if(web!=null) web.evaluateJavascript(
+            "window.dispatchEvent(new Event('physiomotion-background'))",null);
+        super.onStop();
+    }
     @Override protected void onPause(){foreground=false;if(web!=null)web.onPause();super.onPause();}
     @Override public void onBackPressed(){
         if(web!=null && web.canGoBack() && web.getUrl()!=null && web.getUrl().startsWith(origin+"/admin/"))web.goBack();

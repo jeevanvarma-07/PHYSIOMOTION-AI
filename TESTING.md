@@ -1,5 +1,7 @@
 # Executed on Windows
 
+Run node --test cameraAccess.test.js in frontend for permission and device errors. The browser workflow simulates denial, a delayed stream after backgrounding, muted video, orientation change and a disconnected track. It checks stream release and reauthorization of the view before Resume. Test native permission dialogs, lock screen, rotation and front/rear switching on Android separately.
+
 Run node --test formCheck.test.js from frontend. Synthetic cases cover both sides, sustained and transient changes, missing landmarks, sudden segment jumps and individual thresholds. The browser replay shifts the thigh independently of torso lean, restores a draft and checks therapist review. Before clinical use, compare flagged, missed, false and unassessed reps against independent observations for each movement.
 
 Version 0.4.0 includes nine movements, two sides, two aspect ratios and ten scenarios per combination. The 360 generated trajectories check angle logic, not clinical accuracy. Browser checks cover filters, mobile selection and all nine videos. Run .venv/Scripts/python.exe scripts/test_android_setup.py for isolated first-run checks.

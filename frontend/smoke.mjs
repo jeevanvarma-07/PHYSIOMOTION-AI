@@ -49,7 +49,12 @@ try {
     setInterval(() => ctx.fillRect(0, 0, 640, 480), 50);
     Object.defineProperty(navigator, "mediaDevices", {
       value: {
-        getUserMedia: async () => canvas.captureStream(20),
+        getUserMedia: async () => {
+          if (window.denyCamera) throw new DOMException("Denied", "NotAllowedError");
+          if (window.holdCamera) await new Promise(resolve => { window.releaseCamera = resolve; });
+          window.testStream = canvas.captureStream(20);
+          return window.testStream;
+        },
         enumerateDevices: async () => [],
       },
     });
@@ -242,7 +247,18 @@ try {
   await checkLayout("plans");
   await click("Start session");
   await checkLayout("setup");
+  await page.evaluate(() => (window.denyCamera = true));
   await click("Allow camera");
+  await page.getByText(/Camera access is off/).waitFor();
+  await checkLayout("denied");
+  await page.evaluate(() => { window.denyCamera=false; window.holdCamera=true; });
+  await click("Reconnect camera");
+  await page.waitForFunction(() => !!window.releaseCamera);
+  await page.evaluate(() => window.dispatchEvent(new Event("physiomotion-background")));
+  await page.getByText(/Camera closed when/).waitFor();
+  await page.evaluate(() => { window.holdCamera=false; window.releaseCamera(); });
+  await page.waitForFunction(() => window.testStream?.getVideoTracks()[0].readyState === "ended");
+  await click("Reconnect camera");
   await page
     .getByText(/ms inference/)
     .waitFor({ timeout: 20000 })
@@ -258,6 +274,9 @@ try {
     .getByText(/camera faces you/)
     .waitFor();
   console.log("Model loaded on fake stream, blocked absent body");
+  await page.evaluate(() => window.testStream.getVideoTracks()[0].dispatchEvent(new Event("mute")));
+  await page.getByText(/Camera frames stopped/).waitFor();
+  assert.ok(await page.evaluate(() => !window.testStream.active));
   await click("Cancel");
   const replay = evaluate(fixture("normal"));
   assert.equal(replay.events.length, 2);
@@ -389,6 +408,30 @@ try {
   await click("Start");
   await page.locator(".liveCue").getByText("Ready", { exact: true }).waitFor();
   await checkLayout("cue");
+  await page.evaluate(() => screen.orientation.dispatchEvent(new Event("change")));
+  await page.locator(".cameraSetup").getByText("Tracking stable").waitFor();
+  assert.equal(await page.getByRole("checkbox").isChecked(), false);
+  await page.getByRole("checkbox").check();
+  await click("Resume");
+  await page.locator(".liveCue").getByText("Ready", {exact:true}).waitFor();
+  await page.evaluate(() => window.testStream.getVideoTracks()[0].dispatchEvent(new Event("ended")));
+  await page.getByText(/Camera disconnected/).waitFor();
+  await page.getByText("Pause saved.").waitFor();
+  assert.ok(await page.evaluate(() => !window.testStream.active));
+  await click("Reconnect camera");
+  await page.locator(".cameraSetup").getByText("Tracking stable").waitFor();
+  assert.ok(await page.getByRole("button",{name:"Resume",exact:true}).isDisabled());
+  await page.getByRole("checkbox").check();
+  await click("Resume");
+  await page.locator(".liveCue").getByText("Ready", {exact:true}).waitFor();
+  await page.evaluate(() => window.dispatchEvent(new Event("physiomotion-background")));
+  await page.getByText(/Camera closed when/).waitFor();
+  assert.ok(await page.evaluate(() => !window.testStream.active));
+  await click("Reconnect camera");
+  await page.locator(".cameraSetup").getByText("Tracking stable").waitFor();
+  await page.getByRole("checkbox").check();
+  await click("Resume");
+  await page.locator(".liveCue").getByText("Ready", {exact:true}).waitFor();
   await page.evaluate(() => (window.hideTestPose = true));
   await page.locator(".liveCue").getByText("Tracking unavailable").waitFor();
   await checkLayout("lost");

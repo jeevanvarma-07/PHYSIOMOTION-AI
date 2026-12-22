@@ -1,3 +1,4 @@
+import { cameraMessage } from "./cameraAccess";
 import CameraSetup from "./CameraSetup.jsx";
 import { SetupCheck, setupView, margin } from "./setupCheck";
 import { liveCue } from "./liveCue";
@@ -172,6 +173,9 @@ export default function Camera({
     if (device === null) return;
     const gate = new TrackingGate(plan);
     const setup = new SetupCheck();
+    const preview = video.current;
+    const overlay = canvas.current;
+    let startup, muted, track;
     let disposed = false,
       stream,
       model,
@@ -180,7 +184,14 @@ export default function Camera({
     function end() {
       disposed = true;
       cancelAnimationFrame(frame);
-      stream?.getTracks().forEach((t) => t.stop());
+      clearTimeout(startup);
+      clearTimeout(muted);
+      if (track) track.onended = track.onmute = track.onunmute = null;
+      stream?.getTracks().forEach(t => t.stop());
+      if (preview && preview.srcObject === stream) {
+        preview.srcObject = null;
+        overlay?.getContext("2d")?.clearRect(0,0,overlay.width,overlay.height);
+      }
       model?.close();
       model = null;
     }
@@ -190,30 +201,50 @@ export default function Camera({
       if (state.running) pause();
       confirm(false);
       end();
-      warn(e.message || "Camera unavailable");
+      warn(cameraMessage(e, Boolean(window.PhoneReports)));
       display({});
       select(null);
     }
     async function open() {
       warn("");
       display({});
+      if (document.hidden) return fail({name:"Background"});
+      if (!navigator.mediaDevices?.getUserMedia) return fail({name:"Unsupported"});
+      startup = setTimeout(() => fail({name:"Opening"}), 30000);
       stream = await navigator.mediaDevices.getUserMedia({
-        video: device ? { deviceId: { exact: device } } : true,
+        video: device ? { deviceId: { exact: device } }
+          : window.PhoneReports ? { facingMode: { ideal: "user" } } : true,
         audio: false,
       });
       if (disposed) return end();
-      stream.getVideoTracks()[0].onended = () =>
-        fail(Error("Camera disconnected"));
+      clearTimeout(startup);
+      startup = setTimeout(() => fail({name:"Loading"}), 30000);
+      if (document.hidden) return fail({name:"Background"});
+      track = stream.getVideoTracks()[0];
+      if (!track || track.readyState === "ended") return fail({name:"Disconnected"});
+      track.onended = () => fail({name:"Disconnected"});
+      track.onmute = () => {
+        if (disposed) return;
+        if (state.running) pause();
+        setup.reset();
+        confirm(false);
+        overlay?.getContext("2d")?.clearRect(0,0,overlay.width,overlay.height);
+        display({quality:"Camera interrupted. Waiting for a fresh view."});
+        clearTimeout(muted);
+        muted = setTimeout(() => fail({name:"Stalled"}), 1500);
+      };
+      track.onunmute = () => clearTimeout(muted);
+      if (track.muted) track.onmute();
       const v = video.current,
         c = canvas.current,
         ctx = c.getContext("2d");
       v.srcObject = stream;
       await v.play();
-      list(
-        (await navigator.mediaDevices.enumerateDevices()).filter(
-          (d) => d.kind === "videoinput",
-        ),
-      );
+      if (disposed) return;
+      // Optional device labels must never prevent opening a working stream.
+      navigator.mediaDevices.enumerateDevices?.().then(devices => {
+        if (!disposed) list(devices.filter(d => d.kind === "videoinput" && d.deviceId));
+      }).catch(() => {});
       const files = await FilesetResolver.forVisionTasks("/wasm");
       if (disposed) return;
       model = await PoseLandmarker.createFromOptions(files, {
@@ -222,11 +253,13 @@ export default function Camera({
         numPoses: 2,
       });
       if (disposed) return end();
+      clearTimeout(startup);
       let lastFrame = performance.now(),
         stalled = false;
       function draw() {
         if (disposed) return;
-        if (document.hidden) {
+        if (document.hidden) return fail({name:"Background"});
+        if (track.muted) {
           lastFrame = performance.now();
           frame = requestAnimationFrame(draw);
           return;
@@ -234,9 +267,10 @@ export default function Camera({
         try {
           const now = performance.now();
           if (now - lastFrame > 1800)
-            throw Error("Video stalled. Reconnect camera.");
+            return fail({name:"Stalled"});
           if (now - lastFrame > 350 && !stalled) {
             stalled = true;
+            confirm(false);
             setup.reset();
             canvas.current
               ?.getContext("2d")
@@ -378,24 +412,27 @@ export default function Camera({
       }
       draw();
     }
-    open().catch(fail);
-    function hidden() {
-      if (!document.hidden || disposed) return;
-      if (window.PhoneReports) {
-        fail(Error("Camera closed in the background. Reconnect to continue."));
-        return;
-      }
+    open().catch(e => fail(stream && !model ? {name:"Loading"} : e));
+    const background = () => fail({name:"Background"});
+    const hidden = () => { if (document.hidden) background(); };
+    const rotate = () => {
+      if (disposed) return;
       if (state.running) pause();
       confirm(false);
+      overlay?.getContext("2d")?.clearRect(0,0,overlay.width,overlay.height);
       setup.reset();
       display({});
-    }
+    };
     document.addEventListener("visibilitychange", hidden);
-    window.addEventListener("pagehide", end);
+    window.addEventListener("pagehide", background);
+    window.addEventListener("physiomotion-background", background);
+    window.screen.orientation?.addEventListener("change", rotate);
     return () => {
       end();
       document.removeEventListener("visibilitychange", hidden);
-      window.removeEventListener("pagehide", end);
+      window.removeEventListener("pagehide", background);
+      window.removeEventListener("physiomotion-background", background);
+      window.screen.orientation?.removeEventListener("change", rotate);
     };
   }, [device]);
   if (checking) return <p>Checking for unsaved results...</p>;
@@ -429,7 +466,8 @@ export default function Camera({
           {mode !== "Summary" && (
             <>
               {checkpoint && <p>{checkpoint}</p>}
-              {device === null && (
+              {error && device === null && <p role="alert">{error}</p>}
+              {device === null && !error && (
                 <div className="setupGuide">
                   <Study exercise={plan.exercise} />
                   <span>{template.view} camera view · {template.cue}</span>
@@ -513,7 +551,7 @@ export default function Camera({
                 </div>
               )}
               {device === null ? (
-                <button onClick={() => select("")}>Allow camera</button>
+                <button onClick={() => select("")}>{error ? "Reconnect camera" : "Allow camera"}</button>
               ) : (
                 <select
                   aria-label="Camera"
@@ -527,22 +565,22 @@ export default function Camera({
                   }}
                 >
                   <option value="">Default camera</option>
-                  {devices.map((d) => (
+                  {devices.map((d,index) => (
                     <option key={d.deviceId} value={d.deviceId}>
-                      {d.label}
+                      {d.label || "Camera " + (index+1)}
                     </option>
                   ))}
                 </select>
               )}
-              <p>
-                {error || info.quality || "Waiting for camera"}{" "}
+              {device !== null && <p>
+                {info.quality || "Waiting for camera"}{" "}
                 {info.fps && (
                   <>
                     {" "}
                     · {info.fps} fps · {info.latency} ms inference
                   </>
                 )}
-              </p>
+              </p>}
             </>
           )}
           {mode === "Summary" && (
