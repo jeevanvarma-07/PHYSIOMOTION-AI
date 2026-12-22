@@ -8,30 +8,26 @@ from django.shortcuts import redirect
 from django.urls import path
 from django.utils.html import format_html
 from django.views.decorators.cache import never_cache
-from physioapp.models import Hospital, User, DoctorProfile, PatientProfile, Entry
+from physioapp.models import Hospital, User, DoctorProfile
 from physioapp.urls import urlpatterns as base
 
 @transaction.atomic
-def seed(password,admin_password):
+def seed(password,admin_password,clinic_name):
     if User.objects.exists():
         return
+    clinic_name = clinic_name.strip()
+    if not 1 <= len(clinic_name) <= 80:
+        raise ValidationError("Enter a clinic name of up to 80 characters.")
     for value in (password,admin_password):
         if not 12 <= len(value) <= 128:
             raise ValidationError("Use 12 to 128 characters for each password.")
         validate_password(value)
     if password==admin_password:
         raise ValidationError("Use a different password for each account.")
-    owner=User.objects.create_superuser("demo.admin",password=admin_password)
-    staff=User.objects.create_user("demo.therapist",password=password,is_staff=True)
-    clinic=Hospital.objects.create(admin=owner,name="Demo clinic")
-    doctor=DoctorProfile.objects.create(hospital=clinic,user=staff)
-    person=User.objects.create_user("synthetic.001",first_name="Sample Patient",is_active=False)
-    patient=PatientProfile.objects.create(user=person,hospital=clinic,doctor=doctor,
-        details=dict(name="Sample Patient",area="Knee",dob="1990-01-01",consent="Granted"))
-    Entry.objects.create(patient=patient,author=staff,kind="plan",data=dict(
-        name="Synthetic test only",goals="Verify counters",start="2025-01-01",review="2030-01-01",
-        exercise="knee",side="Left",status="Active",origin=100,target=145,reps=2,sets=1,
-        hold=0,speed=None,version=1,template=1))
+    owner=User.objects.create_superuser("admin",password=admin_password)
+    staff=User.objects.create_user("therapist",password=password,is_staff=True)
+    clinic=Hospital.objects.create(admin=owner,name=clinic_name)
+    DoctorProfile.objects.create(hospital=clinic,user=staff)
 
 @never_cache
 def home(request):
@@ -40,7 +36,7 @@ def home(request):
     error=""
     if request.method=="POST":
         try:
-            seed(request.POST.get("therapist",""),request.POST.get("admin",""))
+            seed(request.POST.get("therapist",""),request.POST.get("admin",""),request.POST.get("clinic",""))
             return redirect("/")
         except ValidationError as exc:
             error=" ".join(exc.messages)

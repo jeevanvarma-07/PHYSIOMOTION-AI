@@ -1,4 +1,4 @@
-# PhysioMotion Android 0.3.0
+# PhysioMotion Android 0.4.0
 
 Open this PhysioBuddy folder in Antigravity. Read AGENTS.md, PROJECT_STATE.md and TESTING.md. Keep the approved Motion Lab design. Use synthetic records only.
 
@@ -6,7 +6,15 @@ Open this PhysioBuddy folder in Antigravity. Read AGENTS.md, PROJECT_STATE.md an
 
 Copy android/PhysioMotion.apk to a 64-bit Android phone (ARM64 or x86_64, Android 8 or newer) with a current Android System WebView. Open the APK with Files. If Android asks, grant that installer permission for this install and turn it off afterwards. Keep Play Protect enabled.
 
-On first launch choose different passwords of at least 12 characters for demo.therapist and demo.admin. Store them privately. Sign in as demo.therapist. Open Sample Patient and issue a patient invitation. Sign out and use the activation flow on that same installation to set a separate patient password. The seeded username is synthetic.001.
+On a fresh install, enter a clinic name and choose separate passwords of at least 12 characters for therapist and admin. Sign in as therapist. The clinic starts empty. Register a fictional patient and issue an invitation from the patient profile. Sign out and activate the patient on the same installation using the issued username and code.
+
+Upgrades preserve existing accounts and records. If your original usernames were demo.therapist and demo.admin, continue using those names and passwords. Do not uninstall to change account names.
+
+## Exercise library
+
+Choose the joint filter and a movement. Play guide starts an original silent five-second video. The selected exercise appears in the plan, patient portal and camera setup. Each plan accepts up to nine movements. The example animation illustrates direction only. Follow the therapist’s assigned side, range and timing. The tracker estimates a projected angle between three landmarks. It cannot distinguish every exercise using those landmarks, verify full-body form or confirm support use.
+
+The frontend catalogue lives in frontend/src/motion.js. Keep backend/physioapp/exercises.py, angle directions, report names, offline clips and tests in sync. The MP4 and WebP assets are tracked. To regenerate them run scripts/render_guides.py with Pillow and imageio-ffmpeg 0.6.0 installed in a build environment.
 
 The phone has its own database. A desktop invitation cannot activate an account on the phone. A therapist on another device cannot see sessions saved here. Clearing app storage or uninstalling removes local records. Exported reports may remain in the selected folder.
 
@@ -42,7 +50,7 @@ Run the script from the project root. It builds the frontend separately from the
 
 ## December 28 priorities
 
-1. Test migration to a newer version with synthetic records. Same-version reinstall passed. Verify recovery after Android process death and an update from 0.2.0.
+1. Test migration to a newer version with synthetic records. Same-version reinstall passed. Verify recovery after Android process death and an update from 0.3.0.
 2. On a physical phone later, test camera refusal and retry, background and resume, rotation, native PDF and JSON saving, printing and offline restart. Record device, Android version, WebView version and failures.
 3. After the app passes those checks, run the supervised observer protocol. Report errors, rejected frames and device performance separately. Empty scenes cannot establish movement accuracy.
 4. Keep cross-device care out of the offline build until there is an approved secure sync design. Review dependency licenses, privacy and clinical validation before wider distribution.

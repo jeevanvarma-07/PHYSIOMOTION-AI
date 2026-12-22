@@ -1,7 +1,7 @@
 # PhysioMotion AI
 
 See [Android installation and rebuilds](ANTIGRAVITY_HANDOFF.md) for the standalone offline preview.
-Intelligent Movement. Measurable Progress.
+The exercise library includes nine offline video guides. New Android installations start with an empty clinic. The desktop instructions below use separate test accounts.
 
 Local Windows engineering preview for synthetic data and clinician-supervised technical evaluation. No medical clearance. Based on PhysioBuddy (see LICENSE and docs/UPSTREAM_README.md).
 

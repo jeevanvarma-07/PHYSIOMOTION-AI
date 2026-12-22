@@ -1,0 +1,38 @@
+.study.film { background:#102d37; min-width:0; }
+.study.film > video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+.guideShelf { max-width:1130px; margin:0; }
+.guideShelf nav { display:flex; gap:18px; flex-wrap:wrap; border-bottom:1px solid #c8dadc; margin-bottom:22px; }
+.guideShelf button { background:transparent; color:#365762; border:0; border-radius:0; font-size:15px; box-shadow:none; min-height:44px; }
+.guideShelf nav button { padding:6px 1px; border-bottom:3px solid transparent; }
+.guideShelf nav [aria-pressed=true] { color:#006b60; border-color:#007568; }
+.guideStage { display:grid; grid-template-columns:minmax(270px,34%) minmax(0,1fr); gap:clamp(20px,4vw,64px); align-items:start; }
+.guideIndex button { display:grid; text-align:left; grid-template-columns:68px 1fr auto; align-items:center; padding:10px; width:100%; border-bottom:1px solid #d9e5e6; gap:12px; }
+.guideIndex img { width:68px; border-radius:4px; }
+.guideIndex small { display:block; font-size:12px; margin-top:3px; }
+.guideIndex [aria-pressed=true],.guideShelf button:hover { background:#dcf1ec; color:#00584f; }
+.guideIndex [aria-pressed=true] { box-shadow:inset 3px 0 #007568; }
+.guideFocus h2 { font-size:clamp(24px,3vw,35px); margin:7px 0 18px; line-height:1.14; }
+.guideFocus .film { height:clamp(295px,31vw,430px); border-radius:8px; }
+.guideFocus .film:before { display:none; }
+.guideFocus p { margin:10px 0 18px; line-height:1.5; }
+.guideNote { border-top:1px solid #c9dddf; padding-top:12px; color:#42616a; font-size:14px; }
+.guidePicker { display:none; }
+@media(max-width:760px) {
+  .guideStage { grid-template-columns:minmax(0,1fr); gap:18px; }
+  .guideShelf nav { gap:12px; margin-bottom:12px; }
+  .guideIndex,.guideFocus h2 { display:none; }
+  .guidePicker { display:block; font-size:14px; color:#365762; }
+  .guidePicker select { display:block; width:100%; margin-top:6px; font-size:17px; font-weight:600; }
+  .guideFocus small { display:block; margin-bottom:9px; }
+  .guideIndex button { min-height:68px; padding:8px; }
+  .guideFocus .film { height:auto; aspect-ratio:4/3; }
+  .guideShelf nav button { font-size:14px; }
+}
+
+.study.film .startGuide,.study.film .filmError {
+  position:absolute; bottom:12px; left:12px; background:#f3f8fa; color:#102d37;
+  display:flex; align-items:center; gap:8px; border:0; border-radius:5px;
+  min-height:44px; padding:8px 14px; font-size:15px; line-height:1.3; margin:0;
+}
+.study.film .startGuide:hover { background:#a3ebd5; }
+.study.film .filmError { right:12px; }

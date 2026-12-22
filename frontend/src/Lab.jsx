@@ -160,7 +160,8 @@ export default function Lab({
   const options = active.filter((e) => e.patient_id === patient?.id);
   const plan = options.find((e) => e.id === planId) || options[0];
   const d = plan?.data;
-  const template = templates[d?.exercise || "knee"];
+  const [example, chooseExample] = useState("knee");
+  const template = templates[d?.exercise || example];
   const reason =
     patient?.consent !== "Granted"
       ? "Confirm consent in the patient profile."
@@ -181,7 +182,7 @@ export default function Lab({
       <div className="bench">
         <div className="labMeta">
           <span>{clinic} / Motion Lab</span>
-          <span>Preview · Synthetic records only</span>
+          <span>On this device</span>
         </div>
         {patient ? (
           <div className="patientHeading">
@@ -220,9 +221,9 @@ export default function Lab({
                 </span>
                 <span>{template.view} view</span>
               </div>
-              <Study key={d?.exercise} exercise={d?.exercise} />
+              <Study exercise={d?.exercise || example} />
               <div className="viewFoot">
-                {template.labels} <span>Illustration</span>
+                {template.labels} <span>Offline video</span>
               </div>
             </div>
             <div className="controls">
@@ -297,8 +298,13 @@ export default function Lab({
                 </>
               ) : (
                 <>
-                  <small>Exercise preview</small>
-                  <h2>{template.name}</h2>
+                  <label>Browse movements
+                    <select value={example} onChange={e => chooseExample(e.target.value)}>
+                      {Object.entries(templates).map(([key,t]) =>
+                        <option value={key} key={key}>{t.name}</option>)}
+                    </select>
+                  </label>
+                  <p>{template.cue}</p>
                   <p>
                     {patient
                       ? "This patient has no active plan. Check the assessment and set individual targets before starting."

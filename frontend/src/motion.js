@@ -1,25 +1,121 @@
 export const templates = {
-  knee: {
-    name: "Seated knee extension",
-    joints: [23, 25, 27],
-    labels: "Hip · knee · ankle",
-    view: "Side",
-    sign: 1,
+  "knee": {
+    "name": "Seated knee extension",
+    "area": "Knee",
+    "cue": "From a chair, straighten the knee, then lower the foot.",
+    "sign": 1,
+    "joints": [
+      23,
+      25,
+      27
+    ],
+    "labels": "Hip · knee · ankle",
+    "view": "Side"
   },
-  elbow: {
-    name: "Seated elbow flexion",
-    joints: [11, 13, 15],
-    labels: "Shoulder · elbow · wrist",
-    view: "Side",
-    sign: -1,
+  "elbow": {
+    "name": "Seated elbow flexion",
+    "area": "Elbow",
+    "cue": "Keep your upper arm by your side. Bend the elbow and return.",
+    "sign": -1,
+    "joints": [
+      11,
+      13,
+      15
+    ],
+    "labels": "Shoulder · elbow · wrist",
+    "view": "Side"
   },
-  shoulder: {
-    name: "Shoulder abduction",
-    joints: [23, 11, 13],
-    labels: "Hip · shoulder · elbow",
-    view: "Front",
-    sign: 1,
+  "shoulder": {
+    "name": "Shoulder abduction",
+    "area": "Shoulder",
+    "cue": "Raise the arm out to the side, then lower it.",
+    "sign": 1,
+    "joints": [
+      23,
+      11,
+      13
+    ],
+    "labels": "Hip · shoulder · elbow",
+    "view": "Front"
   },
+  "elbowExtension": {
+    "name": "Seated elbow extension",
+    "area": "Elbow",
+    "cue": "Begin with the elbow bent. Straighten the arm, then return.",
+    "sign": 1,
+    "joints": [
+      11,
+      13,
+      15
+    ],
+    "labels": "Shoulder · elbow · wrist",
+    "view": "Side"
+  },
+  "kneeCurl": {
+    "name": "Standing knee flexion",
+    "area": "Knee",
+    "cue": "Hold a stable support. Bend the knee to lift the heel behind you, then lower it.",
+    "sign": -1,
+    "joints": [
+      23,
+      25,
+      27
+    ],
+    "labels": "Hip · knee · ankle",
+    "view": "Side"
+  },
+  "armLift": {
+    "name": "Shoulder flexion",
+    "area": "Shoulder",
+    "cue": "Lift the arm forwards, then bring it back to your side.",
+    "sign": 1,
+    "joints": [
+      23,
+      11,
+      13
+    ],
+    "labels": "Hip · shoulder · elbow",
+    "view": "Side"
+  },
+  "hipLift": {
+    "name": "Standing hip flexion",
+    "area": "Hip",
+    "cue": "Hold a stable support. Lift one knee in front of you, then lower the foot.",
+    "sign": -1,
+    "joints": [
+      11,
+      23,
+      25
+    ],
+    "labels": "Shoulder · hip · knee",
+    "view": "Side"
+  },
+  "hipSide": {
+    "name": "Standing hip abduction",
+    "area": "Hip",
+    "cue": "Hold a stable support. Move one leg out to the side, then return.",
+    "sign": -1,
+    "joints": [
+      11,
+      23,
+      25
+    ],
+    "labels": "Shoulder · hip · knee",
+    "view": "Front"
+  },
+  "squat": {
+    "name": "Supported mini squat",
+    "area": "Knee",
+    "cue": "Hold a stable support. Bend both knees slightly, then return to standing.",
+    "sign": -1,
+    "joints": [
+      23,
+      25,
+      27
+    ],
+    "labels": "Hip · knee · ankle",
+    "view": "Side"
+  }
 };
 export function points(landmarks, plan) {
   return templates[plan.exercise].joints.map(

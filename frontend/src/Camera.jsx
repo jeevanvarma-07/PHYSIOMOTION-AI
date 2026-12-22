@@ -401,7 +401,7 @@ export default function Camera({
               {device === null && (
                 <div className="setupGuide">
                   <Study exercise={plan.exercise} />
-                  <span>{template.view} camera view · Illustration</span>
+                  <span>{template.view} camera view · {template.cue}</span>
                 </div>
               )}
               <div className="preview" hidden={device === null}>

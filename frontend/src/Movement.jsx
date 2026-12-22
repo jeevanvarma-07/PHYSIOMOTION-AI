@@ -1,8 +1,77 @@
-import { useId, useState } from "react";
-import { Pause, Play } from "lucide-react";
+import { useId, useRef, useState } from "react";
+import { Pause, Play, ChevronRight } from "lucide-react";
+import { templates } from "./motion";
+import "./guides.css";
+
+export function Study({ exercise }) {
+  if (!exercise) return <Intro />;
+  return <Film key={exercise} exercise={exercise} />;
+}
+
+function Film({ exercise }) {
+  const t = templates[exercise];
+  const player = useRef(null);
+  const [started, start] = useState(false);
+  const [failed, fail] = useState(false);
+  return <div className="study film">
+    <video ref={player} controls={started} playsInline muted loop preload="none"
+      onError={() => fail(true)}
+      aria-label={t.name + ". " + t.cue}
+      poster={"/movements/" + exercise + ".webp"}
+      src={"/movements/" + exercise + ".mp4"} />
+    {!started && !failed && <button type="button" className="startGuide"
+      aria-label={"Play " + t.name} onClick={() => {
+        start(true);
+        player.current.play().catch(() => fail(true));
+      }}><Play size={19} fill="currentColor" /> Play guide</button>}
+    {failed && <p role="alert" className="filmError">Video unavailable. {t.cue}</p>}
+  </div>;
+}
+
+export function Library() {
+  const [area, filter] = useState("All");
+  const [selected, pick] = useState("knee");
+  const rows = Object.entries(templates);
+  const shown = rows.filter(([,t]) => area === "All" || area === t.area);
+  const t = templates[selected];
+  return <div className="guideShelf">
+    <nav aria-label="Filter by joint">
+      {["All", ...new Set(rows.map(([,item]) => item.area))].map(group =>
+        <button type="button" key={group} aria-pressed={area === group}
+          onClick={() => {
+            filter(group);
+            if (group !== "All" && t.area !== group)
+              pick(rows.find(([,item]) => item.area === group)[0]);
+          }}>{group}</button>)}
+    </nav>
+    <div className="guideStage">
+      <label className="guidePicker">Exercise · {shown.length} available
+        <select value={selected} onChange={e => pick(e.target.value)}>
+          {shown.map(([key,item]) => <option key={key} value={key}>{item.name}</option>)}
+        </select>
+      </label>
+      <div className="guideIndex">
+        {shown.map(([key,item]) => <button type="button" key={key}
+          aria-pressed={selected === key} onClick={() => pick(key)}>
+          <img alt="" src={"/movements/" + key + ".webp"} />
+          <span>{item.name}<small>{item.view} view</small></span><ChevronRight size={16} />
+        </button>)}
+      </div>
+      <div className="guideFocus" aria-live="polite">
+        <small>{t.view} view · 5 sec · Offline video</small>
+        <h2>{t.name}</h2>
+        <Study exercise={selected} />
+        <p>{t.cue}</p>
+        <strong>{t.labels}</strong>
+        <p>The angle at the {t.area.toLowerCase()} {t.sign > 0 ? "increases" : "decreases"} toward the target.</p>
+        <p className="guideNote">This illustration shows the movement only. Follow the assigned range and pace. The camera measures a joint angle and cannot verify the whole exercise.</p>
+      </div>
+    </div>
+  </div>;
+}
 
 // Side projection for the knee and elbow, frontal projection for the shoulder.
-export function Study({ exercise = "knee" }) {
+function Intro({ exercise = "knee" }) {
   const id = useId();
   const [paused, setPaused] = useState(false);
   const front = exercise === "shoulder",

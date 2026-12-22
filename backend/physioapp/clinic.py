@@ -16,6 +16,7 @@ from django.views.decorators.http import require_http_methods
 
 from .models import Audit, Entry, PatientProfile, User, SessionDraft
 from .report import report
+from .exercises import MOVEMENTS
 from . import portal
 
 
@@ -67,7 +68,7 @@ class Plan(forms.Form):
     start = forms.DateField()
     review = forms.DateField()
     status = choice("Draft", "Active", "Paused", "Completed", "Archived")
-    exercise = choice("knee", "elbow", "shoulder")
+    exercise = choice(*MOVEMENTS)
     side = choice("Left", "Right")
     reps = forms.IntegerField(min_value=1, max_value=100)
     sets = forms.IntegerField(min_value=1, max_value=10)
@@ -276,8 +277,8 @@ def save_plan(patient, user, parent, first, payload):
     if parent and parent.data.get("retired"):
         return error("This movement has been removed.")
     extras = payload.get("additional", [])
-    if not isinstance(extras, list) or len(extras) > 5:
-        return error("Choose up to six movements per plan.")
+    if not isinstance(extras, list) or len(extras) > 8:
+        return error("Choose up to nine movements per plan.")
     previous = {}
     if parent and parent.data.get("bundle"):
         if parent.data["position"] != 1 or "additional" not in payload:
@@ -308,7 +309,7 @@ def save_plan(patient, user, parent, first, payload):
         if movement in seen:
             return error(f"Exercise {index} repeats a movement on the same side.")
         seen.add(movement)
-        direction = -1 if data["exercise"] == "elbow" else 1
+        direction = MOVEMENTS[data["exercise"]][1]
         if (data["target"] - data["origin"]) * direction < 5 or data["review"] < data["start"]:
             return error(f"Exercise {index} · Check dates and direction. Separate thresholds by at least 5°.")
         data.update(version=version, template=1, position=index, total=len(rows))

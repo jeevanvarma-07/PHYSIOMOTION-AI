@@ -242,7 +242,7 @@ export function PatientPortal({ request, reconnect, db, run, error, brand, refre
       <main>
         <div className="context">
           <span>{db.clinic}</span>
-          <span>Supervised preview · Synthetic records only</span>
+          <span>On this device</span>
         </div>
         {error && <p role="alert">{error}</p>}
         {live ? (
@@ -319,7 +319,7 @@ export function PatientPortal({ request, reconnect, db, run, error, brand, refre
                     <Study key={entry.id} exercise={d.exercise} />
                     <div className="viewFoot">
                       {templates[d.exercise].labels}
-                      <span>Illustration</span>
+                      <span>Offline video</span>
                     </div>
                   </div>
                   <div className="controls">
@@ -331,6 +331,7 @@ export function PatientPortal({ request, reconnect, db, run, error, brand, refre
                     <h2 id="selectedExercise" tabIndex={-1}>
                       {templates[d.exercise].name}
                     </h2>
+                    <p>{templates[d.exercise].cue}</p>
                     <Schedule plan={d} />
                     <dl>
                       <div>
@@ -375,7 +376,7 @@ export function PatientPortal({ request, reconnect, db, run, error, brand, refre
                       </p>
                     )}
                     <p>
-                      Use this preview with your supervising therapist present.
+                      Follow your therapist’s instructions and exercise under supervision.
                     </p>
                     <button
                       className="begin"

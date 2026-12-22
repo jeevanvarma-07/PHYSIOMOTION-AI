@@ -1,4 +1,5 @@
 from io import BytesIO
+from .exercises import MOVEMENTS
 from xml.sax.saxutils import escape
 
 from django.http import FileResponse
@@ -32,6 +33,7 @@ def report(patient):
             line("Clinician measurements in degrees")
         if e.kind == "session":
             plan = e.parent.data
+            line(MOVEMENTS[plan["exercise"]][0] + " / " + plan["side"])
             count = len(d["events"])
             goal = plan["reps"] * plan["sets"]
             line(f"Camera estimates / {count} of {goal} reps / " + ("Reviewed" if e.pk in reviewed else "Awaiting review"))
@@ -58,6 +60,8 @@ def report(patient):
                          f"Torso change {tilt:.1f} deg" + (" / Above review threshold" if flag else ""))
         for k, v in d.items():
             if k not in ("events", "tracking") and v is not None and v != "":
+                if k == "exercise" and v in MOVEMENTS:
+                    v = MOVEMENTS[v][0]
                 line(f"{k.title()} · {v}")
         parts.append(Spacer(1, 8))
     SimpleDocTemplate(stream).build(parts)

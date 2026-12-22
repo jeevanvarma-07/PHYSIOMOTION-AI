@@ -1,9 +1,11 @@
 # Priority queue
 
+Verify Android 0.4.0 playback, clean setup and upgrades. Review the nine illustrations with a physiotherapist before any real patient use.
+
 Check Android 0.3.0 upgrade and force-stop recovery with synthetic data. Compare the last confirmed rep count with the recovered count before resuming.
 
 Verify device camera lifecycle, native exports, interrupted sessions and measured accuracy. See [Android handoff](ANTIGRAVITY_HANDOFF.md).
-- Verify all three movements and both sides with a physical webcam, including occlusion, abrupt disconnect, permission denial and re-entry. Compare to independent annotations.
+- Verify all nine movements and both sides with a physical webcam, including occlusion, abrupt disconnect, permission denial and re-entry. Compare to independent annotations.
 - Address main-thread latency and long sessions. Add session reauthentication without losing unsaved results, user inactivity locking and unsaved-change prompts.
 - Add template administration, schedule exceptions, adherence trends and configurable sorting.
 - Compare synthetic replay results with physical camera sessions. Expand source audit, licensing and security review. Validate non-Latin PDF fonts and accessibility.

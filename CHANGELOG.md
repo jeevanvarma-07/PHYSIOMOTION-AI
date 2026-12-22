@@ -1,5 +1,7 @@
 # Initial engineering increment
 
+Android 0.4.0 adds six movements, nine offline video guides, a joint filter and plans with up to nine exercises. New installations ask for the clinic name and start without patient records.
+
 Android 0.3.0 restores interrupted sessions paused, preserves completed reps and requires another framing check after reopening.
 
 Android 0.2.0 adds 24-hour recovery for stopped sessions, sign-in from the summary and safe retries after a lost confirmation.

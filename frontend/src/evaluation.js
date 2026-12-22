@@ -84,7 +84,7 @@ export function fixture(
   width = 600,
   height = 600,
 ) {
-  const reverse = exercise === "elbow";
+  const reverse = templates[exercise].sign < 0;
   const offset = Number(side === "Right");
   const [a, b, c] = templates[exercise].joints.map((j) => j + offset);
   const plan = {
@@ -110,7 +110,7 @@ export function fixture(
     lm[a] = p(0.5 - direction * dx, 0.48);
     lm[b] = p(0.5, 0.48);
     lm[c] = p(0.5 - direction * dx * Math.cos(rad), 0.48 + dy * Math.sin(rad));
-    if (exercise === "knee")
+    if (templates[exercise].joints[1] === 25)
       lm[11 + offset] = p(
         lm[a].x + (0.25 * Math.tan((tilt * Math.PI) / 180) * height) / width,
         0.23,

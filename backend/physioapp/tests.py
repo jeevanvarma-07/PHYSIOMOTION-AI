@@ -41,6 +41,24 @@ class Workflow(TestCase):
         self.client.logout()
         self.assertEqual(self.post("archive", patient=self.pid).status_code, 401)
 
+    def test_exercise_library(self):
+        increasing = ["knee", "elbowExtension", "shoulder", "armLift"]
+        decreasing = ["elbow", "kneeCurl", "hipLift", "hipSide", "squat"]
+        for side in ("Left", "Right"):
+            movements = []
+            for exercise in increasing + decreasing:
+                start, target = (40, 80) if exercise in increasing else (165, 135)
+                movement = dict(exercise=exercise, side=side, origin=start, target=target, sets=1, reps=2)
+                shared = dict(patient=self.pid, name="Library", goals="Test",
+                              start="2020-01-01", review="2030-01-01", status="Active")
+                invalid = dict(movement, origin=target, target=start)
+                self.assertEqual(self.post("plan", **shared, **invalid).status_code, 400)
+                movements.append(movement)
+            result = self.post("plan", **shared, **movements[0], additional=movements[1:])
+            self.assertEqual(result.status_code, 200)
+            self.assertEqual(Entry.objects.filter(kind="plan", data__side=side).count(), 9)
+            self.assertEqual(self.post("plan", **shared, **movements[0], additional=movements).status_code, 400)
+
     def test_flow(self):
         self.assertEqual(self.post("assessment", patient=self.pid, area="Arm", angle=60).status_code, 200)
         data = dict(patient=self.pid, name="Test", goals="Test", start="2020-01-01",

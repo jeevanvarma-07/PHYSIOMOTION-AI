@@ -22,7 +22,7 @@ import "@fontsource/ibm-plex-sans/latin-400.css";
 import "@fontsource/ibm-plex-sans/latin-500.css";
 import "@fontsource/ibm-plex-sans/latin-600.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
-import { Study, Timing } from "./Movement";
+import { Study, Timing, Library } from "./Movement";
 import { Quality, PersonalBaseline } from "./Quality";
 import { Access, Activation, PatientPortal } from "./Portal";
 import Lab from "./Lab";
@@ -88,12 +88,13 @@ const movementFields = Object.fromEntries(
   Object.entries(fields.plan).filter(([key]) => !sharedKeys.includes(key)),
 );
 function Fields({ kind, initial, definitions, prefix = "" }) {
+  const [movement, selectMovement] = useState(initial.exercise || (prefix ? "" : "knee"));
+  const guide = templates[movement];
   return (
     <div className="fields">
       {definitions.exercise && (
         <p className="angleHint">
-          Set angles at least 5° apart. Use a lower target for elbow flexion and
-          a higher target for knee or shoulder movement.
+          {guide ? `${guide.view} view · ${guide.labels}. Set the target at least 5° ${guide.sign > 0 ? "above" : "below"} the start angle.` : "Choose an exercise to see the camera view and angle direction."}
         </p>
       )}
       {Object.entries(definitions).map(([k, v]) => {
@@ -137,6 +138,7 @@ function Fields({ kind, initial, definitions, prefix = "" }) {
             {Array.isArray(v) ? (
               <select
                 name={prefix + k}
+                onChange={k === "exercise" ? e => selectMovement(e.target.value) : undefined}
                 required={!!prefix}
                 defaultValue={initial[k] ?? ""}
               >
@@ -247,7 +249,7 @@ function Form({ kind, initial = {}, submit, cancel, siblings = [] }) {
       ))}
       {kind === "plan" && (
         <>
-          {extra.length < 5 && (
+          {extra.length < 8 && (
             <button
               type="button"
               className="light"
@@ -345,7 +347,7 @@ function Login({ submit, activate, error, clear }) {
             <ShieldCheck />
             Video stays on this device
           </footer>
-          <p className="notice">Engineering preview · Synthetic records only</p>
+          <p className="notice">For supervised evaluation only. Use fictional records.</p>
         </div>
       </main>
     </div>
@@ -383,7 +385,7 @@ function Details({ data }) {
         .map(([k, v]) => (
           <div key={k}>
             <dt>{title(k)}</dt>
-            <dd>{String(v)}</dd>
+            <dd>{k === "exercise" ? templates[v]?.name || v : String(v)}</dd>
           </div>
         ))}
     </dl>
@@ -698,7 +700,7 @@ function App() {
           <>
             <div className="context">
               <span>{db.clinic}</span>
-              <span>Preview · Synthetic records only</span>
+              <span>On this device</span>
             </div>
             <header>
               <h1>
@@ -907,7 +909,7 @@ function App() {
                   return (
                     <div key={e.id} className="comparison">
                       <h3>
-                        {date(e)} · {plan.exercise} {plan.side} · {rs.length}/
+                        {date(e)} · {templates[plan.exercise].name} {plan.side} · {rs.length}/
                         {plan.sets * plan.reps} reps
                       </h3>
                       <p>
@@ -1003,25 +1005,7 @@ function App() {
             {page === "Live assessment" && records(active, planCard)}
             {page === "Session history" && records(sessions, history)}
             {page === "Benchmark" && <Benchmark />}
-            {page === "Exercise library" && (
-              <div className="library">
-                {Object.entries(templates).map(([key, t]) => (
-                  <section key={t.name}>
-                    <Study exercise={key} />
-                    <div>
-                      <small>Template v1 · Unvalidated</small>
-                      <h2>{t.name}</h2>
-                      <p>
-                        {t.view} view · Left or right · {t.labels}
-                      </p>
-                      Included angle at the middle joint{" "}
-                      {t.sign > 0 ? "increases" : "decreases"} toward target.
-                      Minimum visibility 0.65.
-                    </div>
-                  </section>
-                ))}
-              </div>
-            )}
+            {page === "Exercise library" && <Library />}
           </>
         )}
       </main>

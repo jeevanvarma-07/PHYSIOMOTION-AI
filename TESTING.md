@@ -1,5 +1,7 @@
 # Executed on Windows
 
+Version 0.4.0 includes nine movements, two sides, two aspect ratios and ten scenarios per combination. The 360 generated trajectories check angle logic, not clinical accuracy. Browser checks cover filters, mobile selection and all nine videos. Run .venv/Scripts/python.exe scripts/test_android_setup.py for isolated first-run checks.
+
 The recovery regression reloads after the first confirmed rep, checks that Resume requires fresh framing and confirmation, then replays the second movement with its distinct torso change. A separate motion test interrupts an unfinished movement and checks the next full rep. Django tests reject stale checkpoints and final saves.
 
 Recovery regression in frontend/smoke.mjs reloads a stopped two-rep session, expires the login, restores access and drops the first successful save response before retrying. Django tests check account isolation, draft discard, altered retries and a single stored record. Run scripts/start.ps1 to migrate an existing Windows preview before opening the updated UI.

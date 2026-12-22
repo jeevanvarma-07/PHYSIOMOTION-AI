@@ -1,4 +1,4 @@
-import { points, angle } from "./motion.js";
+import { points, angle, templates } from "./motion.js";
 
 export const reasons = {
   absent: "No person visible",
@@ -26,7 +26,7 @@ export function torso(landmarks, plan, w, h) {
   const pair = (i) => {
     const a = landmarks[i],
       b = landmarks[i + 1];
-    if (plan.exercise !== "shoulder") return plan.side === "Left" ? a : b;
+    if (templates[plan.exercise].view !== "Front") return plan.side === "Left" ? a : b;
     if (!visible(a) || !visible(b)) return null;
     return {
       x: (a.x + b.x) / 2,

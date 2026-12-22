@@ -1,5 +1,7 @@
 # Engineering preview
 
+Android 0.4.0 adds nine guided movements, local video playback and an empty clinic on first install. Existing installations keep their accounts and data. See [the handoff](ANTIGRAVITY_HANDOFF.md).
+
 Android 0.3.0 saves completed reps and pauses. Reopening the active plan restores progress with the camera off. Android process death remains unverified.
 
 Android 0.2.0 adds stopped-session recovery for patients and therapists. The synthetic browser workflow passed. Physical-device process death and upgrade checks remain open.

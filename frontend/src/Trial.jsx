@@ -138,7 +138,7 @@ export default function Trial({ back, rows, add, download }) {
             };
             if (!validTrial(trial)) {
               warn(
-                "Separate boundaries by at least 5°. The target decreases for elbow and increases for knee or shoulder.",
+                `Use a target at least 5° ${templates[trial.exercise].sign > 0 ? "above" : "below"} the start angle.`,
               );
               return;
             }
@@ -190,8 +190,7 @@ export default function Trial({ back, rows, add, download }) {
             </label>
           </div>
           <p>
-            Use the observer’s settings. Elbow angles decrease toward the
-            target. Knee and shoulder angles increase.
+            Use the observer’s settings for the angle at the middle joint.
           </p>
           {error && <p role="alert">{error}</p>}
           <button>Set up trial</button>

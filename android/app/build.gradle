@@ -10,8 +10,8 @@ android {
         applicationId "org.physiomotion.demo"
         minSdk 26
         targetSdk 36
-        versionCode 3
-        versionName "0.3.0"
+        versionCode 4
+        versionName "0.4.0"
         ndk { abiFilters "arm64-v8a", "x86_64" }
     }
     sourceSets.main.assets.srcDir "build/generated/site"
@@ -45,7 +45,7 @@ tasks.register("stageBackend", Sync) {
     into "build/generated/clinic"
     from("../../backend") {
         include "physioapp/__init__.py", "physioapp/admin.py", "physioapp/clinic.py",
-                "physioapp/models.py", "physioapp/portal.py", "physioapp/report.py",
+                "physioapp/models.py", "physioapp/exercises.py", "physioapp/portal.py", "physioapp/report.py",
                 "physioapp/settings.py", "physioapp/urls.py", "physioapp/migrations/*.py"
     }
 }

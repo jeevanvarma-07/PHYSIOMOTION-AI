@@ -131,15 +131,17 @@ try {
     }
   }
   await checkLayout("login");
+  await click("Pause illustration");
+  await click("Play illustration");
   await form({ username: "synthetic", password }, "Sign in");
   await page.getByText("Clinic overview").waitFor();
   await checkLayout("dashboard");
   await click("Benchmark");
-  await page.getByText("120 / 120", { exact: true }).waitFor();
+  await page.getByText("360 / 360", { exact: true }).waitFor();
   await click("Run model test");
   await page.getByText("Median inference").waitFor({ timeout: 30000 });
   await page.getByLabel("Test condition").selectOption("jump");
-  await page.getByText("12 / 12", { exact: true }).waitFor();
+  await page.getByText("36 / 36", { exact: true }).waitFor();
   await checkLayout("benchmark");
   const [report] = await Promise.all([
     page.waitForEvent("download"),
@@ -150,7 +152,7 @@ try {
       await import("node:fs/promises")
     ).readFile(await report.path(), "utf8"),
   );
-  assert.equal(data.rows.length, 120);
+  assert.equal(data.rows.length, 360);
   assert.equal(data.emptyScenes.samples.length, 30);
   console.log(
     "Model results",
@@ -170,20 +172,33 @@ try {
   await page.locator(".benchMethod").first().getByText("4 / 4").waitFor();
   await click("Clear filters");
   await click("Motion Lab");
-  await click("Pause illustration");
-  await click("Play illustration");
+  await page.getByLabel("Browse movements").selectOption("armLift");
+  assert.ok((await page.locator(".movementView video").getAttribute("src")).endsWith("armLift.mp4"));
   await page.setViewportSize({ width: 390, height: 820 });
   await click("Navigation");
   await click("Exercise library");
   await checkLayout("library");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  assert.equal(
-    await page
-      .locator(".extend")
-      .first()
-      .evaluate((el) => getComputedStyle(el).animationName),
-    "none",
-  );
+  await page.setViewportSize({width:390, height:844});
+  await page.locator(".guidePicker select").selectOption("hipSide");
+  assert.ok((await page.locator(".guideFocus video").getAttribute("src")).endsWith("hipSide.mp4"));
+  await page.setViewportSize({width:1440, height:900});
+  const choices = page.locator(".guideIndex button");
+  assert.equal(await choices.count(), 9);
+  for (const row of await choices.all()) {
+    await row.click();
+    const clip = page.locator(".guideFocus video");
+    assert.ok(await clip.evaluate(v => v.paused));
+    await page.locator(".guideFocus .startGuide").click();
+    await page.waitForFunction(() => document.querySelector(".guideFocus video").currentTime > 0);
+    await clip.evaluate(async v => {
+      if (!v.videoWidth || !v.duration) throw Error("Missing movement video");
+      v.pause();
+    });
+  }
+  await page.getByRole("button", {name: "Hip", exact:true}).click();
+  assert.equal(await choices.count(), 2);
+  await page.getByRole("button", {name:"All",exact:true}).click();
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await click("Motion Lab");
   await click("Register patient");
