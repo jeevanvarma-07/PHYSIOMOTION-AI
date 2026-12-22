@@ -1,4 +1,4 @@
-# PhysioMotion Android 0.4.0
+# PhysioMotion Android 0.5.0
 
 Open this PhysioBuddy folder in Antigravity. Read AGENTS.md, PROJECT_STATE.md and TESTING.md. Keep the approved Motion Lab design. Use synthetic records only.
 
@@ -17,6 +17,23 @@ Choose the joint filter and a movement. Play guide starts an original silent fiv
 The frontend catalogue lives in frontend/src/motion.js. Keep backend/physioapp/exercises.py, angle directions, report names, offline clips and tests in sync. The MP4 and WebP assets are tracked. To regenerate them run scripts/render_guides.py with Pillow and imageio-ffmpeg 0.6.0 installed in a build environment.
 
 The phone has its own database. A desktop invitation cannot activate an account on the phone. A therapist on another device cannot see sessions saved here. Clearing app storage or uninstalling removes local records. Exported reports may remain in the selected folder.
+
+## Review possible compensation
+
+The plan editor labels the review field for each movement. This limit is independent of the target range. If blank, the software marks a change over 15 degrees lasting at least 0.25 seconds. Both numbers are provisional engineering settings. Neither has been clinically validated. These flags leave the rep count unchanged.
+
+| Movement | Camera observation |
+| --- | --- |
+| Seated knee extension, standing knee flexion | Change in thigh orientation |
+| Seated elbow flexion and extension | Change in upper arm orientation |
+| Shoulder flexion and abduction | Decrease in elbow angle |
+| Standing hip flexion | Change in torso orientation |
+| Standing hip abduction | Change in the line between both hips |
+| Supported mini squat | Change in the line between heel and toe |
+
+Look for an amber segment and live message. Expand Form by repetition after stopping. Each value is relative to the start of that rep. Poor visibility can leave a rep unassessed. An unchanged angle cannot rule out an incorrect starting posture, movement out of the camera plane, missing support or an entirely different exercise. Foot tilt cannot establish heel contact. Repositioning the camera or turning the body may cause false flags.
+
+Use frontend/src/formCheck.js and frontend/formCheck.test.js for the measurement logic. The stored formChange value is the largest sustained change, or null when unavailable. Older records may omit the key. Test any change with both camera orientations, both sides and therapist annotations before relying on it.
 
 ## Recover an interrupted exercise
 

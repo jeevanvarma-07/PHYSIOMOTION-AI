@@ -10,3 +10,10 @@ MOVEMENTS = {
     "hipSide": ("Standing hip abduction", -1),
     "squat": ("Supported mini squat", -1),
 }
+
+FORM_CHECKS = {
+    "knee": "Thigh movement", "kneeCurl": "Thigh movement",
+    "elbow": "Upper arm movement", "elbowExtension": "Upper arm movement",
+    "shoulder": "Elbow bending", "armLift": "Elbow bending",
+    "hipSide": "Pelvic tilt", "hipLift": "Torso lean", "squat": "Foot tilt",
+}

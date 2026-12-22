@@ -1,5 +1,7 @@
 # Executed on Windows
 
+Run node --test formCheck.test.js from frontend. Synthetic cases cover both sides, sustained and transient changes, missing landmarks, sudden segment jumps and individual thresholds. The browser replay shifts the thigh independently of torso lean, restores a draft and checks therapist review. Before clinical use, compare flagged, missed, false and unassessed reps against independent observations for each movement.
+
 Version 0.4.0 includes nine movements, two sides, two aspect ratios and ten scenarios per combination. The 360 generated trajectories check angle logic, not clinical accuracy. Browser checks cover filters, mobile selection and all nine videos. Run .venv/Scripts/python.exe scripts/test_android_setup.py for isolated first-run checks.
 
 The recovery regression reloads after the first confirmed rep, checks that Resume requires fresh framing and confirmation, then replays the second movement with its distinct torso change. A separate motion test interrupts an unfinished movement and checks the next full rep. Django tests reject stale checkpoints and final saves.

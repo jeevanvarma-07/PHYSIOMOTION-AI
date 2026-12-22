@@ -1,5 +1,7 @@
 # Priority queue
 
+Evaluate the version 0.5.0 form checks against independent annotations, including wrong starting positions, camera shift and auxiliary landmark occlusion. Keep observer labels independent of the live cue.
+
 Verify Android 0.4.0 playback, clean setup and upgrades. Review the nine illustrations with a physiotherapist before any real patient use.
 
 Check Android 0.3.0 upgrade and force-stop recovery with synthetic data. Compare the last confirmed rep count with the recovered count before resuming.

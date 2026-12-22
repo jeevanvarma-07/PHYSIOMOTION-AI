@@ -29,6 +29,7 @@ import Lab from "./Lab";
 import "./clinic.css";
 import "./lab.css";
 import Camera from "./Camera";
+import { checks } from "./formCheck";
 import { templates } from "./motion";
 
 const fields = {
@@ -68,6 +69,7 @@ const fields = {
     hold: "Minimum hold (s)",
     speed: "Speed ceiling (°/s)",
     trunkLimit: "Torso change for review (°)",
+    formLimit: "Form change for review (°)",
     instructions: "Instructions",
     restrictions: "Restrictions",
   },
@@ -112,6 +114,7 @@ function Fields({ kind, initial, definitions, prefix = "" }) {
                     "hold",
                     "speed",
                     "trunkLimit",
+                    "formLimit",
                   ].includes(k)
                 ? "number"
                 : "text";
@@ -133,7 +136,7 @@ function Fields({ kind, initial, definitions, prefix = "" }) {
           (kind === "plan" && k === "goals");
         return (
           <label key={k}>
-            {Array.isArray(v) ? title(k) : v}
+            {k === "formLimit" && guide ? checks[movement].label + " for review (°)" : Array.isArray(v) ? title(k) : v}
             {required ? " *" : ""}
             {Array.isArray(v) ? (
               <select
@@ -265,8 +268,8 @@ function Form({ kind, initial = {}, submit, cancel, siblings = [] }) {
             </button>
           )}
           <p>
-            The optional torso threshold flags movement for review without
-            changing the rep count.
+            Form checks mark changes lasting at least 0.25 s. Leave the exercise limit blank to use the 15° software marker.
+            This is not a clinical target. Review flags do not change rep counts.
           </p>
         </>
       )}

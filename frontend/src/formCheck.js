@@ -1,0 +1,109 @@
+import { angle } from "./motion.js";
+
+// Projected segments, in MediaPipe left-side landmark order. The form check
+// is independent of the primary angle used to count repetitions.
+const thigh = { label: "Thigh movement", points: [23, 25], view: "hip and knee" };
+const arm = { label: "Upper arm movement", points: [11, 13], view: "shoulder and elbow" };
+const bend = { label: "Elbow bending", points: [11, 13, 15], view: "shoulder, elbow and wrist", decrease: true };
+export const checks = {
+  knee: thigh,
+  kneeCurl: thigh,
+  elbow: arm,
+  elbowExtension: arm,
+  armLift: bend,
+  shoulder: bend,
+  hipSide: { label: "Pelvic tilt", points: [23, 24], view: "both hips", bilateral: true },
+  hipLift: { label: "Torso lean", points: [23, 11], view: "hip and shoulder" },
+  squat: { label: "Foot tilt", points: [29, 31], view: "heel and toes" },
+};
+
+// A technical review marker only. This is neither a prescribed movement
+// target nor evidence of a clinical error.
+export const reviewLimit = plan => plan.formLimit ?? 15;
+
+export function formPoints(plan, landmarks) {
+  const rule = checks[plan.exercise];
+  const offset = !rule.bilateral && plan.side === "Right" ? 1 : 0;
+  return rule.points.map(i => landmarks[i + offset]);
+}
+
+export function formAngle(plan, landmarks, width, height) {
+  const rule = checks[plan.exercise];
+  if (!rule || !landmarks || !(width > 0 && height > 0)) return null;
+  const ps = formPoints(plan, landmarks);
+  if (ps.some(p => !p || !Number.isFinite(p.visibility) || p.visibility < .75 ||
+    p.visibility > 1 || ![p.x,p.y].every(v => Number.isFinite(v) && v >= .02 && v <= .98))) return null;
+  for (let i = 1; i < ps.length; i++) {
+    const dx = (ps[i].x - ps[i-1].x) * width;
+    const dy = (ps[i].y - ps[i-1].y) * height;
+    if (Math.hypot(dx, dy) < .05 * Math.min(width,height)) return null;
+  }
+  if (ps.length === 3) return angle(ps,width,height);
+  return Math.atan2((ps[1].y-ps[0].y)*height, (ps[1].x-ps[0].x)*width)*180/Math.PI;
+}
+const delta = (value, start) => (value - start + 540) % 360 - 180;
+
+// Input comes after Motion.sample. Never bridge a tracking break, pause or
+// unobserved joint. Only attach numeric summaries to completed repetitions.
+export class FormMonitor {
+  constructor(plan) {
+    this.plan = plan;
+    this.reset();
+  }
+  reset() {
+    this.starts = [];
+    this.previous = null;
+    this.active = false;
+    this.window = [];
+    this.peak = null;
+    this.reference = null;
+  }
+  sample(m, value, t, completed) {
+    if (m.value == null || (!m.rep && !completed && m.phase !== "Ready" && m.phase !== "Waiting for start")) {
+      this.reset();
+      return null;
+    }
+    // Reject a sudden swap of auxiliary landmarks independently of the rep gate.
+    if (this.previous != null && Number.isFinite(value) &&
+        Math.abs(delta(value,this.previous)) > 40) value = null;
+    this.previous = value;
+    if (!m.rep && !completed) {
+      if (this.active) this.reset();
+      if (value == null) this.starts = [];
+      else if (m.sign * (m.value - this.plan.origin) <= 0) {
+        this.starts.push(value);
+        if (this.starts.length > 5) this.starts.shift();
+      }
+      return null;
+    }
+    if (!this.active) {
+      this.active = true;
+      const first = this.starts[0];
+      if (this.starts.length >= 3 && this.starts.every(v => Math.abs(delta(v,first)) <= 6)) {
+        this.reference = first + this.starts.reduce((sum,v) => sum+delta(v,first),0)/this.starts.length;
+      }
+    }
+    if (!Number.isFinite(value) || (this.window.length &&
+        (t <= this.window.at(-1).t || t - this.window.at(-1).t > .35))) this.reference = null;
+    let current = null;
+    if (this.reference != null) {
+      const change = checks[this.plan.exercise].decrease
+        ? Math.max(0,this.reference - value) : delta(value,this.reference);
+      this.window.push({t, change});
+      while (this.window.length > 1 && t - this.window[1].t >= .25) this.window.shift();
+      if (this.window.length >= 3 && t - this.window[0].t >= .25) {
+        // Largest change maintained in one direction across the entire window.
+        current = Math.max(0, Math.min(...this.window.map(r => r.change)),
+          Math.min(...this.window.map(r => -r.change)));
+        this.peak = Math.max(this.peak ?? 0,current);
+      }
+    }
+    const result = { unavailable: this.reference == null, flagged: current != null && current > reviewLimit(this.plan) };
+    if (completed) {
+      m.events.at(-1).formChange = result.unavailable ? null : this.peak;
+      this.reset();
+      return null;
+    }
+    return result;
+  }
+}

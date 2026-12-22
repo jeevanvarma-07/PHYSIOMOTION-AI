@@ -25,7 +25,7 @@ class PortalTests(TestCase):
             self.ids.append(pid)
             plan = self.post("plan", patient=pid, name="Assigned " + name, goals="PRIVATE GOAL",
                              exercise="knee", side="Left", reps=2, sets=1, origin=90, target=140,
-                             instructions="Demo only", status="Active", start="2020-01-01",
+                             instructions="Demo only", formLimit=8, status="Active", start="2020-01-01",
                              review="2030-01-01").json()["id"]
             self.plans.append(plan)
         self.pid = self.ids[0]
@@ -68,6 +68,7 @@ class PortalTests(TestCase):
         self.post("assessment", patient=self.pid, area="Knee", notes="PRIVATE ASSESSMENT")
         response = self.patient.get("/api/state")
         self.assertEqual([p["id"] for p in response.json()["assignments"]], self.plans[:1])
+        self.assertEqual(response.json()["assignments"][0]["data"]["formLimit"], 8)
         for secret in ("PRIVATE", "Example B", self.invite["code"]):
             self.assertNotContains(response, secret)
         for action in ("invite", "revoke", "patient", "assessment", "archive", "plan", "review"):

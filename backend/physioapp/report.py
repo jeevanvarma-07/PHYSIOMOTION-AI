@@ -1,5 +1,5 @@
 from io import BytesIO
-from .exercises import MOVEMENTS
+from .exercises import MOVEMENTS, FORM_CHECKS
 from xml.sax.saxutils import escape
 
 from django.http import FileResponse
@@ -54,6 +54,15 @@ def report(patient):
             for i, r in enumerate(d["events"], 1):
                 line(f"Rep {i} / {r['min']:.1f} to {r['max']:.1f} deg / peak {r['peak']:.1f} deg/s / mean {r['mean']:.1f} deg/s / out, hold, return (s) {r['out']:.2f}, {r['hold']:.2f}, {r['back']:.2f}")
                 if tracking:
+                    if "formChange" in r:
+                        label = FORM_CHECKS[plan["exercise"]]
+                        change = r["formChange"]
+                        limit = plan.get("formLimit") or 15
+                        if change is None:
+                            line(label + " / unavailable")
+                        else:
+                            flag = " / Review" if change > limit else ""
+                            line(f"{label} / sustained change {change:.1f} deg / marker {limit:g} deg{flag}")
                     tilt = r.get("trunk")
                     flag = tilt is not None and plan.get("trunkLimit") and tilt > plan["trunkLimit"]
                     line("Torso change unavailable" if tilt is None else

@@ -6,7 +6,8 @@ import { Study } from "./Movement";
 import { useState, useEffect, useRef } from "react";
 import { templates, points, Motion } from "./motion";
 import { TrackingGate, trackingStats, recordFrame, reasons } from "./tracking";
-import { Quality } from "./Quality";
+import { checks, formAngle, formPoints, FormMonitor, reviewLimit } from "./formCheck";
+import { Quality, FormReview } from "./Quality";
 import { FilesetResolver, PoseLandmarker } from "@mediapipe/tasks-vision";
 
 export default function Camera({
@@ -89,7 +90,9 @@ export default function Camera({
   const video = useRef(),
     canvas = useRef(),
     engine = useRef(null),
+    monitor = useRef(null),
     shutdown = useRef(() => {});
+  monitor.current ??= new FormMonitor(plan);
   const [device, select] = useState(null),
     [devices, list] = useState([]),
     [info, display] = useState({}),
@@ -113,6 +116,7 @@ export default function Camera({
     state.running = false;
     display({});
     engine.current?.reset();
+    monitor.current.reset();
     if (!stopping) checkpointProgress();
     set("Paused");
   }
@@ -315,6 +319,8 @@ export default function Camera({
               ctx.restore();
             }
             const m = engine.current;
+            const secondary = trial || raw == null ? null : formAngle(plan, lm, w, h);
+            let form = null;
             if (state.running) {
               setup.reset();
               state.bad = recordFrame(
@@ -324,7 +330,23 @@ export default function Camera({
               );
               if (trial) state.latencies.push(latency);
               const before = m.events.length;
-              m.sample(raw, elapsed(), frameData.tilt);
+              const time = elapsed();
+              m.sample(raw, time, frameData.tilt);
+              if (!trial) form = monitor.current.sample(m, secondary, time, m.events.length > before);
+              if (form?.flagged) {
+                const segment = formPoints(plan, lm);
+                ctx.save();
+                ctx.strokeStyle = "#ffc275";
+                ctx.lineWidth = 9;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                for (const [i,p] of segment.entries()) {
+                  if (!i) ctx.moveTo(p.x*w, p.y*h);
+                  else ctx.lineTo(p.x*w, p.y*h);
+                }
+                ctx.stroke();
+                ctx.restore();
+              }
               if (m.events.length > before) checkpointProgress();
               if (m.value != null) {
                 state.min = Math.min(state.min ?? 180, m.value);
@@ -333,6 +355,8 @@ export default function Camera({
             }
             display({
               stamp: now,
+              form,
+              secondaryVisible: secondary != null,
               setup: check,
               reason: frameData.reason,
               ready: check?.progress === 1,
@@ -380,7 +404,7 @@ export default function Camera({
   );
   const m = engine.current,
     n = m?.events.length || 0;
-  const cue = state.running && !trial ? liveCue(m, info.reason) : null;
+  const cue = state.running && !trial ? liveCue(m, info.reason, info.form) : null;
   return (
     <section>
       <h2>
@@ -390,6 +414,13 @@ export default function Camera({
         {template.view} view · Keep {template.labels.toLowerCase()} visible.
         Lighting, clothing, occlusion and rotation affect estimates.
       </p>
+      {!trial && !state.running && mode !== "Summary" && (
+        <p>
+          <strong>{checks[plan.exercise].label}</strong> · Keep {checks[plan.exercise].view} in view.
+          {" "}Changes above {reviewLimit(plan)}° for at least 0.25 s are marked for review.
+          {plan.formLimit == null && " This is a software setting, not a clinical limit."}
+        </p>
+      )}
       <p>
         {plan.instructions} {plan.restrictions}
       </p>
@@ -416,6 +447,8 @@ export default function Camera({
                   confirmed={confirmed}
                 />
               )}
+              {!trial && !state.running && info.ready && !info.secondaryVisible &&
+                <p role="status">Form check unavailable. Show {checks[plan.exercise].view} clearly. Rep counting is still available.</p>}
               {!state.running && device !== null && (
                 <div className="setupActions">
                   <label>
@@ -516,6 +549,7 @@ export default function Camera({
             <>
               <h3>Session summary</h3>
               {checkpoint && <p>{checkpoint}</p>}
+              {patientMode && <FormReview events={m.events} plan={plan} />}
               {patientMode ? (
                 <p>
                   Save this session to share your results and comment with your

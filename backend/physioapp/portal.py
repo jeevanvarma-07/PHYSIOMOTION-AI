@@ -124,7 +124,7 @@ def activate(request, data):
 # Explicit projection prevents notes, clinician reviews and other profiles
 # from leaking into the patient application as staff records evolve.
 PLAN_FIELDS = ("position", "total", "weekdays", "name", "exercise", "side", "origin", "target", "sets", "reps", "hold",
-               "speed", "instructions", "restrictions", "start", "review", "version")
+               "speed", "formLimit", "instructions", "restrictions", "start", "review", "version")
 
 
 def patient_state(grant):

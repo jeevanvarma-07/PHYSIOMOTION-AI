@@ -1,3 +1,4 @@
+import { checks } from "./formCheck.js";
 import { templates } from "./motion.js";
 
 export function cameraHint(reason, plan) {
@@ -23,7 +24,7 @@ export function cameraHint(reason, plan) {
 }
 
 // Presentation only. Never mutate the counter, tracking gate or plan.
-export function liveCue(m, reason) {
+export function liveCue(m, reason, form) {
   const p = m.plan,
     count = m.events.length;
   const cue = (title, detail, kind = "motion") => ({ title, detail, kind });
@@ -39,6 +40,8 @@ export function liveCue(m, reason) {
       cameraHint(reason || "recovering", p),
       "check",
     );
+  if (m.rep && form?.flagged)
+    return cue(checks[p.exercise].label, "The highlighted angle changed. Check with your therapist.", "check");
   if (
     m.rep &&
     p.trunkLimit &&
@@ -57,6 +60,8 @@ export function liveCue(m, reason) {
       "Speed ceiling " + p.speed + " °/s. Check your pace.",
       "check",
     );
+  if (m.rep && form?.unavailable)
+    return cue("Form check unavailable", "Show " + checks[p.exercise].view + " clearly from the start of the next rep.", "check");
   const start = "Start boundary " + p.origin + "°";
   switch (m.phase) {
     case "Ready":

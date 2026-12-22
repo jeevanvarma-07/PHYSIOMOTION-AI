@@ -69,6 +69,10 @@ class Workflow(TestCase):
             token=str(uuid4()), events=[dict(min=50,max=150,peak=170,mean=70,out=1,hold=.5,back=1,at=4)])
         result["tracking"] = dict(frames=120, interruptions=1, excluded={"jump": 2})
         result["events"][0]["trunk"] = 12.4
+        for invalid in (True, -1, 181, "20"):
+            result["events"][0]["formChange"] = invalid
+            self.assertEqual(self.post("session", **result).status_code, 400)
+        result["events"][0]["formChange"] = 19.5
         for invalid in ({"frames": 1}, {"excluded": {"unknown": 1}}, {"interruptions": -1}):
             bad = dict(result, tracking={**result["tracking"], **invalid})
             self.assertEqual(self.post("session", **bad).status_code, 400)
@@ -88,6 +92,7 @@ class Workflow(TestCase):
         self.assertIsNone(self.post("draft", op="read", **scope).json()["draft"])
         saved = Entry.objects.get(pk=sid).data
         self.assertEqual(saved["algorithm"], "2D v2")
+        self.assertEqual(saved["events"][0]["formChange"], 19.5)
         self.assertEqual(saved["events"][0]["trunk"], 12.4)
         self.assertEqual(saved["tracking"]["excluded"], {"jump": 2})
         self.assertEqual(self.post("session", **result).json()["id"], sid)

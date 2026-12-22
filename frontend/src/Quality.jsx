@@ -1,9 +1,36 @@
+import { checks, reviewLimit } from "./formCheck";
 import Trends from "./Trends";
 import { useState } from "react";
 import { reasons } from "./tracking";
 import { compare } from "./baseline";
 import { templates } from "./motion";
 import "./quality.css";
+
+export function FormReview({events, plan}) {
+  if (!events.some(e => Object.hasOwn(e,"formChange"))) return null;
+  const limit = reviewLimit(plan);
+  const measured = events.filter(e => Number.isFinite(e.formChange));
+  const marked = events.flatMap((e,i) => e.formChange > limit ? [i+1] : []);
+  return <div className="formReview">
+    <h3>{checks[plan.exercise].label}</h3>
+    <p>{marked.length ? "Review reps " + marked.join(", ") + " for changes over " + limit + "°."
+      : measured.length ? "No sustained changes above " + limit + "° in measured reps."
+        : "No complete view for this check."}</p>
+    <p>Measured in {measured.length}/{events.length} reps.
+      {measured.length > 0 && " Largest sustained change " + Math.max(...measured.map(e => e.formChange)).toFixed(1) + "°."}</p>
+    <details>
+      <summary>Form by repetition</summary>
+      <ol>
+        {events.map((event,i) => <li key={i}>
+          Rep {i+1} · {Number.isFinite(event.formChange)
+            ? event.formChange.toFixed(1) + "°" + (event.formChange > limit ? " · Review" : "")
+            : "Unassessed"}
+        </li>)}
+      </ol>
+    </details>
+    <p className="explain">This checks one camera angle. A flag needs therapist review. Unmeasured reps cannot be assessed.</p>
+  </div>;
+}
 
 export function Quality({ tracking, events, plan }) {
   if (!tracking) return null;
@@ -36,6 +63,7 @@ export function Quality({ tracking, events, plan }) {
           </ul>
         </details>
       )}
+      <FormReview events={events} plan={plan} />
       {events.length > 0 && (
         <>
           <h3>Torso movement</h3>

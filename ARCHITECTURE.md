@@ -1,5 +1,7 @@
 # Data flow
 
+FormMonitor reads accepted frames after Motion.sample. It uses three to five stable initial readings and records the largest same-direction change sustained across at least 250 ms and three readings. A lost auxiliary landmark invalidates the check for that rep. Rep counting remains independent. Only the numeric formChange field accompanies each completed rep. No new frame or coordinate storage is required.
+
 The camera uses the assigned template’s landmarks, image-plane angle direction and configured thresholds. Movements can share a joint triplet. The therapist verifies orientation and exercise identity. Offline guides come from frontend/public/movements and do not supply frames to the tracker.
 
 The camera queues snapshots after completed reps and pauses. SessionDraft accepts progress for the same token only when earlier events remain intact and elapsed time, tracking frames, losses and partial counts do not regress. A stopped summary cannot return to active tracking. Reopening creates a fresh Motion engine with the prior events and counters.

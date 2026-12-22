@@ -233,6 +233,7 @@ try {
       origin: "40",
       target: "120",
       trunkLimit: "10",
+      formLimit: "7",
       sets: "1",
       reps: "2",
     },
@@ -345,6 +346,16 @@ try {
     // Retain the initial stationary frames but resume with the second movement.
     const firstMove = replay.findIndex(frame => frame.referenceAngle !== replay[0].referenceAngle);
     if (resume) replay.splice(firstMove, (replay.length - firstMove) / 2);
+    else for (const frame of replay.slice(0, firstMove + (replay.length-firstMove)/2)) {
+      // Shift hip and shoulder together so the thigh changes without trunk lean.
+      const shift = .05 * (frame.referenceAngle - 30) / 105;
+      for (const index of [11,23]) frame.poses[0][index].y -= shift;
+    }
+    // Extend the first hold so the review cue is visible even at high frame rates.
+    if (!resume) {
+      const target = replay.findIndex(frame => frame.referenceAngle === 135);
+      replay.splice(target, 0, ...Array(24).fill(replay[target]));
+    }
     await page.evaluate((frames) => {
       let i = 0;
       window.nextTestPose = () => {
@@ -387,6 +398,10 @@ try {
   assert.equal(await page.locator(".liveCue").count(), 0);
   await click("Resume");
   await page.evaluate(() => (window.runTestFrames = true));
+  await page.locator(".liveCue").getByText("Thigh movement").waitFor();
+  await page.evaluate(() => (window.runTestFrames = false));
+  await checkLayout("formCue");
+  await page.evaluate(() => (window.runTestFrames = true));
   await page.getByText(/Progress saved: 1 completed/).waitFor({timeout: 25000});
   await installReplay(true);
   await click("Set up camera");
@@ -411,6 +426,7 @@ try {
   await page.reload();
   await click("Set up camera");
   await page.getByText(/Recovered measurements/).waitFor();
+  await page.getByText("Review reps 1 for changes over 7°.").waitFor();
   await page.getByText("2 / 2 reps", {exact: true}).waitFor();
   await page.getByLabel("Session comment").fill("Portal replay");
   await page.context().clearCookies({name: "sessionid"});
@@ -444,6 +460,9 @@ try {
     .locator("section")
     .filter({ hasText: "Portal replay" });
   await portalEntry.getByText("Tracking record").waitFor();
+  await portalEntry.getByText("Review reps 1 for changes over 7°.").waitFor();
+  await portalEntry.getByText("Form by repetition").click();
+  await portalEntry.getByText(/Rep 1 · .*° · Review/).waitFor();
   await portalEntry.getByText(/Above 10° in reps 2/).waitFor();
   await page.unroute("http://127.0.0.1:8127/assets/*.js");
   console.log("Synthetic landmark replay passed live controls and save");

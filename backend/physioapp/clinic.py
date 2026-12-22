@@ -75,6 +75,7 @@ class Plan(forms.Form):
     origin = forms.FloatField(min_value=0, max_value=180)
     target = forms.FloatField(min_value=0, max_value=180)
     hold = forms.FloatField(min_value=0, max_value=600, required=False)
+    formLimit = forms.FloatField(min_value=0.1, max_value=180, required=False)
     trunkLimit = forms.FloatField(min_value=0.1, max_value=180, required=False)
     speed = forms.FloatField(min_value=1, max_value=2000, required=False)
     instructions = note()
@@ -138,6 +139,8 @@ def measurement(d, plan):
             raise ValueError
         occupied += elapsed
         if tracking is not None:
+            if "formChange" in r:
+                row["formChange"] = None if r["formChange"] is None else number(r["formChange"], 180)
             row["trunk"] = None if r.get("trunk") is None else number(r["trunk"], 180)
         end = row["at"]
         cleaned.append(row)
