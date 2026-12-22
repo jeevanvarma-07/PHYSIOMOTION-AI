@@ -26,6 +26,19 @@ export default function Camera({
   function draft(op, payload = {}) {
     return request("draft", { ...payload, op, account, patient, parent: entry.id });
   }
+  const writes = useRef(Promise.resolve());
+  function checkpointProgress() {
+    if (trial || !elapsed()) return;
+    const snapshot = JSON.parse(JSON.stringify({
+      ...measurement(), seconds: elapsed(), ended: new Date().toISOString(),
+    }));
+    writes.current = writes.current.then(() => draft("progress", snapshot))
+      .then(() => {
+        const count = snapshot.events.length;
+        mark(count ? "Progress saved: " + count + " completed " + (count === 1 ? "rep." : "reps.") : "Pause saved.");
+      })
+      .catch(() => mark("Progress could not be saved. Keep this screen open."));
+  }
   function measurement() {
     const m = engine.current;
     return {
@@ -95,16 +108,17 @@ export default function Camera({
   const elapsed = () =>
     state.elapsed +
     (state.running ? (performance.now() - state.start) / 1000 : 0);
-  function pause() {
+  function pause(stopping = false) {
     state.elapsed = elapsed();
     state.running = false;
     display({});
     engine.current?.reset();
-    state.bad = false;
+    if (!stopping) checkpointProgress();
     set("Paused");
   }
   function stop() {
-    pause();
+    pause(true);
+    mark("");
     state.ended = new Date().toISOString();
     shutdown.current();
     if (trial) {
@@ -120,7 +134,7 @@ export default function Camera({
     }
     set("Summary");
     busy(true);
-    draft("keep", measurement())
+    writes.current.then(() => draft("keep", measurement()))
       .then(() => mark("Measurements kept for 24 hours. Save results to include your comment."))
       .catch(err => {
         if (err.status === 401) lock(true);
@@ -135,7 +149,14 @@ export default function Camera({
       if (!active || !d) return;
       Object.assign(state, {token: d.token, started: d.started, ended: d.ended,
         elapsed: d.seconds, tracking: d.tracking});
-      engine.current = {events: d.events, lost: d.lost, partial: d.partial};
+      engine.current = Object.assign(new Motion(plan), {
+        events: d.events, lost: d.lost, partial: d.partial,
+      });
+      if (d.paused) {
+        mark("Recovered progress. Check the camera before resuming, or stop to review your results.");
+        set("Paused");
+        return;
+      }
       mark("Recovered measurements from " + new Date(d.ended).toLocaleString() + ". Review before saving.");
       set("Summary");
     }).catch(() => {
@@ -302,7 +323,9 @@ export default function Camera({
                 state.bad,
               );
               if (trial) state.latencies.push(latency);
+              const before = m.events.length;
               m.sample(raw, elapsed(), frameData.tilt);
+              if (m.events.length > before) checkpointProgress();
               if (m.value != null) {
                 state.min = Math.min(state.min ?? 180, m.value);
                 state.max = Math.max(state.max ?? 0, m.value);
@@ -339,6 +362,7 @@ export default function Camera({
         return;
       }
       if (state.running) pause();
+      confirm(false);
       setup.reset();
       display({});
     }
@@ -373,6 +397,7 @@ export default function Camera({
         <div>
           {mode !== "Summary" && (
             <>
+              {checkpoint && <p>{checkpoint}</p>}
               {device === null && (
                 <div className="setupGuide">
                   <Study exercise={plan.exercise} />
@@ -412,6 +437,7 @@ export default function Camera({
                       }
                       engine.current ??= new Motion(plan);
                       state.started ??= new Date().toISOString();
+                      mark("");
                       state.running = true;
                       display({});
                       state.start = performance.now();
@@ -582,7 +608,7 @@ export default function Camera({
           ) : null}
           {m && mode !== "Summary" && (
             <div className="transport">
-              {state.running && <button onClick={pause}>Pause</button>}
+              {state.running && <button onClick={() => pause()}>Pause</button>}
               <button className="danger" onClick={stop}>
                 {trial ? "Stop trial" : "Stop session"}
               </button>

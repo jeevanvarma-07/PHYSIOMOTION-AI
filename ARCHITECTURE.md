@@ -1,5 +1,7 @@
 # Data flow
 
+The camera queues snapshots after completed reps and pauses. SessionDraft accepts progress for the same token only when earlier events remain intact and elapsed time, tracking frames, losses and partial counts do not regress. A stopped summary cannot return to active tracking. Reopening creates a fresh Motion engine with the prior events and counters.
+
 Migration 0004 adds SessionDraft. The draft endpoint checks the same patient, author access, consent and active plan as a session save. It stores validated measurements without comments and removes expired copies on the next authorized draft operation. Saving deletes the matching draft in the same transaction. A retry with identical normalized data, author, patient, plan and token returns the existing entry ID.
 
 The Android activity copies versioned assets into private storage. Chaquopy runs Django on a random loopback port. Requests require the matching host and a process-specific HttpOnly cookie. SQLite and the Django key live outside the versioned runtime so app updates can reuse them.

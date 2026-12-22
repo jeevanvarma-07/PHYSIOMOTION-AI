@@ -1,5 +1,7 @@
 # Initial engineering increment
 
+Android 0.3.0 restores interrupted sessions paused, preserves completed reps and requires another framing check after reopening.
+
 Android 0.2.0 adds 24-hour recovery for stopped sessions, sign-in from the summary and safe retries after a lost confirmation.
 
 Added a standalone Android build, device-local first run, camera permission handling and system file and print dialogs.

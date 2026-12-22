@@ -1,5 +1,7 @@
 |Feature|Reference|Rights|Integration|Contribution|Verification|
 
+The queued progress writes, recovery checks and synthetic split replay extend the local session draft implementation.
+
 SessionDraft, same-account reauthentication, retry handling and the synthetic interruption regression were developed in this project.
 
 The Android shell, local bootstrap and build scripts are project code. They package the existing PhysioBuddy application with Chaquopy and Android WebView.

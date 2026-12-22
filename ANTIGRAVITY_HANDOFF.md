@@ -1,4 +1,4 @@
-# PhysioMotion Android 0.2.0
+# PhysioMotion Android 0.3.0
 
 Open this PhysioBuddy folder in Antigravity. Read AGENTS.md, PROJECT_STATE.md and TESTING.md. Keep the approved Motion Lab design. Use synthetic records only.
 
@@ -10,11 +10,15 @@ On first launch choose different passwords of at least 12 characters for demo.th
 
 The phone has its own database. A desktop invitation cannot activate an account on the phone. A therapist on another device cannot see sessions saved here. Clearing app storage or uninstalling removes local records. Exported reports may remain in the selected folder.
 
+## Recover an interrupted exercise
+
+Each completed repetition and pause triggers a local recovery write. After an interruption, reopen the same exercise in the same account within 24 hours of the last successful write. The camera stays off. Choose Allow camera, repeat the setup check and confirm the view before resuming. Stop session opens the summary without requiring camera access. A movement that was underway must start again. An abrupt shutdown can lose everything since the last confirmed write.
+
 ## Recover a stopped session
 
 Wait for the message confirming that measurements were kept. Within 24 hours, sign in on the same installation with the original account and open the same exercise using the camera setup or start session button. The summary opens before camera access. Review the measurements, add any comment and choose Save results or Discard results. A saved or discarded summary no longer appears.
 
-Only the current authorized plan can reopen a draft. The app keeps one stopped summary per account and plan. Active movement, observer trials, video and unsaved comments do not survive closing the app. If sign-in expires while the summary is open, sign back in there and save again. If a save confirmation is lost, retry without changing the comment.
+Only the current authorized plan can reopen a draft. The app keeps one recovery copy per account and plan. Unfinished movements, observer trials, video and unsaved comments do not survive closing the app. If sign-in expires while the summary is open, sign back in there and save again. If a save confirmation is lost, retry without changing the comment.
 
 ## Rebuild on Windows
 
@@ -38,7 +42,7 @@ Run the script from the project root. It builds the frontend separately from the
 
 ## December 28 priorities
 
-1. Test migration to a newer version with synthetic records. Same-version reinstall passed. Verify recovery after Android process death and an update from 0.1.0.
+1. Test migration to a newer version with synthetic records. Same-version reinstall passed. Verify recovery after Android process death and an update from 0.2.0.
 2. On a physical phone later, test camera refusal and retry, background and resume, rotation, native PDF and JSON saving, printing and offline restart. Record device, Android version, WebView version and failures.
 3. After the app passes those checks, run the supervised observer protocol. Report errors, rejected frames and device performance separately. Empty scenes cannot establish movement accuracy.
 4. Keep cross-device care out of the offline build until there is an approved secure sync design. Review dependency licenses, privacy and clinical validation before wider distribution.

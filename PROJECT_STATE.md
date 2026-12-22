@@ -1,5 +1,7 @@
 # Engineering preview
 
+Android 0.3.0 saves completed reps and pauses. Reopening the active plan restores progress with the camera off. Android process death remains unverified.
+
 Android 0.2.0 adds stopped-session recovery for patients and therapists. The synthetic browser workflow passed. Physical-device process death and upgrade checks remain open.
 
 Android 0.1.0 embeds the clinic on one device. Follow [the handoff](ANTIGRAVITY_HANDOFF.md) for setup and open checks.

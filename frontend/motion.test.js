@@ -67,3 +67,26 @@ test("velocity and invalid timestamps", () => {
   m.sample(50, 2);
   assert.equal(m.speed, null);
 });
+
+test("recovery retains completed reps and cannot finish a pre-interruption movement", () => {
+  const prior = trace();
+  let time = prior.last;
+  function feed(engine, value) {
+    for (let i = 0; i < 20; i++) engine.sample(value, (time += 0.04));
+  }
+  feed(prior, 135);
+  assert.ok(prior.rep);
+  prior.reset();
+  assert.equal(prior.partial, 1);
+  const restored = Object.assign(new Motion(prior.plan), {
+    events: structuredClone(prior.events), partial: prior.partial, lost: prior.lost,
+  });
+  feed(restored, 135);
+  feed(restored, 30);
+  assert.equal(restored.events.length, 1);
+  feed(restored, 135);
+  feed(restored, 30);
+  assert.equal(restored.events.length, 2);
+  assert.equal(restored.partial, 1);
+  assert.deepEqual(restored.events[0], prior.events[0]);
+});

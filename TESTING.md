@@ -1,5 +1,7 @@
 # Executed on Windows
 
+The recovery regression reloads after the first confirmed rep, checks that Resume requires fresh framing and confirmation, then replays the second movement with its distinct torso change. A separate motion test interrupts an unfinished movement and checks the next full rep. Django tests reject stale checkpoints and final saves.
+
 Recovery regression in frontend/smoke.mjs reloads a stopped two-rep session, expires the login, restores access and drops the first successful save response before retrying. Django tests check account isolation, draft discard, altered retries and a single stored record. Run scripts/start.ps1 to migrate an existing Windows preview before opening the updated UI.
 
 ## Android 0.1.0

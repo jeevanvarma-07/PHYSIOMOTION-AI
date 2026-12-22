@@ -314,7 +314,7 @@ try {
   await page.getByText("My exercises").waitFor();
   // Edge-only pose provider for a positive UI test, after real WASM rejected a blank stream.
   // Intercept the test server response in memory. The production files are untouched.
-  async function installReplay() {
+  async function installReplay(resume = false) {
     await page.route("http://127.0.0.1:8127/assets/*.js", async (route) => {
       const response = await route.fetch();
       const body = await response.text();
@@ -326,6 +326,10 @@ try {
       await route.fulfill({ response, body: patched });
     });
     await page.reload();
+    const replay = fixture("normal").frames;
+    // Retain the initial stationary frames but resume with the second movement.
+    const firstMove = replay.findIndex(frame => frame.referenceAngle !== replay[0].referenceAngle);
+    if (resume) replay.splice(firstMove, (replay.length - firstMove) / 2);
     await page.evaluate((frames) => {
       let i = 0;
       window.nextTestPose = () => {
@@ -339,7 +343,7 @@ try {
         window.atEnd = i === frames.length - 1;
         return { landmarks: poses };
       };
-    }, fixture("normal").frames);
+    }, replay);
   }
   await installReplay();
   await click("Set up camera");
@@ -367,6 +371,19 @@ try {
   await click("Pause");
   assert.equal(await page.locator(".liveCue").count(), 0);
   await click("Resume");
+  await page.evaluate(() => (window.runTestFrames = true));
+  await page.getByText(/Progress saved: 1 completed/).waitFor({timeout: 25000});
+  await installReplay(true);
+  await click("Set up camera");
+  await page.getByText(/Recovered progress/).waitFor();
+  await page.getByText("1 / 2 reps", {exact: true}).waitFor();
+  assert.equal(await page.locator(".liveCue").count(), 0);
+  await click("Allow camera");
+  await page.locator(".cameraSetup").getByText("Tracking stable").waitFor();
+  assert.ok(await page.getByRole("button", {name:"Resume", exact:true}).isDisabled());
+  await page.getByRole("checkbox").check();
+  await click("Resume");
+  await page.locator(".liveCue").getByText("Ready", {exact: true}).waitFor();
   await page.evaluate(() => (window.runTestFrames = true));
   await page
     .getByText("2 / 2 reps", { exact: true })

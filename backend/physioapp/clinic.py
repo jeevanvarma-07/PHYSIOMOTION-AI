@@ -323,6 +323,14 @@ def save_plan(patient, user, parent, first, payload):
     return JsonResponse({"patient": patient.pk, "id": entry.pk})
 
 
+def preserves_progress(previous, values):
+    return (previous["started"] == values["started"]
+            and previous["events"] == values["events"][:len(previous["events"])]
+            and all(values[k] >= previous[k] for k in ("seconds", "partial", "lost"))
+            and (values.get("tracking") or {}).get("frames", 0)
+            >= (previous.get("tracking") or {}).get("frames", 0))
+
+
 def save_session(patient, actor, parent, payload, action):
     if (patient.archived or patient.details.get("consent") != "Granted"
             or parent.data["status"] != "Active"
@@ -340,16 +348,27 @@ def save_session(patient, actor, parent, payload, action):
         if payload["op"] == "discard":
             drafts.filter(token=token).delete()
             return JsonResponse({})
-        if payload["op"] != "keep" or Entry.objects.filter(token=token).exists():
+        if payload["op"] not in ("progress", "keep") or Entry.objects.filter(token=token).exists():
             return error("Check history before continuing.", 409)
         values = measurement(payload, parent.data)
         if values["tracking"] is None:
             values.pop("tracking")
         values["comment"] = ""
+        if payload["op"] == "progress":
+            if not values.get("tracking"):
+                raise ValueError
+            values["paused"] = True
         draft, created = SessionDraft.objects.get_or_create(
             author=actor, plan=parent, defaults={"token": token, "data": values})
         if not created and (draft.token != token or draft.data != values):
-            return error("Another summary is waiting for review.", 409)
+            previous = draft.data
+            if (draft.token != token or not previous.get("paused")
+                    or not preserves_progress(previous, values)):
+                return error("Another summary is waiting for review.", 409)
+            updated = drafts.filter(pk=draft.pk, token=token, data=previous).update(
+                data=values, created=timezone.now())
+            if not updated:
+                return error("Progress changed. Reopen the exercise.", 409)
         return JsonResponse({})
     data = measurement(payload, parent.data)
     data["source"] = "Therapist" if actor.is_staff else "Patient portal"
@@ -360,6 +379,9 @@ def save_session(patient, actor, parent, payload, action):
         if existing.data != data:
             return error("Session already saved with different details. Check history.", 409)
         return JsonResponse({"patient": patient.pk, "id": existing.pk})
+    current = drafts.select_for_update().filter(token=token).first()
+    if current and not preserves_progress(current.data, data):
+        return error("Newer progress exists. Reopen the exercise to review it.", 409)
     entry = Entry.objects.create(patient=patient, author=actor, kind="session", data=data,
                                  parent=parent, token=token)
     drafts.filter(token=token).delete()
