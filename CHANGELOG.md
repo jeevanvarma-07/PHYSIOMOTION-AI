@@ -1,4 +1,6 @@
 # Initial engineering increment
+
+Added a standalone Android build, device-local first run, camera permission handling and system file and print dialogs.
 - Verified upstream migrations, system check and Vite build. Recorded six repository revisions.
 - Added local launcher, isolated synthetic clinic, scoped API, record history, reviews, audit and encrypted snapshot utility.
 - Added local Pose Lite, three movement definitions, timed counting, camera controls, progress comparisons and PDF export.

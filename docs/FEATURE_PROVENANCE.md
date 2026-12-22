@@ -1,4 +1,6 @@
 |Feature|Reference|Rights|Integration|Contribution|Verification|
+
+The Android shell, local bootstrap and build scripts are project code. They package the existing PhysioBuddy application with Chaquopy and Android WebView.
 |---|---|---|---|---|---|
 |Identity and clinic|PhysioBuddy models.py, admin.py, migrations|MIT|Adapt|Scoped access, archive and consent|Django tests|
 |Build|PhysioBuddy frontend Vite|MIT|Adapt|New entry, local fonts and assets|Build and Edge|

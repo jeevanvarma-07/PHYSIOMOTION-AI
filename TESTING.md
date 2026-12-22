@@ -1,4 +1,10 @@
 # Executed on Windows
+
+## Android 0.1.0
+
+API 37 x86_64 emulator, airplane mode, Wi-Fi and cameras off. Signed release passed APK v2/v3 verification, cold startup, first-run password setup, install -r of the same APK and therapist sign-in with the original account. Sample Patient and the assigned plan loaded. A deliberately isolated debug run also exercised patient activation, assignment access, PDF generation and 30 blank frames with zero false detections. This measures empty-scene behavior only.
+
+Repeat with a new version before shipping an upgrade. Physical ARM64, live movement accuracy, camera lifecycle and native save and print dialogs remain open.
 - Upstream Django check and migrations, React production build passed using Python 3.12 with web runtime dependencies. Original user flows were not fully exercised.
 - Final backend from backend directory with SECRET_KEY set: ../.venv/Scripts/python manage.py test physioapp passed 5 tests. Includes authentication, CSRF, admin, access boundaries, archive, consent, plan revision, duplicate prevention, review, PDF and throttle threshold. Migration drift check clean.
 - From frontend run node --test motion.test.js. 13 tests passed. Synthetic angles, both directions, side mapping, confidence, gaps, pauses, speed, noise and holds. npm run build passed. npm audit reported zero known issues on the final dependency tree.

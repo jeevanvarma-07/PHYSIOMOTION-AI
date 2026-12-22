@@ -1,0 +1,38 @@
+# PhysioMotion Android 0.1.0
+
+Open this PhysioBuddy folder in Antigravity. Read AGENTS.md, PROJECT_STATE.md and TESTING.md. Keep the approved Motion Lab design. Use synthetic records only.
+
+## Install and sign in
+
+Copy android/PhysioMotion.apk to a 64-bit Android phone (ARM64 or x86_64, Android 8 or newer) with a current Android System WebView. Open the APK with Files. If Android asks, grant that installer permission for this install and turn it off afterwards. Keep Play Protect enabled.
+
+On first launch choose different passwords of at least 12 characters for demo.therapist and demo.admin. Store them privately. Sign in as demo.therapist. Open Sample Patient and issue a patient invitation. Sign out and use the activation flow on that same installation to set a separate patient password. The seeded username is synthetic.001.
+
+The phone has its own database. A desktop invitation cannot activate an account on the phone. A therapist on another device cannot see sessions saved here. Clearing app storage or uninstalling removes local records. Exported reports may remain in the selected folder.
+
+## Rebuild on Windows
+
+Use PowerShell 7. A fresh checkout needs uv, Node with npm, JDK 17, Android SDK platform 36 and build-tools 36.0.0. Use Gradle 8.14.3. The first build needs internet for dependencies. On this workstation reuse the existing environment.
+
+```powershell
+# Fresh checkout only
+./scripts/setup.ps1
+# Every Android release
+./scripts/android.ps1
+```
+
+Run the script from the project root. It builds the frontend separately from the desktop preview, checks the model and signs the APK. Keep android/.signing private on the original Windows account. Its password file uses Windows account protection. Losing the key prevents in-place signed updates. Never put the key, passwords or databases in Git or an AI prompt. Increment versionCode in android/app/build.gradle before distributing an update.
+
+## Where to work
+
+- MainActivity.java owns WebView navigation, system insets, camera permissions and export dialogs.
+- android/app/src/main/python starts Django, runs migrations and creates the first local accounts. Review android/app/build.gradle whenever a backend module or dependency changes. The package uses an explicit file list.
+- backend/physioapp handles access rules, plans, sessions and reports. Keep patient and therapist authorization on the server.
+- frontend/src/Camera.jsx connects local pose inference to movement logic. Keep uncertain frames out of rep counts. Use docs/EVALUATION.md for the later accuracy study.
+
+## December 28 priorities
+
+1. Test migration to a newer version with synthetic records. Same-version reinstall passed. Check interrupted saves and recovery after process death.
+2. On a physical phone later, test camera refusal and retry, background and resume, rotation, native PDF and JSON saving, printing and offline restart. Record device, Android version, WebView version and failures.
+3. After the app passes those checks, run the supervised observer protocol. Report errors, rejected frames and device performance separately. Empty scenes cannot establish movement accuracy.
+4. Keep cross-device care out of the offline build until there is an approved secure sync design. Review dependency licenses, privacy and clinical validation before wider distribution.

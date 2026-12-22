@@ -66,3 +66,16 @@ frontend/public/wasm/
 /.impeccable/
 /frontend/preview-benchmark.json
 /frontend/preview-benchmark.pdf
+/android/.gradle/
+/android/local.properties
+/android/**/build/
+/android/.idea/
+/android/**/*.jks
+/android/**/*.keystore
+/android/*-log.txt
+/android/emulator-error.txt
+/android/check-*
+/android/build-log.txt
+/android/.signing/
+/android/*.apk
+/android/*.idsig

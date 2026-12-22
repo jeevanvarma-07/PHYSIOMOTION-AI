@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><title>PhysioMotion setup</title>
+<style>
+*{{box-sizing:border-box}}body{{background:#f3f8fa;color:#102d37;font:16px/1.45 sans-serif;margin:0}}header{{background:#102d37;color:white;font-weight:bold;display:flex;align-items:center;gap:12px;padding:18px 22px}}main{{max-width:480px;margin:auto;padding:26px 22px}}h1{{font-size:29px;line-height:1.2;margin:10px 0}}label,button{{display:block;font-weight:600;margin-top:18px}}input,button{{width:100%;padding:14px;border-radius:5px;font:inherit}}input{{margin-top:6px;border:1px solid #849fa7}}button{{background:#007568;color:white;border:none;font-weight:600}}small{{color:#007568;font:14px monospace}}[role=alert]{{color:#b42337}}
+</style></head>
+<body><header><img src="/mark.svg" alt="" width="32">PhysioMotion AI</header>
+<main><small>ANDROID / LOCAL DEMO</small><h1>Set up this phone</h1>
+<p>Create two different passwords of at least 12 characters. Use <b>demo.therapist</b> to open Motion Lab. Keep the administrator password for managing accounts.</p>
+<form method="post"><input type="hidden" name="csrfmiddlewaretoken" value="{}">
+<label>demo.therapist<input type="password" name="therapist" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+<label>demo.admin<input type="password" name="admin" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+<p role="alert">{}</p><button>Set passwords and continue</button></form>
+<p>Use synthetic records only. This phone has its own database and does not sync with a PC.</p></main></body></html>

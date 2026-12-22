@@ -31,6 +31,13 @@ const names = [
   "Counter with tracking gate",
 ];
 function download(data, filename = "physiomotion-benchmark.json") {
+  if (window.PhoneReports) {
+    window.PhoneReports.json(
+      JSON.stringify(data, null, 2),
+      filename === "physiomotion-webcam.json",
+    );
+    return;
+  }
   const link = document.createElement("a");
   link.href = URL.createObjectURL(
     new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
@@ -245,7 +252,14 @@ export default function Benchmark() {
             your device.
           </p>
           {result && (
-            <button className="light" onClick={() => window.print()}>
+            <button
+              className="light"
+              onClick={() =>
+                window.PhoneReports
+                  ? window.PhoneReports.print()
+                  : window.print()
+              }
+            >
               Print results
             </button>
           )}

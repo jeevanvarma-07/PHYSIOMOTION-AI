@@ -1,4 +1,6 @@
 # Data flow
+
+The Android activity copies versioned assets into private storage. Chaquopy runs Django on a random loopback port. Requests require the matching host and a process-specific HttpOnly cookie. SQLite and the Django key live outside the versioned runtime so app updates can reuse them.
 React/Vite → same-origin Django session and CSRF middleware → assigned DoctorProfile and Hospital → SQLite. WhiteNoise serves frontend/dist. Only clinic.py and restricted Django admin are routed. Upstream WebSockets and views are disconnected. PatientProfile holds current details. Entry retains each edit, assessment, plan, session and review. Parent links identify predecessor, immutable prescription or reviewed session. Session UUIDs deduplicate retries. Audit stores actor, action and subject ID. Reports use ReportLab in memory.
 
 Camera.jsx owns media lifetime and a single frame loop. MediaPipe Pose Lite processes up to two people to reject ambiguous frames. motion.js projects normalized coordinates to pixel space and takes the included angle at the middle point. Hip-knee-ankle increases on extension, shoulder-elbow-wrist decreases on flexion, hip-shoulder-elbow increases on abduction. These are projected angles. Only visibility ≥0.65 and in-frame coordinates qualify. Side and view require human confirmation.

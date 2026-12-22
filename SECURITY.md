@@ -1,4 +1,6 @@
 # Synthetic use only
+
+Android uses a separate local database and disables Android backup. Protect the signing directory and any exported reports. Only use synthetic data. The loopback server requires a per-process cookie. This preview has no cross-device authentication or synchronization.
 Loopback single-process development server. Django passwords and sessions, strict SameSite, CSRF, 30 minute session lifetime and eight failed attempts per IP per five-minute local cache window. Admin uses superuser login through the same sign-in endpoint. Therapists require assigned clinic and doctor. Legacy exempt views and sockets must stay disconnected. Browser CSP restricts connections to self. Reports and state have no shared caching.
 SQLite, downloaded PDFs and the local key require OS file protections and encrypted storage. No field-level encryption. Administrators are trusted across clinics. Client-supplied metrics are checked for structure and relationships but cannot prove physical performance. The UI can retain loaded data after session expiry. Audit is not tamper-proof. Before deployment review roles, retention, consent withdrawal, device controls, TLS, secrets, incident response, dependency licenses and data protection law.
 

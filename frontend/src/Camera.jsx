@@ -257,6 +257,10 @@ export default function Camera({
     open().catch(fail);
     function hidden() {
       if (!document.hidden || disposed) return;
+      if (window.PhoneReports) {
+        fail(Error("Camera closed in the background. Reconnect to continue."));
+        return;
+      }
       if (state.running) pause();
       setup.reset();
       display({});

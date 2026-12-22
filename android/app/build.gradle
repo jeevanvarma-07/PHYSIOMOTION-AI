@@ -1,0 +1,60 @@
+plugins {
+    id "com.android.application" version "8.13.0"
+    id "com.chaquo.python" version "17.2.0"
+}
+
+android {
+    namespace "org.physiomotion.demo"
+    compileSdk 36
+    defaultConfig {
+        applicationId "org.physiomotion.demo"
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName "0.1.0"
+        ndk { abiFilters "arm64-v8a", "x86_64" }
+    }
+    sourceSets.main.assets.srcDir "build/generated/site"
+    buildTypes { release { minifyEnabled false } }
+}
+
+chaquopy {
+    defaultConfig {
+        version = "3.12"
+        pip { install("pillow==11.0.0") }
+        buildPython(rootProject.file("../.venv/Scripts/python.exe").absolutePath)
+        extractPackages("physioapp")
+    }
+    sourceSets { main { srcDir "build/generated/clinic" } }
+}
+
+tasks.register("stageSite", Sync) {
+    from("build/mobile-web") { exclude "wasm/mask_tracker_*", "vite.svg" }
+    from("../../LICENSE")
+    from("../../THIRD_PARTY_LICENSES.md")
+    from("../../frontend/node_modules") {
+        include "@fontsource/ibm-plex-*/LICENSE*", "@mediapipe/tasks-vision/LICENSE*",
+            "lucide-react/LICENSE*", "react/LICENSE*", "react-dom/LICENSE*", "scheduler/LICENSE*"
+        into "notices"
+    }
+    from "src/main/site"
+    from "build/generated/python-libraries"
+    into "build/generated/site/site"
+}
+tasks.register("stageBackend", Sync) {
+    into "build/generated/clinic"
+    from("../../backend") {
+        include "physioapp/__init__.py", "physioapp/admin.py", "physioapp/clinic.py",
+                "physioapp/models.py", "physioapp/portal.py", "physioapp/report.py",
+                "physioapp/settings.py", "physioapp/urls.py", "physioapp/migrations/*.py"
+    }
+}
+tasks.register("bundleLibraries",Exec) {
+    workingDir rootProject.projectDir
+    commandLine rootProject.file("../.venv/Scripts/python.exe").absolutePath, "bundle.py"
+}
+tasks.named("stageSite") { dependsOn "bundleLibraries" }
+tasks.configureEach {
+    if (name=="preBuild" || name.toLowerCase().contains("lint") || (name.startsWith("merge") && name.endsWith("Assets"))) dependsOn "stageSite"
+    if (name.startsWith("merge") && name.endsWith("PythonSources")) dependsOn "stageBackend"
+}

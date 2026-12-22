@@ -1,4 +1,6 @@
 # Priority queue
+
+Verify device camera lifecycle, native exports, interrupted sessions and measured accuracy. See [Android handoff](ANTIGRAVITY_HANDOFF.md).
 - Verify all three movements and both sides with a physical webcam, including occlusion, abrupt disconnect, permission denial and re-entry. Compare to independent annotations.
 - Address main-thread latency and long sessions. Add session reauthentication without losing unsaved results, user inactivity locking and unsaved-change prompts.
 - Add template administration, schedule exceptions, adherence trends and configurable sorting.
