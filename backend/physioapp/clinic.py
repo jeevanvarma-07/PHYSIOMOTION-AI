@@ -86,6 +86,7 @@ class Plan(forms.Form):
 
 class Review(forms.Form):
     outcome = choice("Reviewed", "Approved", "Needs follow-up")
+    followUp = forms.CharField(required=False, max_length=1000)
     notes = forms.CharField(max_length=1500)
 
 
@@ -386,6 +387,13 @@ def save_session(patient, actor, parent, payload, action):
         return JsonResponse({})
     data = measurement(payload, parent.data)
     data["source"] = "Therapist" if actor.is_staff else "Patient portal"
+    for field, minimum, maximum in (("pain", 0, 10), ("difficulty", 1, 5)):
+        if field not in payload:
+            continue
+        value = payload[field]
+        if actor.is_staff or type(value) is not int or not minimum <= value <= maximum:
+            return error("Invalid patient rating.")
+        data[field] = value
     token = UUID(str(payload["token"]))
     existing = Entry.objects.filter(token=token, patient=patient, author=actor,
                                     parent=parent, kind="session").first()

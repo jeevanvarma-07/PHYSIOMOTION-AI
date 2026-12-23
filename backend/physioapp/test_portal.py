@@ -86,6 +86,10 @@ class PortalTests(TestCase):
         self.assertNotContains(self.send("draft", op="read", **scope), "PRIVATE")
         self.send("draft", op="discard", **scope, token=result["token"])
         self.assertIsNone(self.send("draft", op="read", **scope).json()["draft"])
+        for field, invalid in (("pain", -1), ("pain", 11), ("pain", False),
+                               ("difficulty", 0), ("difficulty", 6), ("difficulty", 2.5)):
+            self.assertEqual(self.send("session", **scope, **result, **{field: invalid}).status_code, 400)
+        result.update(pain=0, difficulty=5)
         sid = self.send("session", **scope, **result).json()["id"]
         entry = Entry.objects.get(pk=sid)
         self.assertEqual(entry.author.username, self.invite["username"])
@@ -95,6 +99,14 @@ class PortalTests(TestCase):
         state = self.patient.get("/api/state")
         self.assertNotContains(state, "PRIVATE")
         self.assertEqual(len(state.json()["history"]), 1)
+        row = state.json()["history"][0]
+        self.assertEqual((row["pain"], row["difficulty"], state.json()["followUps"]), (0, 5, []))
+        self.assertEqual(self.post("review", patient=self.pid, parent=sid, outcome="Reviewed",
+                                   notes="PRIVATE", followUp="Check your appointment.").status_code, 200)
+        updated = self.patient.get("/api/state")
+        self.assertNotContains(updated, "PRIVATE")
+        self.assertEqual(updated.json()["followUps"][0]["text"], "Check your appointment.")
+        self.assertEqual(self.send("session", **scope, **dict(result, pain=4)).status_code, 409)
         plan = Entry.objects.get(pk=self.plans[0])
         Entry.objects.create(patient=plan.patient, kind="plan", parent=plan,
                              author=self.therapist, data=dict(plan.data, status="Paused"))
@@ -176,6 +188,13 @@ class PortalTests(TestCase):
             Entry.objects.filter(pk=session.pk).update(created=session.created - timedelta(days=20))
         state = self.patient.get("/api/state").json()
         self.assertEqual(len(state["history"]), 30)
+        oldest = Entry.objects.filter(kind="session", parent_id=self.plans[0]).order_by("pk").first()
+        self.assertNotIn(oldest.pk, [r["id"] for r in state["history"]])
+        self.post("review", patient=self.pid, parent=oldest.pk, outcome="Reviewed",
+                  notes="PRIVATE", followUp="New note about an older visit")
+        current = self.patient.get("/api/state")
+        self.assertNotContains(current, "PRIVATE")
+        self.assertEqual(current.json()["followUps"][0]["text"], "New note about an older visit")
         self.assertEqual(len(state["attendance"]), 31)
         for row in state["attendance"]:
             self.assertEqual(set(row), {"plan", "saved", "reps"})

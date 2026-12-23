@@ -33,3 +33,17 @@ Motion Lab shows alerts for active plan revisions with a scheduled day before to
 Open Patients, select the patient and choose Reports. Weeks run Monday through Sunday. Earlier week and Later week change the date range. Print / PDF opens the print dialog for this patient and week only. Download PDF below it still provides the full rehabilitation report.
 
 The percentage divides scheduled exercises with a saved attempt by those with a save or a missing past record. Today’s outstanding work and future exercises do not lower it. A zero-rep save counts as a record below goal. Repeats count once toward attendance, using the highest single rep count that day. All saved attempts includes repeats, earlier versions and flexible exercises. The replacement version owns its creation date. Review time lost to tracking and the observed angle ranges with the patient before drawing conclusions.
+
+## After exercise
+
+In the patient session summary, choose a pain rating from 0 (no pain) to 10 (worst imaginable pain) and a difficulty rating from 1 (very easy) to 5 (very hard). Either question can be skipped. Add a comment if useful. Save the session to submit these answers. Recovery drafts contain measurements only. There is no automatic clinical escalation based on a rating.
+
+## Therapist follow-up
+
+Open the patient’s History and select Record review on the session. Private therapist notes stay in the clinical record and appear in the full therapist PDF. Use Message to patient only for text the patient should see. Save review publishes that message to Therapist follow-up. The patient sees the latest 30 messages, including new messages about older sessions. Connected devices need the same clinic and an internet connection.
+
+## Reading recovery graphs
+
+Therapists open Progress from the patient profile and can narrow the date range. Patients open Recovery trends under My exercises. Select an exercise, side and measure. Each graph shows up to 12 matching sessions. The patient selection is drawn from the most recent 30 saved sessions. Choose View session values for dates and values.
+
+The graphs show pain, difficulty, percentage of the assigned repetitions completed or average camera angle change per completed rep. Sessions have equal horizontal spacing regardless of elapsed time. A skipped rating leaves a gap. Targets and camera position can change between sessions, so use the graphs alongside the clinical assessment.

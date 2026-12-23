@@ -1,5 +1,9 @@
 # Executed on Windows
 
+## Session feedback 0.10.0
+
+Run node --test *.test.js in frontend for 87 tests. Run node sync.mjs after rebuilding to check zero pain, difficulty, report retry, private and shared notes and three plotted sessions. The 18 Django tests passed with SQLite and PostgreSQL, including range checks, private notes and a new message about an older session.
+
 ## Weekly follow-up 0.9.0
 
 Run node --test *.test.js in frontend for 84 checks. weekly.test.js covers revisions, multiple saves, zero reps, flexible schedules, local week boundaries and reminder timing. After building, node sync.mjs seeds missed days, follows the alert, renders the weekly PDF, checks the generic calendar event and verifies delivery after retry. Test calendar insertion, alert delivery and system printing on physical Android separately.

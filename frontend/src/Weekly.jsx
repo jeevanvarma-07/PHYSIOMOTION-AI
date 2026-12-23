@@ -1,3 +1,4 @@
+import { Ratings } from "./Recovery";
 import {useState,useEffect} from "react";
 import {createPortal} from "react-dom";
 import {attendance} from "./attendance";
@@ -6,7 +7,7 @@ import {templates} from "./motion";
 import {useLocalDay} from "./Schedule";
 import "./weekly.css";
 
-const native = navigator.userAgent.includes("PhysioMotion/0.9");
+const native = navigator.userAgent.includes("PhysioMotion/");
 const short=d=>d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
 const status={met:"Goal met",partial:"Below goal",missing:"No record",due:"Due today",upcoming:"Upcoming"};
 
@@ -105,6 +106,7 @@ export function WeeklyReport({patient,plans,sessions,focusDate}) {
     {w.log.map(s=><div className="weekLine" key={s.id}>
       <span>{short(new Date(s.created))}</span><div>{names.get(s.parent_id)}<br/>{s.data.source || "Clinic"}</div>
       <strong>{s.data.events.length} reps · {Math.round(s.data.seconds)} s</strong>
+      <Ratings data={s.data} />
       <Estimates attempt={s} plan={details.get(s.parent_id)} />
     </div>)}
     <p>Camera angles and form flags need therapist review. Based on local save dates. Attempts include repeats and flexible plans. A new plan version takes effect on its creation date. Missing records do not confirm inactivity.</p>

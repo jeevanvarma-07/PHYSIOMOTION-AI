@@ -1,5 +1,9 @@
 |Feature|Reference|Rights|Integration|Contribution|Verification|
 
+## Session feedback 0.10.0
+
+Recovery.jsx and recoveryData.js use local SVG rendering and recorded session data. The 0–10 pain rating and 1–5 difficulty question are self-reports. The projected angle graph averages each completed repetition’s maximum minus minimum. It is sensitive to camera view and exercise targets.
+
 ## Weekly follow-up 0.9.0
 
 Project code in weekly.js and Weekly.jsx derives all summaries from already authorized state. Android opens a calendar editor or print dialog after a user gesture. Browser calendar files contain generic text and event times. No notification service or extra calendar permissions were added.

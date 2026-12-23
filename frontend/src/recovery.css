@@ -1,0 +1,20 @@
+.afterExercise,.shareNote,.recovery { margin:20px 0; border:0; border-top:1px solid #bfced2; padding:16px 0; min-inline-size:0; color:#102d37; }
+.afterExercise legend { padding:0 10px 0 0; font-weight:600; font-size:18px; }
+.afterExercise p,.shareNote p,.recovery p { font-size:14px; color:#42616b; line-height:1.5; margin:4px 0 14px; }
+.afterExercise label,.shareNote label,.recoveryControls label { display:grid; min-width:0; gap:6px; font-size:14px; color:#254852; margin:0 0 12px; }
+.afterExercise select,.recoveryControls select,.shareNote textarea { display:block; background:#fff; font:inherit; font-size:16px; color:#102d37; min-width:0; width:100%; min-height:46px; padding:9px; border-radius:5px; border:1px solid #91acb4; margin:0; }
+.recoveryControls { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); gap:0 14px; }
+.recovery h2 { margin-bottom:18px; }
+.recovery { max-width:760px; }
+.recovery svg { display:block; width:100%; height:auto; margin:8px 0; }
+.recovery svg text { font:11px var(--mono); fill:#42616b; }
+.recovery summary,.followLink { display:block; cursor:pointer; color:#00675b; text-decoration:underline; text-underline-offset:4px; padding:12px 0; }
+.lastRating,.recoveryRow,.ratings { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; font-size:14px; color:#365762; }
+.lastRating strong { font:500 24px var(--mono); color:#00675b; }
+.recoveryRow { padding:10px 0; border-top:1px solid #c9dadd; justify-content:space-between; }
+.weekLine .ratings { grid-column:1/-1; margin:0; }
+.sharedNote { display:block; padding:8px 12px; border-left:3px solid #007568; background:#edf7f6; margin-top:10px; overflow-wrap:anywhere; white-space:pre-wrap; font-size:15px; }
+.sharedNote p { margin:6px 0; }
+.patientLog li>div { min-width:0; }
+#followMessages { scroll-margin-top:80px; }
+.sharedNote small { color:#42616b; }

@@ -1,5 +1,9 @@
 # Priority queue
 
+## Session feedback 0.10.0
+
+On two physical devices, check the ratings with the keyboard open, message refresh, optional fields left blank, graph values and full PDF handling. Use fictional records.
+
 ## Weekly follow-up 0.9.0
 
 On a physical phone check calendar availability, cancellation, saving an alert and printing weekly reports in both clinic modes. Verify behavior when the therapist and patient use different time zones. Calendar events require manual changes after plan edits.

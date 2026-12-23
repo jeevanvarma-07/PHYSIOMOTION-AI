@@ -65,10 +65,15 @@ try {
   assert.ok(event.includes("BEGIN:VALARM") && !event.includes("Home Patient"));
   await phone.screenshot({path:"preview-reminder390.png"});
   const replay=evaluate(fixture("normal"));
-  const report={patient,parent:id,token:randomUUID(),started:"2026-01-01T12:00:00Z",ended:"2026-01-01T12:00:09Z",seconds:replay.seconds,events:replay.events,tracking:replay.stats,lost:replay.lost,partial:0,comment:"Home report test"};
+  const report={patient,pain:0,difficulty:4,parent:id,token:randomUUID(),started:"2026-01-01T12:00:00Z",ended:"2026-01-01T12:00:09Z",seconds:replay.seconds,events:replay.events,tracking:replay.stats,lost:replay.lost,partial:0,comment:"Home report test"};
   await api(phone,"draft",{...report,op:"keep"});
   await phone.getByText("Set up camera").click();
   await phone.getByText(/Recovered measurements/).waitFor();
+  await phone.getByLabel("Pain after exercise").selectOption("0");
+  await phone.getByLabel("Exercise difficulty").selectOption("4");
+  assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
+  await phone.getByText("How did this session feel?").scrollIntoViewIfNeeded();
+  await phone.screenshot({path:"preview-feedback390.png"});
   await phone.getByLabel("Session comment").fill(report.comment);
   const attempts=[];
   await phone.route("**/api/session", async route => {
@@ -98,6 +103,27 @@ try {
   await clinic.setViewportSize({width:1440,height:900});
   await clinic.locator(".inbox button").click();
   await clinic.getByText("Home report test").waitFor();
+  await clinic.getByText("Pain 0/10",{exact:true}).waitFor();
+  await clinic.getByRole("button",{name:"Record review"}).click();
+  await clinic.getByLabel("Private therapist notes").fill("private staff only");
+  await clinic.getByLabel("Message to patient").fill("Please confirm the appointment.");
+  await clinic.getByRole("button",{name:"Save review"}).click();
+  await phone.getByText("Please confirm the appointment.").waitFor();
+  assert.ok(!JSON.stringify(await api(phone,"state")).includes("private staff only"));
+  await phone.getByLabel("Graph measure").selectOption("pain");
+  await phone.locator(".lastRating strong").getByText("0/10",{exact:true}).waitFor();
+  await clinic.getByRole("button",{name:"Progress",exact:true}).click();
+  await clinic.getByLabel("Graph measure").selectOption("difficulty");
+  await clinic.locator(".lastRating strong").getByText("4/5",{exact:true}).waitFor();
+  for(const [day,pain] of [["02",2],["03",1]]) {
+    await api(phone,"session",{...report,token:randomUUID(),pain,
+      started:"2026-01-"+day+"T12:00:00Z",ended:"2026-01-"+day+"T12:00:09Z"});
+  }
+  await phone.getByRole("button",{name:"Refresh plans"}).click();
+  await phone.locator(".lastRating strong").getByText("1/10",{exact:true}).waitFor();
+  assert.equal(await phone.locator(".recovery svg circle").count(),3);
+  await phone.locator(".recovery").evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}));
+  await phone.screenshot({path:"preview-recovery390.png"});
   assert.equal((await clinic.request.get(origin+"/api/report?patient="+patient)).status(),200);
   await phone.getByText("Nothing outstanding today").waitFor();
   await clinic.getByRole("button",{name:"Reports",exact:true}).click();

@@ -1,5 +1,9 @@
 # Engineering preview
 
+## Session feedback 0.10.0
+
+Patient summaries accept optional pain and difficulty ratings. Therapists can leave a private review and an optional message. The patient portal lists the latest 30 shared messages independently of recent history. Both roles can compare sessions by movement and side.
+
 ## Weekly follow-up 0.9.0
 
 Patients see scheduled work and can add a private one-time calendar reminder. Motion Lab groups missing records by patient. Reports now includes a printable weekly breakdown with previous-week comparison, estimated angles and tracking gaps.

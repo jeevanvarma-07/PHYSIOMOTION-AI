@@ -1,3 +1,4 @@
+import { Ratings, Recovery } from "./Recovery";
 import { Reminder } from "./Weekly.jsx";
 import Attendance from "./Attendance.jsx";
 import { Schedule } from "./Schedule";
@@ -305,6 +306,8 @@ export function PatientPortal({ syncLabel, setExercise, request, reconnect, db, 
                 {db.connected ? "Report delivered to your therapist." : "Session saved. Your therapist can now review it."}
               </p>
             )}
+            {db.followUps?.length>0 &&
+              <a className="followLink" href="#followMessages">View therapist follow-up ↓</a>}
             <Reminder plans={db.assignments} sessions={db.attendance} choose={id=>{
               pick(id);
               requestAnimationFrame(()=>document.getElementById("selectedExercise")?.focus());
@@ -438,6 +441,16 @@ export function PatientPortal({ syncLabel, setExercise, request, reconnect, db, 
                 });
               }}
             />
+            <Recovery rows={db.history} />
+            {db.followUps?.length>0 && <div id="followMessages">
+              <h2>Therapist follow-up</h2>
+              {db.followUps.map(note=><div className="sharedNote" key={note.id}>
+                <strong>{templates[note.exercise].name} · {note.side}</strong><br/>
+                <time>Session · {new Date(note.started).toLocaleDateString()}</time>
+                <p>{note.text}</p>
+                <small>Sent {new Date(note.sent).toLocaleString()}</small>
+              </div>)}
+            </div>}
             <h2>Recent sessions</h2>
             {db.history.length ? (
               <ol className="patientLog">
@@ -449,6 +462,7 @@ export function PatientPortal({ syncLabel, setExercise, request, reconnect, db, 
                       </strong>
                       <br />
                       <time>{new Date(row.started).toLocaleString()}</time>
+                      <Ratings data={row} />
                     </div>
                     <span>
                       {row.count} / {row.goal} reps

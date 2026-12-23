@@ -1,5 +1,9 @@
 # Initial engineering increment
 
+## Session feedback 0.10.0
+
+Added optional patient ratings, session-linked therapist messages and four recovery graphs. Weekly summaries show submitted ratings. The full clinical PDF includes therapist notes and shared messages.
+
 ## Weekly follow-up 0.9.0
 
 Added reminders on My exercises, one-time calendar events, missing-record alerts on Motion Lab and weekly reports with print support. Earlier weeks retain the historical plan schedules.

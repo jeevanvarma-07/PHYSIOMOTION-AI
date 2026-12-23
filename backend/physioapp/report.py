@@ -71,7 +71,9 @@ def report(patient):
             if k not in ("events", "tracking") and v is not None and v != "":
                 if k == "exercise" and v in MOVEMENTS:
                     v = MOVEMENTS[v][0]
-                line(f"{k.title()} · {v}")
+                label = {"pain": "Patient pain /10", "difficulty": "Patient difficulty /5",
+                         "followUp": "Follow-up shared with patient"}.get(k, k.title())
+                line(f"{label} · {v}")
         parts.append(Spacer(1, 8))
     SimpleDocTemplate(stream).build(parts)
     stream.seek(0)

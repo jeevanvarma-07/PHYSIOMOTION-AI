@@ -1,5 +1,7 @@
 import { retryDelivery } from "./delivery";
 import Benchmark from "./Benchmark";
+import { Ratings, Recovery } from "./Recovery";
+import { historyRows } from "./recoveryData";
 import { WeeklyReport } from "./Weekly.jsx";
 import Attendance from "./Attendance.jsx";
 import { Schedule, Weekdays } from "./Schedule";
@@ -77,7 +79,7 @@ const fields = {
   },
   review: {
     outcome: ["Reviewed", "Approved", "Needs follow-up"],
-    notes: "Therapist notes",
+    notes: "Private therapist notes",
   },
 };
 const recorded = (e) => new Date(e.data.started || e.created);
@@ -285,6 +287,12 @@ function Form({ kind, initial = {}, submit, cancel, region, condition, siblings 
           </p>
         </>
       )}
+      {kind==="review" && <div className="shareNote">
+        <label>Message to patient (optional)
+          <textarea name="followUp" maxLength={1000} rows={3} />
+        </label>
+        <p>Saving shares this message with the patient under Therapist follow-up. Private notes stay in the clinical record.</p>
+      </div>}
       <button>
         {kind === "login" ? "Sign in" : "Save " + kind} <ArrowRight size={17} />
       </button>
@@ -685,6 +693,7 @@ function App() {
           {d.seconds.toFixed(1)} s ·{" "}
           {Math.round(100 * (1 - d.lost / d.seconds))}% tracked
         </p>
+        <Ratings data={d} />
         <p>{d.comment}</p>
         <Quality tracking={d.tracking} events={d.events} plan={plan} />
         <Timing events={d.events} />
@@ -701,7 +710,9 @@ function App() {
         </details>
         {reviews(e).map((r) => (
           <p key={r.id}>
-            {r.author__username} · {r.data.outcome} · {r.data.notes}
+            {r.author__username} · {r.data.outcome} · {new Date(r.created).toLocaleString()}
+            <br/>Private notes · {r.data.notes}
+            {r.data.followUp && <span className="sharedNote">Shared with patient · {r.data.followUp}</span>}
           </p>
         ))}
         {!person(e).archived && (
@@ -978,6 +989,7 @@ function App() {
                     />
                   </label>
                 </div>
+                <Recovery rows={historyRows(trend,plans)} />
                 <PersonalBaseline
                   key={from + "-" + until}
                   sessions={trend}

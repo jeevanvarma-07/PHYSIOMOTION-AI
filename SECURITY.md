@@ -1,5 +1,9 @@
 # Synthetic use only
 
+## Session feedback 0.10.0
+
+Only the explicit patient message from a review appears in the patient portal. The therapist’s full rehabilitation PDF contains private staff notes. Review any export before sharing. Patient ratings and messages are sensitive records.
+
 ## Connected clinic 0.7.0
 
 Keep the connected clinic on a dedicated HTTPS origin. Protect its database and secrets separately from phone backups. Verify the address with the clinic before entering an invitation code. Sign out before leaving a shared device. See deploy/README.md for deployment checks.

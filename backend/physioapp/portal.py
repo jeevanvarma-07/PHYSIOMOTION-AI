@@ -146,11 +146,25 @@ def patient_state(grant):
         ).values_list("parent_id", "created", "data__events")
     ]
     history = []
-    for e in records.filter(kind="session", parent__in=plans).select_related("parent").order_by("-pk")[:30]:
+    recent = list(records.filter(kind="session", parent__in=plans).select_related("parent").order_by("-pk")[:30])
+    shared = []
+    messages = records.filter(kind="review", author=grant.doctor.user, parent__patient=p,
+                              parent__kind="session", parent__parent__in=plans,
+                              data__followUp__gt="").select_related("parent__parent").order_by("-pk")
+    for review in messages[:30]:
+        session = review.parent
+        plan = session.parent.data
+        shared.append(dict(id=review.pk, text=review.data["followUp"], sent=review.created,
+                           started=session.data["started"], exercise=plan["exercise"], side=plan["side"]))
+    for e in recent:
         plan = e.parent.data
+        events = e.data["events"]
+        spans = [r["max"] - r["min"] for r in events if "min" in r and "max" in r]
         history.append(dict(id=e.pk, started=e.data["started"], exercise=plan["exercise"],
+                            pain=e.data.get("pain"), difficulty=e.data.get("difficulty"),
+                            span=sum(spans)/len(spans) if spans else None,
                             side=plan["side"], count=len(e.data["events"]),
                             goal=plan["sets"] * plan["reps"], seconds=e.data["seconds"]))
     return JsonResponse(dict(user=p.user.username, role="patient", name=p.user.first_name,
                              clinic=grant.hospital.name, patient=p.pk, assignments=assignments,
-                             history=history, attendance=attendance))
+                             history=history, attendance=attendance, followUps=shared))

@@ -1,3 +1,4 @@
+import { Feedback } from "./Recovery";
 import { cameraMessage } from "./cameraAccess";
 import CameraSetup from "./CameraSetup.jsx";
 import { SetupCheck, setupView, margin } from "./setupCheck";
@@ -76,7 +77,7 @@ export default function Camera({
         lock(false);
         return;
       }
-      await save({ ...measurement(), comment });
+      await save({ ...measurement(), ...ratings, comment });
     } catch (err) {
       if (err.status === 401) lock(true);
       report(err instanceof TypeError || err.name === "TimeoutError"
@@ -100,6 +101,7 @@ export default function Camera({
     [info, display] = useState({}),
     [error, warn] = useState(""),
     [confirmed, confirm] = useState(false);
+  const [ratings, rate] = useState({});
   const [mode, set] = useState("Setup"),
     [comment, note] = useState("");
   const state = useRef({
@@ -606,6 +608,7 @@ export default function Camera({
               </p>
               <form onSubmit={submit}>
                 {problem && <p role="alert">{problem}</p>}
+                {!locked && patientMode && <Feedback values={ratings} update={rate} disabled={saving} />}
                 {locked ? (
                   <label>
                     Password for {account}
