@@ -1,3 +1,4 @@
+import { retryDelivery } from "./delivery";
 import Benchmark from "./Benchmark";
 import Attendance from "./Attendance.jsx";
 import { Schedule, Weekdays } from "./Schedule";
@@ -487,8 +488,11 @@ function App() {
     version.current++;
     warn("");
     try {
-      const result = data ? await request(action, action === "session" ? { ...data, account: db.user } : data) : {};
-      const fresh = await request("state");
+      const payload = action === "session" ? { ...data, account: db.user } : data;
+      const deliver = action === "session" && db.connected && db.role === "patient" && payload.token
+        ? retryDelivery : (send) => send();
+      const result = data ? await deliver(() => request(action, payload)) : {};
+      const fresh = await deliver(() => request("state"));
       if (action === "session" && fresh.user !== db.user)
         throw Object.assign(Error("Sign in again to confirm your save."), {status: 401});
       version.current++;

@@ -1,5 +1,9 @@
 # Executed on Windows
 
+## Home report delivery 0.7.1
+
+Run node --test *.test.js from frontend (59 passed). After a web build, node sync.mjs drops the initial request and the next response after commit. It checks identical request bodies, a single history record and one therapist inbox item.
+
 ## Connected clinic 0.7.0
 
 Run node sync.mjs from frontend after rebuilding the web app. Two independent browser contexts passed invitation activation, report delivery, retry without duplication, PDF retrieval, target revision, stale submission rejection, pause and revocation. All 56 frontend tests and all 17 Django tests passed (Django on both SQLite and PostgreSQL 16). A temporary PostgreSQL clinic passed migration, shared cache, login and secure cookie checks. After a fresh frontend build, run python scripts/package_clinic.py from the project root. The extracted archive passed collectstatic, WSGI initialization, command discovery and Django checks using local dependencies.

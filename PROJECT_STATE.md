@@ -1,5 +1,9 @@
 # Engineering preview
 
+## Home report delivery 0.7.1
+
+Connected patients can recover automatically from brief interruptions during report delivery. Keep the summary open until delivery is confirmed. Closing the app stops retries.
+
 ## Connected clinic 0.7.0
 
 The signed Android app can open a shared HTTPS clinic or run locally. The server archive passed local startup checks. No public host is configured. Docker, Caddy and physical phones still need testing with fictional records.

@@ -1,5 +1,9 @@
 # Initial engineering increment
 
+## Home report delivery 0.7.1
+
+Connected report submission and its confirmation check now retry up to twice after network failures, timeouts and gateway errors. The app stops on account, validation and conflict errors.
+
 ## Connected clinic 0.7.0
 
 Added Android clinic connection, a shared Django and PostgreSQL service, automatic dashboard refresh, a home report inbox and plan updates. Offline records stay on their device.

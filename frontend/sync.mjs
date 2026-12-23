@@ -51,9 +51,26 @@ try {
   await phone.getByText("Set up camera").click();
   await phone.getByText(/Recovered measurements/).waitFor();
   await phone.getByLabel("Session comment").fill(report.comment);
+  const attempts=[];
+  await phone.route("**/api/session", async route => {
+    attempts.push(route.request().postData());
+    if (attempts.length === 1) return route.abort("internetdisconnected");
+    if (attempts.length === 2) {
+      // Commit the report, then lose the response before the patient sees it.
+      const response=await route.fetch();
+      assert.equal(response.status(),200);
+      return route.abort("connectionreset");
+    }
+    return route.continue();
+  });
   await phone.getByRole("button",{name:"Save and send report"}).click();
   await phone.getByText("Report delivered to your therapist.").waitFor();
-  const saved=(await api(phone,"state")).history[0];
+  assert.equal(attempts.length,3);
+  assert.equal(new Set(attempts).size,1);
+  await phone.unroute("**/api/session");
+  const {history}=await api(phone,"state");
+  assert.equal(history.length,1);
+  const saved=history[0];
   assert.equal((await api(phone,"session",report)).id,saved.id);
   await clinic.getByText(/Home reports awaiting review · 1/).waitFor();
   await clinic.setViewportSize({width:390,height:844});

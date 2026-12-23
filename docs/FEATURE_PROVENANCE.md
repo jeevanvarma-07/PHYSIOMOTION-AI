@@ -1,5 +1,9 @@
 |Feature|Reference|Rights|Integration|Contribution|Verification|
 
+## Home report delivery 0.7.1
+
+The project’s frontend/src/delivery.js wraps the existing token-based session endpoint. The Playwright test simulates failures on each side of a successful database write.
+
 ## Connected clinic 0.7.0
 
 Project code in ClinicActivity, ClinicOrigin, connected_settings.py, clinic.jsx and sync.mjs extends the existing portal. The deployment uses PostgreSQL, psycopg, Gunicorn and Caddy. The archive reuses the existing model and exercise guides.
