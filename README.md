@@ -1,5 +1,9 @@
 # PhysioMotion AI
 
+## Connected clinic 0.7.0
+
+For home sessions, [set up a connected clinic](deploy/README.md). Both devices must use the same clinic address. The offline phone clinic keeps separate accounts and records.
+
 See [Android installation and rebuilds](ANTIGRAVITY_HANDOFF.md) for the standalone offline preview.
 The exercise library includes nine offline video guides. New Android installations start with an empty clinic. The desktop instructions below use separate test accounts.
 

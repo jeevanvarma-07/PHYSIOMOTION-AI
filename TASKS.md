@@ -1,5 +1,9 @@
 # Priority queue
 
+## Connected clinic 0.7.0
+
+Verify the Compose stack on an approved HTTPS test host. Use separate devices to check activation, connection loss, retry, plan changes, logout and access revocation. Keep using fictional records.
+
 On Android 0.6.0, verify the first camera prompt, deny and retry, background and lock, lens change, muted track and rotation. Confirm the camera indicator clears and no unfinished rep is counted.
 
 Evaluate the version 0.5.0 form checks against independent annotations, including wrong starting positions, camera shift and auxiliary landmark occlusion. Keep observer labels independent of the live cue.

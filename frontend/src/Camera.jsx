@@ -16,6 +16,7 @@ export default function Camera({
   close,
   save,
   patientMode = false,
+  connected = false,
   trial = false,
   reconnect, account, request, patient,
 }) {
@@ -590,8 +591,8 @@ export default function Camera({
               {patientMode && <FormReview events={m.events} plan={plan} />}
               {patientMode ? (
                 <p>
-                  Save this session to share your results and comment with your
-                  therapist.
+                  {connected ? "Saving sends the report and your comment to your therapist’s inbox." :
+                    "Save this session to share your results and comment with your therapist."}
                 </p>
               ) : (
                 <Quality
@@ -620,7 +621,7 @@ export default function Camera({
                 {locked && <p>Your summary stays here while you sign in. Save it after signing in.</p>}
                 <button disabled={saving}>
                   {locked ? (saving ? "Signing in..." : "Sign back in") :
-                    (saving ? "Saving..." : "Save results")}
+                    (saving ? "Saving..." : connected ? "Save and send report" : "Save results")}
                 </button>
               </form>
             </>

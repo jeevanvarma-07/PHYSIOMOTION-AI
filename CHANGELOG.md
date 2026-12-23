@@ -1,5 +1,9 @@
 # Initial engineering increment
 
+## Connected clinic 0.7.0
+
+Added Android clinic connection, a shared Django and PostgreSQL service, automatic dashboard refresh, a home report inbox and plan updates. Offline records stay on their device.
+
 Version 0.6.0 pauses on orientation changes, releases the camera on backgrounding, handles late streams and explains how to retry after permission or device failures.
 
 Version 0.5.0 highlights sustained movement changes, supports therapist review limits and carries per-rep observations into recovered sessions and reports.

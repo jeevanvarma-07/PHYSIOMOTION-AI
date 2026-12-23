@@ -5,11 +5,14 @@
 *{{box-sizing:border-box}}body{{background:#f3f8fa;color:#102d37;font:16px/1.45 sans-serif;margin:0}}header{{background:#102d37;color:white;font-weight:bold;display:flex;align-items:center;gap:12px;padding:18px 22px}}main{{max-width:480px;margin:auto;padding:26px 22px}}h1{{font-size:29px;line-height:1.2;margin:10px 0}}label,button{{display:block;font-weight:600;margin-top:18px}}input,button{{width:100%;padding:14px;border-radius:5px;font:inherit}}input{{margin-top:6px;border:1px solid #849fa7}}button{{background:#007568;color:white;border:none;font-weight:600}}small{{color:#007568;font:14px monospace}}[role=alert]{{color:#b42337}}
 </style></head>
 <body><header><img src="/mark.svg" alt="" width="32">PhysioMotion AI</header>
-<main><small>MOTION LAB / OFFLINE</small><h1>Set up this phone</h1>
+<main><small>MOTION LAB</small><h1>Connect to your clinic</h1>
+<p>Have an invitation? Use your therapist’s clinic address to see your assigned exercises and share reports.</p>
+<button type="button" onclick="PhoneReports.connect()">Connect to a clinic</button>
+<details style="margin-top:28px" {}><summary>Set up a separate offline clinic</summary>
 <p>Create two different passwords of at least 12 characters. Use <b>therapist</b> to open Motion Lab. Keep the administrator password for managing accounts.</p>
 <form method="post"><input type="hidden" name="csrfmiddlewaretoken" value="{}">
 <label>Clinic name<input name="clinic" maxlength="80" autocomplete="organization" required></label>
 <label>Password for therapist<input type="password" name="therapist" required minlength="12" maxlength="128" autocomplete="new-password"></label>
 <label>Password for admin<input type="password" name="admin" required minlength="12" maxlength="128" autocomplete="new-password"></label>
 <p role="alert">{}</p><button>Set passwords and continue</button></form>
-<p>For supervised evaluation only. Use fictional records. This phone has its own database and does not sync with a PC.</p></main></body></html>
+<p>Use fictional records for supervised evaluation. Offline records stay on this phone.</p></details></main></body></html>

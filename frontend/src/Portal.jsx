@@ -94,6 +94,10 @@ export function Access({ patient, request, refresh }) {
   const [issue, warn] = useState("");
   const [busy, wait] = useState(false);
   const [state, status] = useState(patient.portalStatus);
+  useEffect(() => {
+    status(patient.portalStatus);
+    if (patient.portalStatus !== "Invited") show(null);
+  }, [patient.portalStatus]);
   const allowed = !patient.archived && patient.consent === "Granted";
   async function change(action) {
     if (
@@ -137,7 +141,8 @@ export function Access({ patient, request, refresh }) {
               <p>
                 Give these details to the patient privately. The code works once
                 until {new Date(notice.deadline).toLocaleTimeString()}. Sign out
-                before activation.
+                before activation on a shared device.
+                {location.protocol === "https:" && <> Open this clinic on the patient’s device at <strong>{location.origin}</strong>.</>}
               </p>
               <label>
                 Patient username
@@ -197,9 +202,24 @@ export function Access({ patient, request, refresh }) {
   );
 }
 
-export function PatientPortal({ request, reconnect, db, run, error, brand, refresh }) {
+export function PatientPortal({ syncLabel, setExercise, request, reconnect, db, run, error, brand, refresh }) {
   const [selected, pick] = useState(null);
-  const [live, open] = useState(null);
+  const [live, selectLive] = useState(null);
+  const [changed, noticeChange] = useState(false);
+  const planKey = db.assignments.map(a => a.id).join(",");
+  const [seenPlan, acknowledge] = useState(planKey);
+  const updated = db.connected && seenPlan !== planKey;
+  function open(value) {
+    selectLive(value);
+    setExercise(value?.id || null);
+  }
+  const replaced = live && !db.assignments.some(a => a.id === live.id);
+  useEffect(() => {
+    if (replaced) {
+      open(null);
+      noticeChange(true);
+    }
+  }, [replaced]);
 
   const [saved, confirm] = useState(false);
   const [fresh, mark] = useState(false);
@@ -242,17 +262,18 @@ export function PatientPortal({ request, reconnect, db, run, error, brand, refre
       <main>
         <div className="context">
           <span>{db.clinic}</span>
-          <span>On this device</span>
+          <span aria-live="polite">{syncLabel}</span>
         </div>
         {error && <p role="alert">{error}</p>}
-        {live ? (
+        {changed && <p role="alert">Your therapist changed the plan. The previous exercise was closed. Check the new instructions before starting again.</p>}
+        {live && !replaced ? (
           <>
             <h1>Exercise session</h1>
             <Camera
               entry={live}
               save={save}
               close={() => open(null)}
-              patientMode
+              patientMode connected={db.connected}
               request={request} patient={db.patient} reconnect={reconnect} account={db.user}
             />
           </>
@@ -274,10 +295,13 @@ export function PatientPortal({ request, reconnect, db, run, error, brand, refre
                 Refresh plans
               </button>
             </header>
-            {fresh && !saved && <p role="status">Plans refreshed.</p>}
-            {saved && (
+            {updated && !changed && (
+              <p role="status">Your therapist updated your exercises. Check the new instructions and targets.</p>
+            )}
+            {fresh && !saved && !updated && <p role="status">Plans refreshed.</p>}
+            {saved && !updated && (
               <p role="status">
-                Session saved. Your therapist can now review it.
+                {db.connected ? "Report delivered to your therapist." : "Session saved. Your therapist can now review it."}
               </p>
             )}
             {!entry ? (
@@ -377,12 +401,15 @@ export function PatientPortal({ request, reconnect, db, run, error, brand, refre
                     )}
                     <p>
                       Follow your therapist’s instructions and exercise under supervision.
+                      {db.connected && " Recovery measurements are stored at the clinic. Save results to deliver the report. Video stays on your device."}
                     </p>
                     <button
                       className="begin"
                       onClick={() => {
                         confirm(false);
                         mark(false);
+                        acknowledge(planKey);
+                        noticeChange(false);
                         open(entry);
                         window.scrollTo(0, 0);
                       }}

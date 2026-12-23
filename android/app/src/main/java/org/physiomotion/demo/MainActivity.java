@@ -17,18 +17,27 @@ import java.io.*;
 import java.net.*;
 import java.util.concurrent.*;
 
-public final class MainActivity extends Activity {
+public class MainActivity extends Activity {
     private static final ExecutorService worker=Executors.newSingleThreadExecutor();
     private WebView web;
     private String origin;
     private PermissionRequest camera;
     private byte[] pending;
     private boolean foreground, grantOnResume;
+    private boolean connected;
+    private Button clinicBar;
     private TextView status;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().getDecorView().setSystemUiVisibility(0);
+        connected=this instanceof ClinicActivity;
+        if(connected){
+            String site=ClinicOrigin.parse(getIntent().getStringExtra("clinic"));
+            if(site==null){finish();return;}
+            open(site);
+            return;
+        }
         status=new TextView(this);
         status.setBackgroundColor(Color.rgb(16,45,55));
         status.setTextColor(Color.WHITE);
@@ -65,12 +74,14 @@ public final class MainActivity extends Activity {
         }
     }
     private boolean trusted(Uri uri){
+        if(connected) return uri!=null && "https".equals(uri.getScheme()) &&
+            origin.equals("https://"+uri.getEncodedAuthority());
         return uri!=null && "http".equals(uri.getScheme()) && "127.0.0.1".equals(uri.getHost()) &&
             origin.equals("http://"+uri.getAuthority());
     }
     private void open(String info){
         int split=info.indexOf('|');
-        origin=info.substring(0,split);
+        origin=connected ? info : info.substring(0,split);
         web=new WebView(this);
         WebSettings s=web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -80,12 +91,33 @@ public final class MainActivity extends Activity {
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         FrameLayout container=new FrameLayout(this);
         container.setBackgroundColor(Color.rgb(16,45,55));
-        container.addView(web,new FrameLayout.LayoutParams(-1,-1));
+        if(connected){
+            LinearLayout layout=new LinearLayout(this);
+            layout.setOrientation(LinearLayout.VERTICAL);
+            clinicBar=new Button(this);
+            clinicBar.setAllCaps(false);
+            clinicBar.setTextColor(Color.WHITE);
+            clinicBar.setBackgroundColor(Color.rgb(16,45,55));
+            clinicBar.setText("Back    "+origin);
+            clinicBar.setOnClickListener(v->leaveClinic());
+            layout.addView(clinicBar);
+            layout.addView(web,new LinearLayout.LayoutParams(-1,0,1));
+            container.addView(layout,new FrameLayout.LayoutParams(-1,-1));
+            android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
+            s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        }else container.addView(web,new FrameLayout.LayoutParams(-1,-1));
         container.setOnApplyWindowInsetsListener((v,ins)->{
             v.setPadding(ins.getSystemWindowInsetLeft(),ins.getSystemWindowInsetTop(),ins.getSystemWindowInsetRight(),ins.getSystemWindowInsetBottom());
             return ins.consumeSystemWindowInsets();
         });
         web.setWebViewClient(new WebViewClient(){
+            @Override public void onReceivedError(WebView view,WebResourceRequest req,WebResourceError err){
+                if(connected && req.isForMainFrame() && !isFinishing())
+                    new AlertDialog.Builder(MainActivity.this).setTitle("Clinic unavailable")
+                        .setMessage("Check the clinic address and connection.")
+                        .setPositiveButton("Retry",(d,i)->web.loadUrl(origin+"/"))
+                        .setNegativeButton("Local app",(d,i)->finish()).show();
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
                 return !trusted(r.getUrl());
             }
@@ -101,12 +133,17 @@ public final class MainActivity extends Activity {
                     r.deny();return;
                 }
                 camera=r;
-                if(checkSelfPermission(Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED) answer(true);
-                else requestPermissions(new String[]{Manifest.permission.CAMERA},11);
+                if(!connected){requestVideo(r);return;}
+                new AlertDialog.Builder(MainActivity.this)
+                    .setTitle("Allow camera for this session?")
+                    .setMessage(origin+" is requesting camera access. Continue only if this is your clinic.")
+                    .setPositiveButton("Allow",(d,i)->requestVideo(r))
+                    .setNegativeButton("Cancel",(d,i)->{if(camera==r)answer(false);})
+                    .setOnCancelListener(d->{if(camera==r)answer(false);}).show();
             }
             @Override public void onPermissionRequestCanceled(PermissionRequest r){if(camera==r)camera=null;}
         });
-        web.addJavascriptInterface(new Exports(),"PhoneReports");
+        if(!connected) web.addJavascriptInterface(new Exports(),"PhoneReports");
         web.setDownloadListener((url,ua,disposition,mime,size)->{
             if(!trusted(Uri.parse(url))||!url.startsWith(origin+"/api/report?")) return;
             String cookies=android.webkit.CookieManager.getInstance().getCookie(url);
@@ -114,6 +151,8 @@ public final class MainActivity extends Activity {
                 try{
                     HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
                     c.setInstanceFollowRedirects(false);
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(30000);
                     c.setRequestProperty("Cookie",cookies);
                     try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){
                         if(!"application/pdf".equals(c.getContentType()))throw new IOException();
@@ -126,8 +165,39 @@ public final class MainActivity extends Activity {
             });
         });
         setContentView(container);
+        if(connected){web.loadUrl(origin+"/");return;}
         android.webkit.CookieManager.getInstance().setCookie(origin+"/","pm_device="+info.substring(split+1)+"; Path=/; HttpOnly; SameSite=Strict",
             ok->{if(ok&&!isDestroyed())web.loadUrl(origin+"/");});
+    }
+    private void requestVideo(PermissionRequest r){
+        if(camera!=r)return;
+        if(!foreground){answer(false);return;}
+        if(checkSelfPermission(Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED) answer(true);
+        else requestPermissions(new String[]{Manifest.permission.CAMERA},11);
+    }
+    private void leaveClinic(){
+        new AlertDialog.Builder(this).setTitle("Return to the local app?")
+            .setMessage("Save open results and sign out first, especially on a shared phone. Leaving does not sign you out.")
+            .setNegativeButton("Stay",null).setPositiveButton("Leave",(d,i)->finish()).show();
+    }
+    private void chooseClinic(){
+        if(connected || isDestroyed() || !foreground)return;
+        android.widget.EditText input=new android.widget.EditText(this);
+        input.setSingleLine(true);
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
+        input.setHint("https://clinic.example.org");
+        input.setText(getSharedPreferences("clinic",MODE_PRIVATE).getString("origin","https://"));
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Connect to a clinic")
+            .setMessage("Enter the HTTPS address given by your therapist. Confirm the address before signing in. Local records stay separate.")
+            .setView(input).setNegativeButton("Cancel",null).setPositiveButton("Connect",null).create();
+        dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            String host=ClinicOrigin.parse(input.getText().toString());
+            if(host==null){input.setError("Enter only the HTTPS clinic address, without a path.");return;}
+            getSharedPreferences("clinic",MODE_PRIVATE).edit().putString("origin",host).apply();
+            dialog.dismiss();
+            startActivity(new Intent(this,ClinicActivity.class).putExtra("clinic",host));
+        });
     }
     private void answer(boolean ok){
         grantOnResume=false;
@@ -143,6 +213,7 @@ public final class MainActivity extends Activity {
     }
     private void notice(String message){runOnUiThread(()->Toast.makeText(this,message,Toast.LENGTH_LONG).show());}
     public final class Exports{
+        @JavascriptInterface public void connect(){runOnUiThread(MainActivity.this::chooseClinic);}
         @JavascriptInterface public void json(String value,boolean trial){
             if(value==null||value.length()>2000000)return;
             runOnUiThread(()->save(value.getBytes(java.nio.charset.StandardCharsets.UTF_8),"application/json",trial?"physiomotion-webcam.json":"physiomotion-benchmark.json"));
@@ -184,6 +255,7 @@ public final class MainActivity extends Activity {
     @Override protected void onPause(){foreground=false;if(web!=null)web.onPause();super.onPause();}
     @Override public void onBackPressed(){
         if(web!=null && web.canGoBack() && web.getUrl()!=null && web.getUrl().startsWith(origin+"/admin/"))web.goBack();
+        else if(connected)leaveClinic();
         else super.onBackPressed();
     }
     @Override protected void onDestroy(){answer(false);if(web!=null)web.destroy();super.onDestroy();}

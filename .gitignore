@@ -79,3 +79,4 @@ frontend/public/wasm/
 /android/.signing/
 /android/*.apk
 /android/*.idsig
+/PhysioMotion-Clinic.zip

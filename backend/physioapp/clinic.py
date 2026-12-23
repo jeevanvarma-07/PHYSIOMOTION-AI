@@ -5,6 +5,8 @@ from django.utils import timezone
 from uuid import uuid4, UUID
 
 from django import forms
+from django.conf import settings
+from django.utils.cache import set_response_etag, get_conditional_response
 from django.contrib.auth import authenticate, login, logout
 from django.core.cache import cache
 from django.db import transaction, IntegrityError
@@ -160,7 +162,13 @@ def api(request, action):
             d = json.loads(request.body or b"{}")
             if not isinstance(d, dict):
                 raise ValueError
-            return dispatch(request, action, d)
+            response = dispatch(request, action, d)
+            if action == "state" and response.status_code == 200 and getattr(settings, "PM_CONNECTED", False):
+                response["X-Physio-Clinic"] = "connected"
+                if request.user.is_authenticated:
+                    set_response_etag(response)
+                    return get_conditional_response(request, etag=response["ETag"], response=response)
+            return response
     except (ValueError, KeyError, TypeError, OverflowError, IntegrityError):
         return error("Invalid or duplicate record. Refresh and check the values.")
 
@@ -205,7 +213,9 @@ def dispatch(request, action, d):
             return portal.patient_state(grant)
         if action not in ("session", "draft"):
             return error("Patient accounts can only submit assigned sessions.", 403)
-        p = grant.patient
+        p = get_object_or_404(PatientProfile.objects.select_for_update(), pk=grant.patient_id)
+        if not portal.current_grant(user):
+            return error("Patient access has ended.", 403)
         if d.get("patient") != p.pk:
             return error("This patient is not assigned to your account.", 403)
         parent = get_object_or_404(Entry, pk=int(d["parent"]), patient=p,
@@ -231,7 +241,7 @@ def dispatch(request, action, d):
         return error("Unknown command")
     p = None
     if action != "patient" or d.get("patient"):
-        p = get_object_or_404(patients, pk=int(d["patient"]))
+        p = get_object_or_404(patients.select_for_update(), pk=int(d["patient"]))
     parent = None
     token = None
     if action == "archive":

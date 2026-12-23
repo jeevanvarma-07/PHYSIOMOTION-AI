@@ -1,7 +1,7 @@
 import Benchmark from "./Benchmark";
 import Attendance from "./Attendance.jsx";
 import { Schedule, Weekdays } from "./Schedule";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Gauge,
@@ -302,7 +302,7 @@ function Brand() {
     </div>
   );
 }
-function Login({ submit, activate, error, clear }) {
+function Login({ submit, activate, error, clear, connected }) {
   const [joining, join] = useState(false);
   return (
     <div className={joining ? "login activating" : "login"}>
@@ -316,7 +316,7 @@ function Login({ submit, activate, error, clear }) {
       </article>
       <main>
         <div>
-          <small>Motion Lab</small>
+          <small>{connected ? location.host : "Motion Lab"}</small>
           <h1>{joining ? "Activate patient account" : "Sign in"}</h1>
           <p>
             {joining
@@ -346,6 +346,9 @@ function Login({ submit, activate, error, clear }) {
               </button>
             </>
           )}
+          {window.PhoneReports?.connect && !joining && (
+            <button className="portalLink" onClick={() => window.PhoneReports.connect()}>Connect to a clinic</button>
+          )}
           <footer>
             <ShieldCheck />
             Video stays on this device
@@ -356,7 +359,7 @@ function Login({ submit, activate, error, clear }) {
     </div>
   );
 }
-async function request(action, data) {
+async function request(action, data, etag) {
   const res = await fetch(
     "/api/" + action,
     data
@@ -372,12 +375,17 @@ async function request(action, data) {
           },
           body: JSON.stringify(data),
         }
-      : {signal: AbortSignal.timeout?.(30000)},
+      : {signal: AbortSignal.timeout?.(15000), headers: etag ? {"If-None-Match":etag} : {}},
   );
+  if (res.status === 304) return null;
   const json = await res
     .json()
     .catch(() => ({ error: "Request denied. Refresh and sign in again." }));
   if (!res.ok || json.error) throw Object.assign(Error(json.error), { status: res.status });
+  if (action === "state") {
+    json.connected = res.headers.get("X-Physio-Clinic") === "connected";
+    json.etag = res.headers.get("ETag");
+  }
   return json;
 }
 function Details({ data }) {
@@ -416,6 +424,52 @@ function App() {
     [live, open] = useState(),
     [from, since] = useState(""),
     [until, to] = useState("");
+  const version = useRef(0);
+  const [delayed, delay] = useState(false);
+  const [activeExercise, setExercise] = useState(null);
+  const syncLabel = db?.connected ? (delayed ? "Connection lost · retrying" : "Clinic connected") : "On this device";
+  useEffect(() => {
+    if (!db?.connected || !db.user || db.admin || form || live) return;
+    let closed = false, pending = false;
+    async function poll() {
+      if (closed || pending || document.hidden) return;
+      pending = true;
+      const current = version.current;
+      try {
+        const fresh = await request("state", undefined, db.etag);
+        if (closed || current !== version.current) return;
+        delay(false);
+        if (!fresh) return;
+        if (fresh.user !== db.user || fresh.role !== db.role || fresh.patient !== db.patient) {
+          setExercise(null);
+          go("Dashboard");
+          update({user:null,connected:true});
+          warn(activeExercise ? "Session ended. Sign in again and reopen the exercise to recover saved progress." : "Session ended. Sign in again.");
+          return;
+        }
+        update(fresh);
+      } catch (e) {
+        if (closed || current !== version.current) return;
+        if (e.status === 403) {
+          setExercise(null);
+          go("Dashboard");
+          update({user:null,connected:true});
+          warn("Access ended. Contact your clinic.");
+        } else delay(true);
+      } finally {
+        pending = false;
+      }
+    }
+    const timer = setInterval(poll, 10000);
+    document.addEventListener("visibilitychange", poll);
+    window.addEventListener("online", poll);
+    return () => {
+      closed = true;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", poll);
+      window.removeEventListener("online", poll);
+    };
+  }, [db, form, live, activeExercise]);
   function go(next, id, section = "Overview") {
     window.scrollTo(0, 0);
     expand(false);
@@ -430,13 +484,17 @@ function App() {
     search("");
   }
   async function run(action, data) {
+    version.current++;
     warn("");
     try {
       const result = data ? await request(action, action === "session" ? { ...data, account: db.user } : data) : {};
       const fresh = await request("state");
       if (action === "session" && fresh.user !== db.user)
         throw Object.assign(Error("Sign in again to confirm your save."), {status: 401});
+      version.current++;
+      delay(false);
       update(fresh);
+      if (action === "logout") setExercise(null);
       if (fresh.role === "patient") {
         return result;
       }
@@ -466,8 +524,11 @@ function App() {
       throw Error("Unable to verify this account.");
   }
   async function refresh() {
+    version.current++;
     try {
       const fresh = await request("state");
+      version.current++;
+      delay(false);
       update(fresh);
       warn("");
       return true;
@@ -481,6 +542,7 @@ function App() {
   if (!db?.user)
     return (
       <Login
+        connected={db?.connected}
         submit={(d) => run("login", d)}
         activate={(d) => run("activate", d)}
         clear={() => warn("")}
@@ -489,7 +551,7 @@ function App() {
     );
   if (db.role === "patient")
     return (
-      <PatientPortal request={request} reconnect={reconnect}
+      <PatientPortal syncLabel={syncLabel} setExercise={setExercise} request={request} reconnect={reconnect}
         db={db}
         run={run}
         error={error}
@@ -703,7 +765,7 @@ function App() {
           <>
             <div className="context">
               <span>{db.clinic}</span>
-              <span>On this device</span>
+              <span aria-live="polite">{syncLabel}</span>
             </div>
             <header>
               <h1>
@@ -957,7 +1019,7 @@ function App() {
                   go,
                   entries,
                 }}
-                clinic={db.clinic}
+                syncLabel={syncLabel} connected={db.connected} clinic={db.clinic}
                 launch={(e) => {
                   choose(e.patient_id);
                   open(e);

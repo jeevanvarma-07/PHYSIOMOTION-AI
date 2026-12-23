@@ -1,5 +1,9 @@
 # Executed on Windows
 
+## Connected clinic 0.7.0
+
+Run node sync.mjs from frontend after rebuilding the web app. Two independent browser contexts passed invitation activation, report delivery, retry without duplication, PDF retrieval, target revision, stale submission rejection, pause and revocation. All 56 frontend tests and all 17 Django tests passed (Django on both SQLite and PostgreSQL 16). A temporary PostgreSQL clinic passed migration, shared cache, login and secure cookie checks. After a fresh frontend build, run python scripts/package_clinic.py from the project root. The extracted archive passed collectstatic, WSGI initialization, command discovery and Django checks using local dependencies.
+
 Run node --test cameraAccess.test.js in frontend for permission and device errors. The browser workflow simulates denial, a delayed stream after backgrounding, muted video, orientation change and a disconnected track. It checks stream release and reauthorization of the view before Resume. Test native permission dialogs, lock screen, rotation and front/rear switching on Android separately.
 
 Run node --test formCheck.test.js from frontend. Synthetic cases cover both sides, sustained and transient changes, missing landmarks, sudden segment jumps and individual thresholds. The browser replay shifts the thigh independently of torso lean, restores a draft and checks therapist review. Before clinical use, compare flagged, missed, false and unassessed reps against independent observations for each movement.

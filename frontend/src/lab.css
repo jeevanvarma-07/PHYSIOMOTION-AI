@@ -664,3 +664,16 @@ article h2 {
     transform: translate(10px, -8px);
   }
 }
+
+.inbox {
+  border-block: 1px solid #c7dcdf;
+  color: #102d37;
+}
+.inbox summary { color:#00685c; padding:12px 0; cursor:pointer; }
+.inbox .row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto auto; gap:12px; text-align:left; overflow-wrap:anywhere; }
+.inbox .row span:last-of-type { font-size:13px; }
+@media(max-width:900px){
+  .inbox .row { grid-template-columns:minmax(0,1fr) auto; gap:4px; }
+  .inbox .row span { grid-column:1; }
+  .inbox .row svg { grid-column:2; grid-row:1 / span 3; }
+}

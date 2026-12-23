@@ -1,0 +1,84 @@
+import { chromium } from "playwright";
+import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import assert from "node:assert/strict";
+import {fixture,evaluate} from "./evaluate.mjs";
+const origin="http://127.0.0.1:8139";
+const env={...process.env, SECRET_KEY:randomUUID(),PM_DEMO:"0",DATABASE_URL:"sqlite:///"+randomUUID()+".sqlite3"};
+const run=(...args)=>spawn("../.venv/Scripts/python.exe",["manage.py",...args],{env,cwd:"../backend",stdio:["ignore","ignore","inherit"]});
+const password=randomUUID();
+assert.equal((await once(run("migrate"),"exit"))[0],0);
+assert.equal((await once(run("shell","-c",`from physioapp.models import *;u=User.objects.create_user("staff",is_staff=True,password="${password}");DoctorProfile.objects.create(user=u,hospital=Hospital.objects.create(admin=u,name="Sync clinic"))`),"exit"))[0],0);
+const server=run("shell","-c","from django.conf import settings;settings.PM_CONNECTED=True;from django.core.management import call_command;call_command('runserver','127.0.0.1:8139','--noreload','--nostatic')");
+let browser;
+try {
+  browser=await chromium.launch({channel:"msedge",headless:true});
+  const clinic=await browser.newPage(), phone=await browser.newPage({viewport:{width:390,height:844}});
+  for(const p of [clinic,phone]) {
+    p.setDefaultTimeout(23000);
+    p.on("pageerror",e=>console.log(e.message));
+  }
+  for(let i=0;i<50;i++) {
+    try {await clinic.goto(origin);await clinic.waitForFunction(()=>document.cookie.includes("csrftoken"),null,{timeout:1500});break;}
+    catch {await clinic.waitForTimeout(200);}
+  }
+  async function api(page,action,payload){
+    return page.evaluate(async ([action,payload])=>{
+      const r=await fetch("/api/"+action,payload?{method:"POST",headers:{"Content-Type":"application/json","X-CSRFToken":document.cookie.split("; ").find(c=>c.startsWith("csrftoken=")).split("=")[1]},body:JSON.stringify(payload)}:{});
+      const obj=await r.json();
+      if(!r.ok) throw new Error(action+" "+r.status+" "+obj.error);
+      return obj;
+    },[action,payload]);
+  }
+  await api(clinic,"login",{username:"staff",password});
+  const {patient}=await api(clinic,"patient",{name:"Home Patient",dob:"1990-01-01",consent:"Granted",area:"Knee",notes:"private chart"});
+  const plan={patient,name:"Home assignment",goals:"private goal",exercise:"knee",side:"Left",origin:40,target:120,sets:1,reps:2,start:"2020-01-01",review:"2030-01-01",status:"Active"};
+  const {id}=await api(clinic,"plan",plan);
+  const {username,code}=await api(clinic,"invite",{patient});
+  await clinic.reload();
+  await clinic.getByText(/Home reports awaiting review · 0/).waitFor();
+  await phone.goto(origin);
+  await phone.getByText("Activate patient account").click();
+  const secret=randomUUID();
+  for(const [k,v] of Object.entries({username,code,password:secret,confirmation:secret}))await phone.locator('[name="'+k+'"]').fill(v);
+  await phone.getByRole("button",{name:"Activate account"}).click();
+  await phone.getByText("My exercises").waitFor();
+  assert.ok(!JSON.stringify(await api(phone,"state")).includes("private"));
+  const replay=evaluate(fixture("normal"));
+  const report={patient,parent:id,token:randomUUID(),started:"2026-01-01T12:00:00Z",ended:"2026-01-01T12:00:09Z",seconds:replay.seconds,events:replay.events,tracking:replay.stats,lost:replay.lost,partial:0,comment:"Home report test"};
+  await api(phone,"draft",{...report,op:"keep"});
+  await phone.getByText("Set up camera").click();
+  await phone.getByText(/Recovered measurements/).waitFor();
+  await phone.getByLabel("Session comment").fill(report.comment);
+  await phone.getByRole("button",{name:"Save and send report"}).click();
+  await phone.getByText("Report delivered to your therapist.").waitFor();
+  const saved=(await api(phone,"state")).history[0];
+  assert.equal((await api(phone,"session",report)).id,saved.id);
+  await clinic.getByText(/Home reports awaiting review · 1/).waitFor();
+  await clinic.setViewportSize({width:390,height:844});
+  assert.equal(await clinic.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
+  await clinic.screenshot({path:"preview-inbox390.png"});
+  await clinic.setViewportSize({width:1440,height:900});
+  await clinic.locator(".inbox button").click();
+  await clinic.getByText("Home report test").waitFor();
+  assert.equal((await clinic.request.get(origin+"/api/report?patient="+patient)).status(),200);
+  await clinic.getByRole("button",{name:"Plans",exact:true}).click();
+  await clinic.getByRole("button",{name:"Revise plan"}).click();
+  await clinic.locator('[name="target"]').fill("130");
+  await clinic.getByRole("button",{name:"Save plan"}).click();
+  await phone.getByText(/40° → 130°/).waitFor();
+  await phone.getByText(/therapist updated your exercises/).waitFor();
+  await phone.screenshot({path:"preview-home390.png"});
+  await phone.getByText("Set up camera").click();
+  await phone.getByText("Allow camera").waitFor();
+  const latest=(await api(phone,"state")).assignments[0];
+  await assert.rejects(api(phone,"session",{...report,token:randomUUID()}),/Plan changed/);
+  await api(clinic,"plan",{...plan,parent:latest.id,status:"Paused"});
+  await phone.getByText(/therapist changed the plan/).waitFor();
+  await phone.getByText("No active exercises").waitFor();
+  await api(clinic,"revoke",{patient});
+  await phone.getByRole("heading",{name:"Sign in"}).waitFor();
+  assert.equal((await api(phone,"state")).user,null);
+  console.log("PASS two isolated clients: activation, automatic report, retry, PDF, revised target, paused plan and revocation");
+} finally {await browser?.close();server.kill();}

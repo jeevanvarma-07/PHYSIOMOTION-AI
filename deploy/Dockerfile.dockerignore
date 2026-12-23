@@ -1,0 +1,11 @@
+**
+!backend/manage.py
+!backend/local.lock
+!backend/physioapp/*.py
+!backend/physioapp/migrations/*.py
+!backend/physioapp/management/commands/create_clinic.py
+!frontend/dist/**
+backend/physioapp/test*.py
+backend/physioapp/views.py
+backend/physioapp/consumers.py
+backend/physioapp/routing.py

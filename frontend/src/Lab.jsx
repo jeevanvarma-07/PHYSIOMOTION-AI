@@ -131,6 +131,7 @@ function SessionTrace({ sessions, plans, profile, id }) {
   );
 }
 export default function Lab({
+  syncLabel, connected,
   patients,
   plans,
   active,
@@ -143,6 +144,7 @@ export default function Lab({
   clinic,
   entries,
 }) {
+  const reports = pending.filter(e => e.data.source === "Patient portal");
   const [chosen, pick] = useState(null);
   const [planId, selectPlan] = useState(null);
   const roster = patients.filter((p) => !p.archived);
@@ -182,8 +184,23 @@ export default function Lab({
       <div className="bench">
         <div className="labMeta">
           <span>{clinic} / Motion Lab</span>
-          <span>On this device</span>
+          <span aria-live="polite">{syncLabel}</span>
         </div>
+        {connected && (
+          <details className="clinicLog inbox" open={reports.length > 0}>
+            <summary aria-live="polite">Home reports awaiting review · {reports.length}</summary>
+            {reports.length === 0 && <p>New reports appear here after a patient saves a session.</p>}
+            {reports.map(e => {
+              const p = patients.find(row => row.id === e.patient_id);
+              const plan = plans.find(row => row.id === e.parent_id)?.data;
+              return <button className="row" key={e.id} onClick={() => profile(p.id, "History")}>
+                <strong>{p.name}</strong>
+                <span>{templates[plan?.exercise]?.name} · {e.data.events.length} reps</span>
+                <span>{new Date(e.created).toLocaleString()}</span><ChevronRight />
+              </button>;
+            })}
+          </details>
+        )}
         {patient ? (
           <div className="patientHeading">
             <div>

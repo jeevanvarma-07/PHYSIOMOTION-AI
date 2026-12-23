@@ -1,5 +1,9 @@
 # Engineering preview
 
+## Connected clinic 0.7.0
+
+The signed Android app can open a shared HTTPS clinic or run locally. The server archive passed local startup checks. No public host is configured. Docker, Caddy and physical phones still need testing with fictional records.
+
 Android 0.6.0 adds explicit camera reconnection, platform-specific permission guidance and progress capture on interruptions. Native lifecycle behavior still needs a device check.
 
 Android 0.5.0 adds exercise-specific camera observations, per-rep review and PDF results for all nine movements. Real-world accuracy remains unknown.

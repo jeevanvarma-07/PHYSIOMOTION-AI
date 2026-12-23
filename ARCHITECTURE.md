@@ -1,5 +1,9 @@
 # Data flow
 
+## Connected clinic 0.7.0
+
+ClinicActivity opens a separate HTTPS view without the local phone bridge. Caddy forwards requests to Django. PostgreSQL holds the shared records and cache. Visible clients check authorized state every ten seconds using conditional requests. The server locks the patient row for plan and report writes. Offline records never merge into the shared database.
+
 Camera.jsx owns each stream and pose model. On interruption it pauses the active clock, queues progress and clears confirmation. A detached request stops any stream that resolves late. Android defers a pending permission grant until resume and sends a background event on stop. Page hiding also closes capture.
 
 FormMonitor reads accepted frames after Motion.sample. It uses three to five stable initial readings and records the largest same-direction change sustained across at least 250 ms and three readings. A lost auxiliary landmark invalidates the check for that rep. Rep counting remains independent. Only the numeric formChange field accompanies each completed rep. No new frame or coordinate storage is required.

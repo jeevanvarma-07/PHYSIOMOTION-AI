@@ -1,5 +1,9 @@
 |Feature|Reference|Rights|Integration|Contribution|Verification|
 
+## Connected clinic 0.7.0
+
+Project code in ClinicActivity, ClinicOrigin, connected_settings.py, clinic.jsx and sync.mjs extends the existing portal. The deployment uses PostgreSQL, psycopg, Gunicorn and Caddy. The archive reuses the existing model and exercise guides.
+
 The camera recovery messages, MediaStream cleanup, Android lifecycle handling and fake-stream regressions were developed in this workspace.
 
 PhysioMotion implements its own 2D segment and joint change checks using MediaPipe landmarks. The exercise illustrations and [NHS lower limb exercise reference](https://www.worcsacute.nhs.uk/leaflets/lower-limb-strengthening-exercises/) provide movement context. The engineering thresholds are project choices without clinical validation.

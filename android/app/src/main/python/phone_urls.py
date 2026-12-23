@@ -40,6 +40,6 @@ def home(request):
             return redirect("/")
         except ValidationError as exc:
             error=" ".join(exc.messages)
-    return HttpResponse(format_html((settings.WHITENOISE_ROOT/"onboarding.html").read_text(),get_token(request),error))
+    return HttpResponse(format_html((settings.WHITENOISE_ROOT/"onboarding.html").read_text(),"open" if error else "",get_token(request),error))
 
 urlpatterns=[path("",home),*base[1:]]
