@@ -158,6 +158,12 @@ try {
     ).readFile(await report.path(), "utf8"),
   );
   assert.equal(data.rows.length, 1200);
+  assert.equal(data.syntheticExerciseChecks.length,30);
+  assert.ok(data.syntheticExerciseChecks.every(r=>r.passed===12));
+  assert.ok(data.observerComparisons.every(r=>r.counts===null));
+  await page.locator(".exerciseAudit summary").click();
+  assert.equal(await page.locator(".exerciseAuditRow").count(),30);
+  await page.locator(".exerciseAudit summary").click();
   assert.equal(data.emptyScenes.samples.length, 30);
   console.log(
     "Model results",
@@ -373,7 +379,7 @@ try {
       await route.fulfill({ response, body: patched });
     });
     await page.reload();
-    const replay = fixture("normal").frames;
+    const replay = fixture("normal","knee","Left",640,480).frames;
     // Retain the initial stationary frames but resume with the second movement.
     const firstMove = replay.findIndex(frame => frame.referenceAngle !== replay[0].referenceAngle);
     if (resume) replay.splice(firstMove, (replay.length - firstMove) / 2);
@@ -415,7 +421,12 @@ try {
     true,
   );
   await page.locator(".jointReadings").getByText("Visible").nth(2).waitFor();
+  await page.locator(".baselineRead").getByText(/Personal start/).waitFor();
   await checkLayout("position");
+  await page.setViewportSize({width:390,height:844});
+  await page.locator(".cameraSetup").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+  await page.screenshot({path:"preview-calibration390.png"});
+  await page.setViewportSize({width:1440,height:900});
   await page.getByRole("checkbox").check();
   await click("Start");
   await page.locator(".liveCue").getByText("Ready", { exact: true }).waitFor();
@@ -645,7 +656,9 @@ try {
   assert.equal(await page.getByText(/2 \/ .*reps/).count(), 0);
   await click("Stop trial");
   await page.getByLabel("Observer count").fill("3");
+  await page.getByLabel(/Independent start angle/).fill("32");
   await click("Reveal comparison");
+  await page.getByText(/Absolute difference 2.0°/).waitFor();
   await page.getByText("0 of 1 counts match", { exact: false }).waitFor();
   assert.equal(await page.locator(".trialNumbers b").nth(1).innerText(), "2");
   await checkLayout("trialResult");

@@ -13,7 +13,7 @@ skin, dark, teal, ink, mint = "#E7A27D", "#507682", "#008F80", "#102D37", "#8EF4
 def move(p, angle, length):
     return p[0]+length*sin(radians(angle)), p[1]+length*cos(radians(angle))
 
-def frame(key, u):
+def frame(key, u, reference=False):
     im = Image.new("RGB", (640*S,480*S),ink)
     d = ImageDraw.Draw(im)
     def dot(p, r, color):
@@ -145,6 +145,8 @@ def frame(key, u):
     if key in ("seatedReach","seatedSide","bentReach","bentSide","overhead","backReach","wallWalk"): joints=hip,shoulder,elbow
     if key in ("march","hinge","sitHinge","legLift"): joints=shoulder,hip,knee
     if key in ("heelRaise","toeRaise"): joints=knee,ankle,toe
+    if reference:
+        return joints
     for a,b in zip(joints,joints[1:]): line(a,b,3,mint)
     for p in joints:
         dot(p,7,ink)
@@ -152,7 +154,7 @@ def frame(key, u):
     return im.resize((640,480),Image.Resampling.LANCZOS)
 
 import sys
-for key in (sys.argv[1:] or ['knee', 'elbow', 'shoulder', 'elbowExtension', 'kneeCurl', 'armLift', 'hipLift', 'hipSide', 'squat', 'heelSlide', 'standUp', 'wallSlide', 'chairSquat', 'march', 'hinge', 'sitHinge', 'legLift', 'seatedReach', 'seatedSide', 'backReach', 'bentReach', 'bentSide', 'wallWalk', 'overhead', 'curl', 'straighten', 'highExtension', 'wallPress', 'heelRaise', 'toeRaise']):
+for key in ([] if __name__ != "__main__" else sys.argv[1:] or ['knee', 'elbow', 'shoulder', 'elbowExtension', 'kneeCurl', 'armLift', 'hipLift', 'hipSide', 'squat', 'heelSlide', 'standUp', 'wallSlide', 'chairSquat', 'march', 'hinge', 'sitHinge', 'legLift', 'seatedReach', 'seatedSide', 'backReach', 'bentReach', 'bentSide', 'wallWalk', 'overhead', 'curl', 'straighten', 'highExtension', 'wallPress', 'heelRaise', 'toeRaise']):
     frame(key,.75).save(OUT/(key+".webp"),quality=92)
     cmd=[get_ffmpeg_exe(),"-loglevel","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s","640x480","-r","24","-i","-","-an","-c:v","libx264","-threads","2","-pix_fmt","yuv420p","-crf","19","-movflags","+faststart",str(OUT/(key+".mp4"))]
     with subprocess.Popen(cmd,stdin=subprocess.PIPE) as proc:

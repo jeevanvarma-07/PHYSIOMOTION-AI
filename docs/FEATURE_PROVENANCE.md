@@ -1,5 +1,9 @@
 |Feature|Reference|Rights|Integration|Contribution|Verification|
 
+## Camera calibration 0.11.0
+
+Calibration uses median image-plane angle and relative landmark geometry. View suggestions are unvalidated heuristics. Independent test vectors in exerciseValidation.js are engineering data. The guide diagnostic reuses project-authored animations, drawing coordinates from scripts/render_guides.py and the packaged Pose Lite detector. No patient records or recordings were used.
+
 ## Session feedback 0.10.0
 
 Recovery.jsx and recoveryData.js use local SVG rendering and recorded session data. The 0–10 pain rating and 1–5 difficulty question are self-reports. The projected angle graph averages each completed repetition’s maximum minus minimum. It is sensitive to camera view and exercise targets.

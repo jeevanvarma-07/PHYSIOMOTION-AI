@@ -69,6 +69,9 @@ def report(patient):
                          f"Torso change {tilt:.1f} deg" + (" / Above review threshold" if flag else ""))
         for k, v in d.items():
             if k not in ("events", "tracking") and v is not None and v != "":
+                if k == "calibration":
+                    line(f"Initial camera baseline {v['angle']} deg / spread {v['spread']} deg / {v['frames']} frames")
+                    continue
                 if k == "exercise" and v in MOVEMENTS:
                     v = MOVEMENTS[v][0]
                 label = {"pain": "Patient pain /10", "difficulty": "Patient difficulty /5",

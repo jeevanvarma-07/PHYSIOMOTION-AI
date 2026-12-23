@@ -1,3 +1,4 @@
+import { exerciseChecks, byExercise } from "./exerciseValidation";
 import Trial from "./Trial";
 import { useState, useEffect, useRef } from "react";
 import { Download, Play } from "lucide-react";
@@ -51,6 +52,8 @@ export default function Benchmark() {
   const [trial, showTrial] = useState(false);
   const [rowsLive, record] = useState([]);
   const [suite] = useState(benchmark);
+  const [checks] = useState(exerciseChecks);
+  const comparisons=byExercise(rowsLive);
   const [scenario, choose] = useState("");
   const [movement, pick] = useState("");
   const [result, setResult] = useState(null);
@@ -114,6 +117,8 @@ export default function Benchmark() {
           onClick={() =>
             download({
               ...suite,
+              syntheticExerciseChecks:checks,
+              observerComparisons:comparisons,
               emptyScenes: result,
               exported: new Date().toISOString(),
             })
@@ -125,6 +130,23 @@ export default function Benchmark() {
       <button disabled={progress !== null} onClick={() => showTrial(true)}>
         Webcam trial
       </button>
+      <details className="exerciseAudit">
+        <summary>Exercise validation · {checks.length} movements</summary>
+        <p>Each exercise has 12 generated checks for complete cycles, short attempts and occlusion on both sides in portrait and landscape. These bypass the pose model.</p>
+        <p>Observer results come from this visit to Benchmark. Count error is the mean absolute difference in reps. Angle error covers only independently measured starting holds.</p>
+        {checks.map(({exercise,passed,cases},i)=>{
+          const result=comparisons[i];
+          return <div className="exerciseAuditRow" key={exercise}>
+            <div><strong>{templates[exercise].name}</strong><br/>
+              {templates[exercise].view} view · {templates[exercise].labels}</div>
+            <div>Generated · {passed}/{cases} passed<br/>
+              {result.counts ? <>Observer trials · Left {result.left?.trials ?? 0} / Right {result.right?.trials ?? 0}<br/>
+                Count error {result.counts.countMAE.toFixed(2)} reps · {Math.round(100*result.counts.coverage)}% frames accepted<br/>
+                {result.references ? "Start error "+result.startMAE.toFixed(1)+"° across "+result.references+" references" : "No angle references"}</> :
+                "Observer trials pending"}</div>
+          </div>;
+        })}
+      </details>
       <div className="benchGrid">
         <div>
           <div className="benchFilters">

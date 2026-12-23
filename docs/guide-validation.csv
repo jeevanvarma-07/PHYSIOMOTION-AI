@@ -1,0 +1,31 @@
+Exercise,Illustrated side assumption,Synthetic passes,Synthetic cases,Guide frames,Single pose frames,Accepted frames,Illustration angle MAE degrees,Excluded frames by reason,Human accuracy
+Seated knee extension,Right,12,12,24,7,0,,absent=17 hidden=7,Untested
+Seated elbow flexion,Right,12,12,24,0,0,,absent=24,Untested
+Shoulder abduction,Left,12,12,24,21,0,,hidden=21 absent=3,Untested
+Seated elbow extension,Right,12,12,24,0,0,,absent=24,Untested
+Standing knee flexion,Right,12,12,24,4,0,,absent=20 hidden=4,Untested
+Shoulder flexion,Right,12,12,24,10,0,,absent=14 hidden=1 short=9,Untested
+Standing hip flexion,Right,12,12,24,20,4,5.13,hidden=10 recovering=6 absent=4,Untested
+Standing hip abduction,Left,12,12,24,24,0,,hidden=23 recovering=1,Untested
+Supported mini squat,Right,12,12,24,10,5,3.09,absent=14 recovering=2 hidden=3,Untested
+Seated heel slide,Right,12,12,24,13,5,2.75,absent=11 hidden=7 recovering=1,Untested
+Sit to stand,Right,12,12,24,17,9,3.97,absent=5 recovering=4 hidden=4 crowd=2,Untested
+Wall mini squat,Right,12,12,24,17,9,1.82,absent=4 hidden=6 recovering=2 crowd=3,Untested
+Chair squat,Right,12,12,24,13,3,3.52,hidden=5 absent=10 recovering=5 crowd=1,Untested
+Seated march,Right,12,12,24,0,0,,absent=24,Untested
+Standing hip hinge,Right,12,12,24,17,11,5.88,absent=7 recovering=4 hidden=2,Untested
+Seated hip hinge,Right,12,12,24,18,3,6.49,absent=6 hidden=13 recovering=2,Untested
+Supported straight leg lift,Right,12,12,24,24,1,56.32,hidden=20 recovering=3,Untested
+Seated forward arm raise,Right,12,12,24,0,0,,absent=24,Untested
+Seated lateral arm raise,Left,12,12,24,1,0,,absent=23 recovering=1,Untested
+Standing shoulder extension,Right,12,12,24,0,0,,absent=24,Untested
+Bent-arm forward raise,Right,12,12,24,0,0,,absent=24,Untested
+Bent-arm lateral raise,Left,12,12,24,7,0,,absent=17 hidden=7,Untested
+Forward wall walk,Right,12,12,24,3,0,,absent=21 short=2 hidden=1,Untested
+Seated overhead reach,Right,12,12,24,0,0,,absent=24,Untested
+Standing elbow curl,Right,12,12,24,0,0,,absent=24,Untested
+Standing elbow extension,Right,12,12,24,0,0,,absent=24,Untested
+Raised-arm elbow extension,Right,12,12,24,0,0,,absent=24,Untested
+Wall push-up,Right,12,12,24,0,0,,absent=24,Untested
+Seated heel raise,Right,12,12,24,0,0,,absent=24,Untested
+Seated toe raise,Right,12,12,24,0,0,,absent=24,Untested

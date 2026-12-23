@@ -1,5 +1,9 @@
 # Engineering preview
 
+## Camera calibration 0.11.0
+
+Calibration uses a short stable hold for each session and resume. The initial baseline is retained for history and exports. The 30-exercise synthetic checks passed. The detector accepted only 50 of 720 guide illustration frames. Human accuracy remains unmeasured.
+
 ## Session feedback 0.10.0
 
 Patient summaries accept optional pain and difficulty ratings. Therapists can leave a private review and an optional message. The patient portal lists the latest 30 shared messages independently of recent history. Both roles can compare sessions by movement and side.

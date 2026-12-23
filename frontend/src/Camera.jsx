@@ -1,7 +1,8 @@
 import { Feedback } from "./Recovery";
 import { cameraMessage } from "./cameraAccess";
 import CameraSetup from "./CameraSetup.jsx";
-import { SetupCheck, setupView, margin } from "./setupCheck";
+import { setupView, margin } from "./setupCheck";
+import { Calibration, scaleHint, viewHint } from "./calibration";
 import { liveCue } from "./liveCue";
 import "./liveCue.css";
 import { Study } from "./Movement";
@@ -46,6 +47,7 @@ export default function Camera({
   function measurement() {
     const m = engine.current;
     return {
+      calibration: state.initialBaseline,
       token: state.token, started: state.started, ended: state.ended,
       parent: entry.id, events: m.events, seconds: state.elapsed,
       lost: m.lost, partial: m.partial, tracking: state.tracking,
@@ -132,6 +134,7 @@ export default function Camera({
     if (trial) {
       save({
         plan,
+        calibration: state.initialBaseline,
         detected: engine.current.events.length,
         partial: engine.current.partial,
         seconds: state.elapsed,
@@ -155,7 +158,7 @@ export default function Camera({
     let active = true;
     draft("read").then(({draft: d}) => {
       if (!active || !d) return;
-      Object.assign(state, {token: d.token, started: d.started, ended: d.ended,
+      Object.assign(state, {initialBaseline:d.calibration, token: d.token, started: d.started, ended: d.ended,
         elapsed: d.seconds, tracking: d.tracking});
       engine.current = Object.assign(new Motion(plan), {
         events: d.events, lost: d.lost, partial: d.partial,
@@ -175,7 +178,7 @@ export default function Camera({
   useEffect(() => {
     if (device === null) return;
     const gate = new TrackingGate(plan);
-    const setup = new SetupCheck();
+    const setup = new Calibration();
     const preview = video.current;
     const overlay = canvas.current;
     let startup, muted, track;
@@ -322,13 +325,8 @@ export default function Camera({
             }
             let check;
             if (!state.running) {
-              const progress = setup.read(raw, now);
-              check = setupView(
-                plan,
-                lm ? ps : null,
-                frameData.reason,
-                progress,
-              );
+              check = setup.read(plan, lm ? ps : null, frameData, w, h, now);
+              if(check.baseline) check.viewAdvice=viewHint(plan,lm,w,h);
               ctx.save();
               for (const [i, joint] of check.joints.entries()) {
                 if (joint.state !== "Near edge") continue;
@@ -395,6 +393,7 @@ export default function Camera({
               form,
               secondaryVisible: secondary != null,
               setup: check,
+              framing: state.running && raw!==null ? scaleHint(ps,w,h,state.scale) : null,
               reason: frameData.reason,
               ready: check?.progress === 1,
               angle: state.running ? m.value : raw,
@@ -485,6 +484,7 @@ export default function Camera({
                   info={info}
                   template={template}
                   side={plan.side}
+                  trial={trial}
                   confirmed={confirmed}
                 />
               )}
@@ -509,6 +509,9 @@ export default function Camera({
                         display({});
                         return;
                       }
+                      state.initialBaseline ??= info.setup.baseline;
+                      state.baseline = info.setup.baseline;
+                      state.scale = info.setup.scale;
                       engine.current ??= new Motion(plan);
                       state.started ??= new Date().toISOString();
                       mark("");
@@ -553,6 +556,7 @@ export default function Camera({
                   </span>
                 </div>
               )}
+              {state.running && !trial && info.framing && <p role="status">{info.framing}</p>}
               {device === null ? (
                 <button onClick={() => select("")}>{error ? "Reconnect camera" : "Allow camera"}</button>
               ) : (
@@ -589,6 +593,7 @@ export default function Camera({
           {mode === "Summary" && (
             <>
               <h3>Session summary</h3>
+              {state.initialBaseline && <p>Initial camera baseline · {state.initialBaseline.angle}° · {state.initialBaseline.frames} frames</p>}
               {checkpoint && <p>{checkpoint}</p>}
               {patientMode && <FormReview events={m.events} plan={plan} />}
               {patientMode ? (
@@ -632,7 +637,7 @@ export default function Camera({
         </div>
         <div>
           <small>{mode}</small>
-          {state.min != null && (
+          {!trial && state.min != null && (
             <p>
               Observed {state.min.toFixed(1)}° – {state.max.toFixed(1)}°
             </p>
@@ -640,7 +645,7 @@ export default function Camera({
           <h2>
             {mode === "Summary"
               ? "Ended"
-              : info.angle == null
+              : trial ? "Observer trial" : info.angle == null
                 ? "—"
                 : Math.round(info.angle) + "° estimated"}
           </h2>
@@ -648,6 +653,9 @@ export default function Camera({
             Start {plan.origin}° → target {plan.target}° · hold {plan.hold || 0}{" "}
             s
           </p>
+          {!trial && state.baseline && state.running && info.angle!=null && (
+            <p>From calibrated start · {Math.abs(info.angle-state.baseline.angle).toFixed(1)}°</p>
+          )}
           {trial ? (
             <p>Observer trial · Count hidden until submission</p>
           ) : (

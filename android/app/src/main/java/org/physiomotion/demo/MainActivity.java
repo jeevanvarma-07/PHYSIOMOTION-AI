@@ -84,7 +84,7 @@ public class MainActivity extends Activity {
         origin=connected ? info : info.substring(0,split);
         web=new WebView(this);
         WebSettings s=web.getSettings();
-        s.setUserAgentString(s.getUserAgentString()+" PhysioMotion/0.10");
+        s.setUserAgentString(s.getUserAgentString()+" PhysioMotion/0.11");
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);

@@ -1,5 +1,9 @@
 # Priority queue
 
+## Camera calibration 0.11.0
+
+Run the observer protocol on physical devices after the user is ready. Prioritize supported straight leg lift because of a large error on one illustrated frame. Check left and right, angle reference alignment, framing prompts and interrupted calibration for each exercise. Human accuracy, form detection and dynamic angle validity remain unverified.
+
 ## Session feedback 0.10.0
 
 On two physical devices, check the ratings with the keyboard open, message refresh, optional fields left blank, graph values and full PDF handling. Use fictional records.

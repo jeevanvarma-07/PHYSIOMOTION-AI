@@ -1,5 +1,16 @@
 # Measuring tracking reliability
 
+## Version 0.11.0 evidence
+
+**No human accuracy estimate is available.** Separate the following evidence in any presentation.
+
+1. The existing 1,200 generated replays check tracking and rep logic. The new suite adds 360 generated cases. Each movement has a separately declared landmark triplet and test angle range. Both sides and two frame shapes cover a complete cycle, a short attempt and an occluded joint. All 360 passed. These fixtures bypass the pose detector. Their angles are arbitrary testing inputs.
+2. The [illustration diagnostic](guide-validation.csv) runs the packaged model on all 30 original animated guides. The diagnostic samples every fifth frame of each 120-frame clip at its midpoint, with a fresh video detector per clip. It assumes the right side for profile illustrations and the left for front views. It compares accepted projected angles to the intended drawn joints using the cosine rule. The drawn figures and assumed side are imperfect references.
+3. Of 720 illustrated frames, 226 had one detected pose. The gate accepted 50 across nine guides. Of the 670 rejected frames, 488 had no detected pose, 134 had low visibility, 31 were recovering, 11 had short segments and six had multiple poses. Twenty-one guides had no accepted frames. Blank angle errors mean no estimate. Supported straight leg lift had one accepted frame with 56.32 degrees of error. Do not generalize the accepted subset to people or change thresholds to fit the artwork.
+4. Benchmark → Webcam trial records a supervised count before revealing the app count. For an optional static angle comparison, independently measure the same projected three-point included angle during the initial hold. Record it before Start, then enter it after stopping. Leave it blank when unavailable. The assigned start angle is not a reference measurement. The export separates left and right count scores, accepted coverage and absolute start-angle errors by movement. Dynamic angle and compensation accuracy require separately annotated references. Export before leaving Benchmark.
+
+To reproduce the illustration diagnostic, build frontend, make Python with Pillow and imageio-ffmpeg available via GUIDE_PYTHON or the project virtual environment and run node guide-check.mjs in frontend with Playwright and Edge installed. It uses intercepted local requests, reads the compiled guides and writes docs/guide-validation.csv. No webcam is opened.
+
 Run `node evaluate.mjs` in frontend to reproduce eight synthetic knee sequences. The reference is a count of fully observable cycles. An interrupted cycle is deliberately excluded even when the simulated limb completes the movement.
 
 | Synthetic input | Expected | Target crossings | Earlier state machine | Guarded state machine | Frames accepted |

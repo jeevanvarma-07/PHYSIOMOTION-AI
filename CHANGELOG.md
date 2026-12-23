@@ -1,5 +1,9 @@
 # Initial engineering increment
 
+## Camera calibration 0.11.0
+
+Added personal camera baselines, framing advice, angle change from the latest hold, initial baseline in session summaries and PDF, and exercise-level benchmark results. Optional observer references now support a static start-angle comparison.
+
 ## Session feedback 0.10.0
 
 Added optional patient ratings, session-linked therapist messages and four recovery graphs. Weekly summaries show submitted ratings. The full clinical PDF includes therapist notes and shared messages.

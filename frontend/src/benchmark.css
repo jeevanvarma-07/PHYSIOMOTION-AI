@@ -230,3 +230,8 @@
     padding: 0;
   }
 }
+
+.exerciseAudit { margin-block:18px; border-block:1px solid #bed4d7; padding:12px 0; }
+.exerciseAudit summary { color:#00675b; font-weight:600; padding:10px 0; cursor:pointer; }
+.exerciseAuditRow { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr)); gap:6px 20px; padding:14px 0; border-top:1px solid #c9dadd; font-size:14px; color:#365762; line-height:1.55; break-inside:avoid; }
+.exerciseAuditRow strong { color:#102d37; }

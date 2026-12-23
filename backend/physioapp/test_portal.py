@@ -89,9 +89,13 @@ class PortalTests(TestCase):
         for field, invalid in (("pain", -1), ("pain", 11), ("pain", False),
                                ("difficulty", 0), ("difficulty", 6), ("difficulty", 2.5)):
             self.assertEqual(self.send("session", **scope, **result, **{field: invalid}).status_code, 400)
-        result.update(pain=0, difficulty=5)
+        baseline = dict(angle=31.2, spread=1.5, frames=12)
+        for bad in (dict(frames=4), dict(angle=181), dict(spread=6), dict(video="untrusted")):
+            self.assertEqual(self.send("session", calibration={**baseline, **bad}, **scope, **result).status_code, 400)
+        result.update(pain=0, difficulty=5, calibration=baseline)
         sid = self.send("session", **scope, **result).json()["id"]
         entry = Entry.objects.get(pk=sid)
+        self.assertEqual(entry.data["calibration"], baseline)
         self.assertEqual(entry.author.username, self.invite["username"])
         self.assertEqual(entry.data["source"], "Patient portal")
         self.assertFalse(entry.data["completed"])

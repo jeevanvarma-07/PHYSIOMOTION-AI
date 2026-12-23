@@ -149,7 +149,17 @@ def measurement(d, plan):
         cleaned.append(row)
     if occupied + lost > duration + .01:
         raise ValueError
-    return dict(tracking=tracking, started=started.isoformat(), ended=ended.isoformat(), events=cleaned, seconds=duration, lost=lost, partial=partial,
+    extra = {}
+    if "calibration" in d:
+        baseline = d["calibration"]
+        if not isinstance(baseline, dict) or set(baseline) != {"angle", "spread", "frames"}:
+            raise ValueError
+        frames = baseline["frames"]
+        if type(frames) is not int or not 5 <= frames <= 160:
+            raise ValueError
+        extra["calibration"] = dict(angle=number(baseline["angle"], 180),
+                                    spread=number(baseline["spread"], 5), frames=frames)
+    return dict(**extra, tracking=tracking, started=started.isoformat(), ended=ended.isoformat(), events=cleaned, seconds=duration, lost=lost, partial=partial,
                 comment=str(d.get("comment", ""))[:1000], model="Pose Lite 1",
                 algorithm="2D v2" if tracking is not None else "2D v1", completed=len(reps) == plan["sets"] * plan["reps"])
 

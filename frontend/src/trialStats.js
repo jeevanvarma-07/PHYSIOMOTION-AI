@@ -9,9 +9,12 @@ export function validTrial({ exercise, side, origin, target }) {
   );
 }
 
-export function compareTrial(sample, observed) {
+export function compareTrial(sample, observed, reference=null) {
   if (!Number.isSafeInteger(observed) || observed < 0)
     throw Error("Enter a whole number of observed reps.");
+  const cameraStart=sample.calibration?.angle ?? null;
+  if (reference!==null && (![reference,cameraStart].every(n=>Number.isFinite(n) && n>=0 && n<=180)))
+    throw Error("The reference needs a calibrated angle and a value from 0 to 180 degrees.");
   const { plan, detected, seconds, tracking, latencies, partial } = sample;
   const frames = tracking.frames;
   if (!frames || !(seconds > 0) || latencies.length !== frames)
@@ -25,6 +28,9 @@ export function compareTrial(sample, observed) {
     origin: plan.origin,
     target: plan.target,
     observed,
+    cameraStart,
+    referenceStart:reference,
+    startError:reference===null ? null : cameraStart-reference,
     detected,
     error: detected - observed,
     partial,

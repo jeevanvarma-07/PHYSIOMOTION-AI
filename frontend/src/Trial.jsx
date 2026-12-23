@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { byExercise } from "./exerciseValidation";
 import Camera from "./Camera";
 import { templates } from "./motion";
 import { compareTrial, scoreTrials, validTrial } from "./trialStats";
@@ -34,6 +35,7 @@ export default function Trial({ back, rows, add, download }) {
                 compareTrial(
                   pending,
                   e.currentTarget.elements.observed.valueAsNumber,
+                  e.currentTarget.elements.reference.value==="" ? null : e.currentTarget.elements.reference.valueAsNumber,
                 ),
               );
               cancel();
@@ -46,6 +48,11 @@ export default function Trial({ back, rows, add, download }) {
             Observer count
             <input type="number" min="0" step="1" required name="observed" />
           </label>
+          <label>
+            Independent start angle (°), optional
+            <input type="number" name="reference" min="0" max="180" step="0.1" />
+          </label>
+          <p>Use only a separate measurement of the same three-point angle at the initial hold. Leave blank if unavailable. Do not enter the assigned target.</p>
           {error && <p role="alert">{error}</p>}
           <button>Reveal comparison</button>
           <button className="light" type="button" onClick={cancel}>
@@ -67,7 +74,7 @@ export default function Trial({ back, rows, add, download }) {
         <p>
           One consenting volunteer in view. The supervising observer stays
           outside the frame and counts full cycles. Select Stop trial to enter
-          the count.
+          the count. For a starting-angle comparison, record a separate measurement during the initial hold before pressing Start.
         </p>
         <p>
           No video or patient records are saved. Download results before leaving
@@ -99,6 +106,9 @@ export default function Trial({ back, rows, add, download }) {
               {latest.processedFPS.toFixed(1)} processed fps ·{" "}
               {latest.medianMs.toFixed(1)} ms median inference
             </p>
+            <p>Initial camera angle · {latest.cameraStart}° · {latest.startError===null
+              ? "No independent angle reference"
+              : "Absolute difference "+Math.abs(latest.startError).toFixed(1)+"°"}</p>
             <h3>All trials</h3>
             <p>
               {score.exact} of {score.trials} counts match ·{" "}
@@ -116,6 +126,7 @@ export default function Trial({ back, rows, add, download }) {
                     protocol:
                       "Webcam · observer count entered before reveal · no independent verification of input source",
                     summary: score,
+                    byExercise: byExercise(rows),
                     trials: rows,
                   },
                   "physiomotion-webcam.json",

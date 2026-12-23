@@ -47,3 +47,9 @@ Open the patient’s History and select Record review on the session. Private th
 Therapists open Progress from the patient profile and can narrow the date range. Patients open Recovery trends under My exercises. Select an exercise, side and measure. Each graph shows up to 12 matching sessions. The patient selection is drawn from the most recent 30 saved sessions. Choose View session values for dates and values.
 
 The graphs show pain, difficulty, percentage of the assigned repetitions completed or average camera angle change per completed rep. Sessions have equal horizontal spacing regardless of elapsed time. A skipped rating leaves a gap. Targets and camera position can change between sessions, so use the graphs alongside the clinical assessment.
+
+## Calibrating a session
+
+Keep one person in view and use the side and camera orientation shown for the assigned exercise. Place the three highlighted joints inside the dashed frame. Keep the device steady and hold the prescribed starting position. Personal start shows the median estimated angle and the variation during the hold. Confirm the view with the therapist. A stable reading alone cannot verify the selected side or starting position.
+
+The live display shows absolute change from this baseline. If framing changes, pause, check the view and repeat the hold. A new hold refreshes the live reference on resume. The initial baseline remains with the session. Camera calibration leaves prescribed boundaries and rep rules unchanged. If the start boundary is unreachable, ask the therapist to review the setup and plan.

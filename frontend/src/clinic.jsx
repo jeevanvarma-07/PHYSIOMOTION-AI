@@ -693,6 +693,7 @@ function App() {
           {d.seconds.toFixed(1)} s ·{" "}
           {Math.round(100 * (1 - d.lost / d.seconds))}% tracked
         </p>
+        {d.calibration && <p>Initial camera baseline · {d.calibration.angle}° · {d.calibration.spread}° spread across {d.calibration.frames} frames</p>}
         <Ratings data={d} />
         <p>{d.comment}</p>
         <Quality tracking={d.tracking} events={d.events} plan={plan} />

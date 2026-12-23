@@ -1,3 +1,15 @@
+.cameraSetup p.viewAdvice { color:#894300; font-weight:600; }
+.baselineRead {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:6px;
+  padding:12px 0 4px;
+  font-size:14px;
+  color:#365762;
+}
+.baselineRead strong { font:500 16px var(--mono); color:#00675b; }
 .cameraSetup {
   padding: 14px 0 10px;
   color: #102d37;
