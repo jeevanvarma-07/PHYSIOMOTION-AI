@@ -142,11 +142,11 @@ try {
   await page.getByText("Clinic overview").waitFor();
   await checkLayout("dashboard");
   await click("Benchmark");
-  await page.getByText("360 / 360", { exact: true }).waitFor();
+  await page.getByText("1200 / 1200", { exact: true }).waitFor();
   await click("Run model test");
   await page.getByText("Median inference").waitFor({ timeout: 30000 });
   await page.getByLabel("Test condition").selectOption("jump");
-  await page.getByText("36 / 36", { exact: true }).waitFor();
+  await page.getByText("120 / 120", { exact: true }).waitFor();
   await checkLayout("benchmark");
   const [report] = await Promise.all([
     page.waitForEvent("download"),
@@ -157,7 +157,7 @@ try {
       await import("node:fs/promises")
     ).readFile(await report.path(), "utf8"),
   );
-  assert.equal(data.rows.length, 360);
+  assert.equal(data.rows.length, 1200);
   assert.equal(data.emptyScenes.samples.length, 30);
   console.log(
     "Model results",
@@ -183,13 +183,16 @@ try {
   await click("Navigation");
   await click("Exercise library");
   await checkLayout("library");
+  await page.setViewportSize({width:390,height:844});
+  await page.waitForTimeout(380);
+  await page.screenshot({path:"preview-library390.png"});
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({width:390, height:844});
   await page.locator(".guidePicker select").selectOption("hipSide");
   assert.ok((await page.locator(".guideFocus video").getAttribute("src")).endsWith("hipSide.mp4"));
   await page.setViewportSize({width:1440, height:900});
   const choices = page.locator(".guideIndex button");
-  assert.equal(await choices.count(), 9);
+  assert.equal(await choices.count(), 30);
   for (const row of await choices.all()) {
     await row.click();
     const clip = page.locator(".guideFocus video");
@@ -201,9 +204,15 @@ try {
       v.pause();
     });
   }
-  await page.getByRole("button", {name: "Hip", exact:true}).click();
-  assert.equal(await choices.count(), 2);
-  await page.getByRole("button", {name:"All",exact:true}).click();
+  await page.getByLabel("Body area").selectOption("Hip");
+  assert.equal(await choices.count(), 6);
+  await page.getByLabel("Movement problem").selectOption("Lifting the leg");
+  await page.getByRole("combobox",{name:"Position"}).selectOption("Seated");
+  assert.equal(await choices.count(),1);
+  await page.getByText("Seated march",{exact:true}).first().waitFor({state:"attached"});
+  await page.getByLabel("Find exercise").fill("elbow");
+  await page.getByText(/No exercises match/).waitFor();
+  await click("Clear filters");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await click("Motion Lab");
   await click("Register patient");
@@ -227,6 +236,9 @@ try {
   await page.getByLabel("Thursday", { exact: true }).check();
   const today = new Date().toLocaleDateString("en-GB", { weekday: "long" });
   await page.getByLabel(today, { exact: true }).check();
+  assert.equal(await page.getByLabel("Body area").inputValue(),"Knee");
+  await page.getByLabel("Movement problem").selectOption("Straightening the knee");
+  await page.locator('[name="exercise"]').selectOption("knee");
   await checkLayout("schedule");
   await form(
     {
@@ -538,7 +550,8 @@ try {
   await click("Revise plan");
   await click("Add exercise");
   const second = page.getByRole("group", { name: "Exercise 2", exact: true });
-  await second.locator("select").first().selectOption("elbow");
+  await second.getByLabel("Body area").selectOption("Elbow");
+  await second.locator('[name$=".exercise"]').selectOption("elbow");
   await second.locator("select").last().selectOption("Right");
   for (const [field, value] of Object.entries({
     origin: "150",

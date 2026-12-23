@@ -23,7 +23,7 @@ import "@fontsource/ibm-plex-sans/latin-400.css";
 import "@fontsource/ibm-plex-sans/latin-500.css";
 import "@fontsource/ibm-plex-sans/latin-600.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
-import { Study, Timing, Library } from "./Movement";
+import { Study, Timing, Library, ExerciseFilters, matching, areaFor } from "./Movement";
 import { Quality, PersonalBaseline } from "./Quality";
 import { Access, Activation, PatientPortal } from "./Portal";
 import Lab from "./Lab";
@@ -90,14 +90,21 @@ const sharedFields = Object.fromEntries(
 const movementFields = Object.fromEntries(
   Object.entries(fields.plan).filter(([key]) => !sharedKeys.includes(key)),
 );
-function Fields({ kind, initial, definitions, prefix = "" }) {
-  const [movement, selectMovement] = useState(initial.exercise || (prefix ? "" : "knee"));
-  const guide = templates[movement];
+function Fields({ kind, initial, definitions, prefix = "", region }) {
+  const [movement, selectMovement] = useState(initial.exercise || "");
+  const [filters, filter] = useState(() => ({area: initial.exercise ? "" : areaFor(region)}));
+  const options = definitions.exercise ? matching(filters).map(([key]) => key) : [];
+  const current = options.includes(movement) ? movement : "";
+  const guide = templates[current];
   return (
     <div className="fields">
+      {definitions.exercise && <ExerciseFilters filters={filters} change={next => {
+        filter(next);
+        if (!matching(next).some(([key]) => key === movement)) selectMovement("");
+      }} />}
       {definitions.exercise && (
         <p className="angleHint">
-          {guide ? `${guide.view} view · ${guide.labels}. Set the target at least 5° ${guide.sign > 0 ? "above" : "below"} the start angle.` : "Choose an exercise to see the camera view and angle direction."}
+          {guide ? `${guide.cue} ${guide.view} view · ${guide.labels}. Set the target at least 5° ${guide.sign > 0 ? "above" : "below"} the start angle.` : "Choose an exercise to see the camera view and angle direction."}
         </p>
       )}
       {Object.entries(definitions).map(([k, v]) => {
@@ -136,22 +143,22 @@ function Fields({ kind, initial, definitions, prefix = "" }) {
           kind === "review" ||
           (kind === "plan" && k === "goals");
         return (
-          <label key={k}>
+          <label key={definitions.exercise && type === "number" ? current + k : k}>
             {k === "formLimit" && guide ? checks[movement].label + " for review (°)" : Array.isArray(v) ? title(k) : v}
             {required ? " *" : ""}
             {Array.isArray(v) ? (
               <select
                 name={prefix + k}
                 onChange={k === "exercise" ? e => selectMovement(e.target.value) : undefined}
-                required={!!prefix}
-                defaultValue={initial[k] ?? ""}
+                required={!!prefix || k === "exercise"}
+                {...(k === "exercise" ? { value: current } : { defaultValue: initial[k] ?? "" })}
               >
-                {prefix && (
+                {(prefix || k === "exercise") && (
                   <option value="" disabled>
                     Choose {k}
                   </option>
                 )}
-                {v.map((o) => (
+                {(k === "exercise" ? options : v).map((o) => (
                   <option key={o} value={o}>
                     {templates[o]?.name || o}
                   </option>
@@ -167,7 +174,7 @@ function Fields({ kind, initial, definitions, prefix = "" }) {
                       : "username"
                     : undefined
                 }
-                defaultValue={initial[k] ?? ""}
+                defaultValue={definitions.exercise && type === "number" && current !== initial.exercise ? "" : initial[k] ?? ""}
                 required={required}
                 type={type}
                 step="any"
@@ -179,7 +186,7 @@ function Fields({ kind, initial, definitions, prefix = "" }) {
     </div>
   );
 }
-function Form({ kind, initial = {}, submit, cancel, siblings = [] }) {
+function Form({ kind, initial = {}, submit, cancel, region, condition, siblings = [] }) {
   const [extra, setExtra] = useState(() =>
     siblings.map((e) => ({ ...e, key: String(e.id) })),
   );
@@ -207,10 +214,11 @@ function Form({ kind, initial = {}, submit, cancel, siblings = [] }) {
     >
       {kind === "plan" ? (
         <>
+          <p className="patientContext"><strong>{region}</strong>{condition && <> · {condition}</>}</p>
           <Fields kind={kind} initial={initial} definitions={sharedFields} />
           <Weekdays value={initial.weekdays} />
           <p>
-            All exercises follow this schedule. Choose each movement and side
+            Filters use the recorded body area when available. Choose movements after assessment. All exercises follow this schedule. Choose each movement and side
             once.
           </p>
           <fieldset className="extraMovement">
@@ -218,6 +226,7 @@ function Form({ kind, initial = {}, submit, cancel, siblings = [] }) {
             <Fields
               kind={kind}
               initial={initial}
+              region={region}
               definitions={movementFields}
             />
           </fieldset>
@@ -232,6 +241,7 @@ function Form({ kind, initial = {}, submit, cancel, siblings = [] }) {
             kind="plan"
             initial={row.data}
             definitions={movementFields}
+            region={region}
             prefix={row.key + "."}
           />
           <button
@@ -813,6 +823,8 @@ function App() {
                 : ""}
             </h2>
             <Form
+              region={p?.area}
+              condition={p?.condition}
               kind={form.kind}
               siblings={
                 form.entry?.data.bundle

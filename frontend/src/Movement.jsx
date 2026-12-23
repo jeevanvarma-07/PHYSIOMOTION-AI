@@ -28,24 +28,45 @@ function Film({ exercise }) {
   </div>;
 }
 
+const catalog = Object.entries(templates);
+export function areaFor(region = "") {
+  return catalog.find(([,t]) => new RegExp("\\b"+t.area+"\\b","i").test(region))?.[1].area || "";
+}
+export function matching(filters) {
+  return catalog.filter(([,t]) => Object.entries(filters).every(([key,value]) =>
+    key === "search" ? t.name.toLowerCase().includes(value.trim().toLowerCase()) : !value || t[key] === value));
+}
+export function ExerciseFilters({filters, change}) {
+  const fields = {area:"Body area", need:"Movement problem", position:"Position"};
+  return <div className="movementFilters">
+    <label>Find exercise<input type="search" placeholder="Exercise name" value={filters.search || ""}
+      onChange={e => change({...filters,search:e.target.value})} /></label>
+    {Object.entries(fields).map(([field,label]) => {
+      const available = catalog.filter(([,t]) => field !== "need" || !filters.area || filters.area === t.area);
+      return <label key={field}>{label}
+        <select aria-label={label} value={filters[field] || ""} onChange={e => change({...filters,
+          ...(field === "area" ? {need:""} : {}), [field]:e.target.value})}>
+          <option value="">All</option>
+          {[...new Set(available.map(([,t]) => t[field]))].sort().map(v => <option key={v}>{v}</option>)}
+        </select>
+      </label>;
+    })}
+    <button type="button" className="clearFilters" onClick={() => change({})}>Clear filters</button>
+    <small role="status">{matching(filters).length} of {catalog.length} exercises</small>
+  </div>;
+}
+
 export function Library() {
-  const [area, filter] = useState("All");
-  const [selected, pick] = useState("knee");
-  const rows = Object.entries(templates);
-  const shown = rows.filter(([,t]) => area === "All" || area === t.area);
+  const [filters, change] = useState({});
+  const [choice, pick] = useState("knee");
+  const shown = matching(filters);
+  const selected = shown.some(([key]) => choice === key) ? choice : shown[0]?.[0];
   const t = templates[selected];
   return <div className="guideShelf">
-    <nav aria-label="Filter by joint">
-      {["All", ...new Set(rows.map(([,item]) => item.area))].map(group =>
-        <button type="button" key={group} aria-pressed={area === group}
-          onClick={() => {
-            filter(group);
-            if (group !== "All" && t.area !== group)
-              pick(rows.find(([,item]) => item.area === group)[0]);
-          }}>{group}</button>)}
-    </nav>
+    <ExerciseFilters filters={filters} change={change} />
+    {!t ? <p>No exercises match. Clear a filter to see more.</p> :
     <div className="guideStage">
-      <label className="guidePicker">Exercise · {shown.length} available
+      <label className="guidePicker">Exercise
         <select value={selected} onChange={e => pick(e.target.value)}>
           {shown.map(([key,item]) => <option key={key} value={key}>{item.name}</option>)}
         </select>
@@ -54,7 +75,7 @@ export function Library() {
         {shown.map(([key,item]) => <button type="button" key={key}
           aria-pressed={selected === key} onClick={() => pick(key)}>
           <img alt="" src={"/movements/" + key + ".webp"} />
-          <span>{item.name}<small>{item.view} view</small></span><ChevronRight size={16} />
+          <span>{item.name}<small>{item.position} · {item.view} view</small></span><ChevronRight size={16} />
         </button>)}
       </div>
       <div className="guideFocus" aria-live="polite">
@@ -66,7 +87,7 @@ export function Library() {
         <p>The angle at the {t.area.toLowerCase()} {t.sign > 0 ? "increases" : "decreases"} toward the target.</p>
         <p className="guideNote">This illustration shows the movement only. Follow the assigned range and pace. The camera measures a joint angle and cannot verify the whole exercise.</p>
       </div>
-    </div>
+    </div>}
   </div>;
 }
 

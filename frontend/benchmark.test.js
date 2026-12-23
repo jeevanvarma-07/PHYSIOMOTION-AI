@@ -12,15 +12,15 @@ test("matrix includes both sides, all movements, two aspect ratios and ten disti
     new Set(
       rows.map((r) => [r.exercise, r.side, r.width, r.scenario].join("/")),
     ).size,
-    360,
+    1200,
   );
   assert.deepEqual(
     [summary.performed, summary.observable, summary.counted],
-    [612, 396, 396],
+    [2040, 1320, 1320],
   );
   assert.deepEqual(
     summary.methods.map((m) => m.exact),
-    [108, 288, 360],
+    [360, 960, 1200],
   );
   for (const row of rows) {
     assert.equal(row.current, row.expected);

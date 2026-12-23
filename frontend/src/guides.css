@@ -36,3 +36,18 @@
 }
 .study.film .startGuide:hover { background:#a3ebd5; }
 .study.film .filmError { right:12px; }
+
+.guideIndex { max-height: min(74vh,780px); overflow-y:auto; scrollbar-gutter:stable; }
+.movementFilters { grid-column:1/-1; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr)); align-items:end; gap:12px; padding:0 0 16px; margin:0 0 14px; border-bottom:1px solid #c8dadc; }
+.patientContext { overflow-wrap:anywhere; border-left:3px solid #007568; padding-left:12px; }
+.movementFilters label { margin:0; display:grid; gap:6px; min-width:0; font-size:14px; color:#365762; }
+.movementFilters :is(select,input) { min-width:0; width:100%; min-height:44px; margin:0; }
+.movementFilters .clearFilters { color:#006b60; background:transparent; box-shadow:none; border:0; padding:0; min-height:44px; text-align:left; text-decoration:underline; text-underline-offset:4px; }
+.movementFilters small { align-self:center; color:#365762; }
+@media(max-width:560px) {
+  main .movementFilters > label, main .movementFilters > label :is(input,select) { margin:0; }
+  .movementFilters { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .movementFilters label:nth-child(3),.movementFilters label:first-child { grid-column:1/-1; }
+  .movementFilters label:nth-child(4) { grid-row:2; grid-column:2; }
+  .extraMovement { min-width:0; }
+}

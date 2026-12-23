@@ -1,5 +1,9 @@
 # Engineering preview
 
+## Exercise library 0.8.0
+
+Android and the shared clinic include 30 guided movements across five areas. A therapist chooses up to nine per patient plan. The body area filter uses the patient profile. The therapist selects the functional problem and position. Exercise choices require clinical review.
+
 ## Home report delivery 0.7.1
 
 Connected patients can recover automatically from brief interruptions during report delivery. Keep the summary open until delivery is confirmed. Closing the app stops retries.

@@ -1,4 +1,4 @@
-# PhysioMotion Android 0.7.1
+# PhysioMotion Android 0.8.0
 
 Open this PhysioBuddy folder in Antigravity. Read AGENTS.md, PROJECT_STATE.md and TESTING.md. Keep the approved Motion Lab design. Use synthetic records only.
 
@@ -16,7 +16,7 @@ Upgrades preserve existing accounts and records. If your original usernames were
 
 ## Exercise library
 
-Choose the joint filter and a movement. Play guide starts an original silent five-second video. The selected exercise appears in the plan, patient portal and camera setup. Each plan accepts up to nine movements. The example animation illustrates direction only. Follow the therapist’s assigned side, range and timing. The tracker estimates a projected angle between three landmarks. It cannot distinguish every exercise using those landmarks, verify full-body form or confirm support use.
+Choose from 30 exercises by name, body area, movement problem or position. The plan editor starts with the recorded region when it matches a joint. Select each exercise explicitly and set its own targets. Play guide starts an original silent five-second video. The selected exercise appears in the plan, patient portal and camera setup. Each plan accepts up to nine movements. The example animation illustrates direction only. Follow the therapist’s assigned side, range and timing. The tracker estimates a projected angle between three landmarks. It cannot distinguish every exercise using those landmarks, verify full-body form or confirm support use.
 
 The frontend catalogue lives in frontend/src/motion.js. Keep backend/physioapp/exercises.py, angle directions, report names, offline clips and tests in sync. The MP4 and WebP assets are tracked. To regenerate them run scripts/render_guides.py with Pillow and imageio-ffmpeg 0.6.0 installed in a build environment.
 

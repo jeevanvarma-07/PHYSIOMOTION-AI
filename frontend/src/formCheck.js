@@ -17,6 +17,28 @@ export const checks = {
   squat: { label: "Foot tilt", points: [29, 31], view: "heel and toes" },
 };
 
+checks.heelSlide = checks.hipLift;
+checks.standUp = checks.squat;
+checks.wallSlide = checks.squat;
+checks.chairSquat = checks.squat;
+checks.march = checks.hipLift;
+checks.hinge = checks.squat;
+checks.sitHinge = checks.knee;
+checks.legLift = checks.hipLift;
+checks.seatedReach = checks.armLift;
+checks.seatedSide = checks.shoulder;
+checks.backReach = checks.armLift;
+checks.bentReach = checks.hipLift;
+checks.bentSide = checks.hipLift;
+checks.wallWalk = checks.hipLift;
+checks.overhead = checks.armLift;
+checks.curl = checks.elbow;
+checks.straighten = checks.elbow;
+checks.highExtension = checks.elbow;
+checks.wallPress = checks.squat;
+checks.heelRaise = checks.hipLift;
+checks.toeRaise = checks.knee;
+
 // A technical review marker only. This is neither a prescribed movement
 // target nor evidence of a clinical error.
 export const reviewLimit = plan => plan.formLimit ?? 15;

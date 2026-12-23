@@ -41,6 +41,19 @@ class Workflow(TestCase):
         self.client.logout()
         self.assertEqual(self.post("archive", patient=self.pid).status_code, 401)
 
+    def test_expanded_library(self):
+        from .exercises import MOVEMENTS, FORM_CHECKS
+        self.assertEqual(len(MOVEMENTS), 30)
+        self.assertEqual(set(MOVEMENTS), set(FORM_CHECKS))
+        for key, (_, sign) in MOVEMENTS.items():
+            with self.subTest(exercise=key):
+                result = self.post("plan", patient=self.pid, name="Library", goals="Test",
+                                   start="2020-01-01", review="2030-01-01", status="Active",
+                                   exercise=key, side="Right", origin=90, target=90+20*sign,
+                                   sets=1, reps=2)
+                self.assertEqual(result.status_code, 200)
+        self.assertEqual(Entry.objects.filter(kind="plan", patient_id=self.pid).count(), 30)
+
     def test_exercise_library(self):
         increasing = ["knee", "elbowExtension", "shoulder", "armLift"]
         decreasing = ["elbow", "kneeCurl", "hipLift", "hipSide", "squat"]

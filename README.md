@@ -1,5 +1,9 @@
 # PhysioMotion AI
 
+## Exercise library 0.8.0
+
+Therapists can search 30 exercises by name, area, functional problem and position. [See the patient and therapist walkthrough](docs/WORKFLOW.md).
+
 ## Connected clinic 0.7.0
 
 For home sessions, [set up a connected clinic](deploy/README.md). Both devices must use the same clinic address. The offline phone clinic keeps separate accounts and records.

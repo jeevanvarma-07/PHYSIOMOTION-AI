@@ -1,5 +1,9 @@
 # Executed on Windows
 
+## Exercise library 0.8.0
+
+Run node --test *.test.js in frontend for 80 checks, including 1,200 simulated cases and isolated form signals on both sides. Run node smoke.mjs after building for all 30 videos, combined filters, no matches, mobile layout and plan revision. Django tests include plan creation for every exercise. Run python scripts/check_catalog.py after packaging both builds. Synthetic tests do not measure human pose accuracy.
+
 ## Home report delivery 0.7.1
 
 Run node --test *.test.js from frontend (59 passed). After a web build, node sync.mjs drops the initial request and the next response after commit. It checks identical request bodies, a single history record and one therapist inbox item.

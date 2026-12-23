@@ -1,5 +1,9 @@
 # Initial engineering increment
 
+## Exercise library 0.8.0
+
+Added 21 movements with offline illustrations, camera angle definitions and secondary form checks. Added search and filters to the exercise library and each plan row. Selecting a different exercise clears the numeric targets.
+
 ## Home report delivery 0.7.1
 
 Connected report submission and its confirmation check now retry up to twice after network failures, timeouts and gateway errors. The app stops on account, validation and conflict errors.

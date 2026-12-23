@@ -1,121 +1,34 @@
 export const templates = {
-  "knee": {
-    "name": "Seated knee extension",
-    "area": "Knee",
-    "cue": "From a chair, straighten the knee, then lower the foot.",
-    "sign": 1,
-    "joints": [
-      23,
-      25,
-      27
-    ],
-    "labels": "Hip · knee · ankle",
-    "view": "Side"
-  },
-  "elbow": {
-    "name": "Seated elbow flexion",
-    "area": "Elbow",
-    "cue": "Keep your upper arm by your side. Bend the elbow and return.",
-    "sign": -1,
-    "joints": [
-      11,
-      13,
-      15
-    ],
-    "labels": "Shoulder · elbow · wrist",
-    "view": "Side"
-  },
-  "shoulder": {
-    "name": "Shoulder abduction",
-    "area": "Shoulder",
-    "cue": "Raise the arm out to the side, then lower it.",
-    "sign": 1,
-    "joints": [
-      23,
-      11,
-      13
-    ],
-    "labels": "Hip · shoulder · elbow",
-    "view": "Front"
-  },
-  "elbowExtension": {
-    "name": "Seated elbow extension",
-    "area": "Elbow",
-    "cue": "Begin with the elbow bent. Straighten the arm, then return.",
-    "sign": 1,
-    "joints": [
-      11,
-      13,
-      15
-    ],
-    "labels": "Shoulder · elbow · wrist",
-    "view": "Side"
-  },
-  "kneeCurl": {
-    "name": "Standing knee flexion",
-    "area": "Knee",
-    "cue": "Hold a stable support. Bend the knee to lift the heel behind you, then lower it.",
-    "sign": -1,
-    "joints": [
-      23,
-      25,
-      27
-    ],
-    "labels": "Hip · knee · ankle",
-    "view": "Side"
-  },
-  "armLift": {
-    "name": "Shoulder flexion",
-    "area": "Shoulder",
-    "cue": "Lift the arm forwards, then bring it back to your side.",
-    "sign": 1,
-    "joints": [
-      23,
-      11,
-      13
-    ],
-    "labels": "Hip · shoulder · elbow",
-    "view": "Side"
-  },
-  "hipLift": {
-    "name": "Standing hip flexion",
-    "area": "Hip",
-    "cue": "Hold a stable support. Lift one knee in front of you, then lower the foot.",
-    "sign": -1,
-    "joints": [
-      11,
-      23,
-      25
-    ],
-    "labels": "Shoulder · hip · knee",
-    "view": "Side"
-  },
-  "hipSide": {
-    "name": "Standing hip abduction",
-    "area": "Hip",
-    "cue": "Hold a stable support. Move one leg out to the side, then return.",
-    "sign": -1,
-    "joints": [
-      11,
-      23,
-      25
-    ],
-    "labels": "Shoulder · hip · knee",
-    "view": "Front"
-  },
-  "squat": {
-    "name": "Supported mini squat",
-    "area": "Knee",
-    "cue": "Hold a stable support. Bend both knees slightly, then return to standing.",
-    "sign": -1,
-    "joints": [
-      23,
-      25,
-      27
-    ],
-    "labels": "Hip · knee · ankle",
-    "view": "Side"
-  }
+  knee: {"name": "Seated knee extension", "area": "Knee", "cue": "From a chair, straighten the knee, then lower the foot.", "sign": 1, "joints": [23, 25, 27], "labels": "Hip · knee · ankle", "view": "Side", "position": "Seated", "need": "Straightening the knee"},
+  elbow: {"name": "Seated elbow flexion", "area": "Elbow", "cue": "Keep your upper arm by your side. Bend the elbow and return.", "sign": -1, "joints": [11, 13, 15], "labels": "Shoulder · elbow · wrist", "view": "Side", "position": "Seated", "need": "Bending the elbow"},
+  shoulder: {"name": "Shoulder abduction", "area": "Shoulder", "cue": "Raise the arm out to the side, then lower it.", "sign": 1, "joints": [23, 11, 13], "labels": "Hip · shoulder · elbow", "view": "Front", "position": "Standing", "need": "Reaching sideways"},
+  elbowExtension: {"name": "Seated elbow extension", "area": "Elbow", "cue": "Begin with the elbow bent. Straighten the arm, then return.", "sign": 1, "joints": [11, 13, 15], "labels": "Shoulder · elbow · wrist", "view": "Side", "position": "Seated", "need": "Straightening the elbow"},
+  kneeCurl: {"name": "Standing knee flexion", "area": "Knee", "cue": "Hold a stable support. Bend the knee to lift the heel behind you, then lower it.", "sign": -1, "joints": [23, 25, 27], "labels": "Hip · knee · ankle", "view": "Side", "position": "Supported", "need": "Bending the knee"},
+  armLift: {"name": "Shoulder flexion", "area": "Shoulder", "cue": "Lift the arm forwards, then bring it back to your side.", "sign": 1, "joints": [23, 11, 13], "labels": "Hip · shoulder · elbow", "view": "Side", "position": "Standing", "need": "Reaching forward"},
+  hipLift: {"name": "Standing hip flexion", "area": "Hip", "cue": "Hold a stable support. Lift one knee in front of you, then lower the foot.", "sign": -1, "joints": [11, 23, 25], "labels": "Shoulder · hip · knee", "view": "Side", "position": "Supported", "need": "Lifting the leg"},
+  hipSide: {"name": "Standing hip abduction", "area": "Hip", "cue": "Hold a stable support. Move one leg out to the side, then return.", "sign": -1, "joints": [11, 23, 25], "labels": "Shoulder · hip · knee", "view": "Front", "position": "Supported", "need": "Moving the leg sideways"},
+  squat: {"name": "Supported mini squat", "area": "Knee", "cue": "Hold a stable support. Bend both knees slightly, then return to standing.", "sign": -1, "joints": [23, 25, 27], "labels": "Hip · knee · ankle", "view": "Side", "position": "Supported", "need": "Bending the knee"},
+  heelSlide: {"name": "Seated heel slide", "area": "Knee", "cue": "Slide the heel back under the chair, then slide it forward again.", "sign": -1, "joints": [23, 25, 27], "labels": "Hip · knee · ankle", "view": "Side", "position": "Seated", "need": "Bending the knee"},
+  standUp: {"name": "Sit to stand", "area": "Knee", "cue": "From a stable chair, stand up and sit back down with control.", "sign": 1, "joints": [23, 25, 27], "labels": "Hip · knee · ankle", "view": "Side", "position": "Seated", "need": "Rising from a chair"},
+  wallSlide: {"name": "Wall mini squat", "area": "Knee", "cue": "Keep your back against the wall. Slide down within your assigned range and rise.", "sign": -1, "joints": [23, 25, 27], "labels": "Hip · knee · ankle", "view": "Side", "position": "Wall", "need": "Bending the knee"},
+  chairSquat: {"name": "Chair squat", "area": "Knee", "cue": "Reach the hips back toward a stable chair, then stand before sitting.", "sign": -1, "joints": [23, 25, 27], "labels": "Hip · knee · ankle", "view": "Side", "position": "Standing", "need": "Rising from a chair"},
+  march: {"name": "Seated march", "area": "Hip", "cue": "Lift the assigned knee while sitting tall, then place the foot back down.", "sign": -1, "joints": [11, 23, 25], "labels": "Shoulder · hip · knee", "view": "Side", "position": "Seated", "need": "Lifting the leg"},
+  hinge: {"name": "Standing hip hinge", "area": "Hip", "cue": "Move your hips back as your torso tips forward, then stand tall.", "sign": -1, "joints": [11, 23, 25], "labels": "Shoulder · hip · knee", "view": "Side", "position": "Standing", "need": "Bending at the hip"},
+  sitHinge: {"name": "Seated hip hinge", "area": "Hip", "cue": "With both feet planted, lean forward from the hips and return upright.", "sign": -1, "joints": [11, 23, 25], "labels": "Shoulder · hip · knee", "view": "Side", "position": "Seated", "need": "Bending at the hip"},
+  legLift: {"name": "Supported straight leg lift", "area": "Hip", "cue": "Hold a stable support. Lift the straight leg forward and lower it.", "sign": -1, "joints": [11, 23, 25], "labels": "Shoulder · hip · knee", "view": "Side", "position": "Supported", "need": "Lifting the leg"},
+  seatedReach: {"name": "Seated forward arm raise", "area": "Shoulder", "cue": "Sit tall and lift the straight arm in front, then lower it.", "sign": 1, "joints": [23, 11, 13], "labels": "Hip · shoulder · elbow", "view": "Side", "position": "Seated", "need": "Reaching forward"},
+  seatedSide: {"name": "Seated lateral arm raise", "area": "Shoulder", "cue": "From a chair, lift the straight arm out to the side and lower it.", "sign": 1, "joints": [23, 11, 13], "labels": "Hip · shoulder · elbow", "view": "Front", "position": "Seated", "need": "Reaching sideways"},
+  backReach: {"name": "Standing shoulder extension", "area": "Shoulder", "cue": "Move the straight arm behind you without turning, then bring it back.", "sign": 1, "joints": [23, 11, 13], "labels": "Hip · shoulder · elbow", "view": "Side", "position": "Standing", "need": "Reaching behind"},
+  bentReach: {"name": "Bent-arm forward raise", "area": "Shoulder", "cue": "Keep your elbow bent. Lift the upper arm forward and return.", "sign": 1, "joints": [23, 11, 13], "labels": "Hip · shoulder · elbow", "view": "Side", "position": "Standing", "need": "Reaching forward"},
+  bentSide: {"name": "Bent-arm lateral raise", "area": "Shoulder", "cue": "Keep the elbow bent and lift it out to the side, then lower it.", "sign": 1, "joints": [23, 11, 13], "labels": "Hip · shoulder · elbow", "view": "Front", "position": "Standing", "need": "Reaching sideways"},
+  wallWalk: {"name": "Forward wall walk", "area": "Shoulder", "cue": "Face the wall. Walk your fingers up to your assigned height and back down.", "sign": 1, "joints": [23, 11, 13], "labels": "Hip · shoulder · elbow", "view": "Side", "position": "Wall", "need": "Reaching overhead"},
+  overhead: {"name": "Seated overhead reach", "area": "Shoulder", "cue": "Raise the straight arm forward toward the ceiling within the assigned range and return.", "sign": 1, "joints": [23, 11, 13], "labels": "Hip · shoulder · elbow", "view": "Side", "position": "Seated", "need": "Reaching overhead"},
+  curl: {"name": "Standing elbow curl", "area": "Elbow", "cue": "Keep the upper arm still. Bend the elbow to lift the hand and lower it.", "sign": -1, "joints": [11, 13, 15], "labels": "Shoulder · elbow · wrist", "view": "Side", "position": "Standing", "need": "Bending the elbow"},
+  straighten: {"name": "Standing elbow extension", "area": "Elbow", "cue": "Start with the elbow bent. Straighten it by your side and bend again.", "sign": 1, "joints": [11, 13, 15], "labels": "Shoulder · elbow · wrist", "view": "Side", "position": "Standing", "need": "Straightening the elbow"},
+  highExtension: {"name": "Raised-arm elbow extension", "area": "Elbow", "cue": "Sit with the upper arm pointing forward. Straighten the elbow, then bend it again.", "sign": 1, "joints": [11, 13, 15], "labels": "Shoulder · elbow · wrist", "view": "Side", "position": "Seated", "need": "Straightening the elbow"},
+  wallPress: {"name": "Wall push-up", "area": "Elbow", "cue": "With palms on the wall, bend both elbows to move toward it, then press back.", "sign": -1, "joints": [11, 13, 15], "labels": "Shoulder · elbow · wrist", "view": "Side", "position": "Wall", "need": "Pushing with the arms"},
+  heelRaise: {"name": "Seated heel raise", "area": "Ankle", "cue": "Keep the front of the foot grounded. Lift the heel and lower it.", "sign": 1, "joints": [25, 27, 31], "labels": "Knee · ankle · toe", "view": "Side", "position": "Seated", "need": "Raising the heel"},
+  toeRaise: {"name": "Seated toe raise", "area": "Ankle", "cue": "Keep the heel planted. Lift the front of the foot and lower it.", "sign": -1, "joints": [25, 27, 31], "labels": "Knee · ankle · toe", "view": "Side", "position": "Seated", "need": "Lifting the toes"},
 };
 export function points(landmarks, plan) {
   return templates[plan.exercise].joints.map(

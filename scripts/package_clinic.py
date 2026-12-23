@@ -29,6 +29,6 @@ with ZipFile(output, "w", compression=ZIP_DEFLATED) as archive:
         archive.write(path,name)
 with ZipFile(output) as archive:
     assert archive.testzip() is None
-    assert len([n for n in archive.namelist() if n.endswith(".mp4")]) == 9
+    assert len([n for n in archive.namelist() if n.endswith(".mp4")]) == 30
     assert not any(n.endswith((".env",".p12",".dpapi",".sqlite3",".key",".pem")) for n in archive.namelist())
 print(output,output.stat().st_size)
