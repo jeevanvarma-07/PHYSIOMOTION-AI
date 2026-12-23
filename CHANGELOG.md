@@ -1,5 +1,9 @@
 # Initial engineering increment
 
+## Weekly follow-up 0.9.0
+
+Added reminders on My exercises, one-time calendar events, missing-record alerts on Motion Lab and weekly reports with print support. Earlier weeks retain the historical plan schedules.
+
 ## Exercise library 0.8.0
 
 Added 21 movements with offline illustrations, camera angle definitions and secondary form checks. Added search and filters to the exercise library and each plan row. Selecting a different exercise clears the numeric targets.

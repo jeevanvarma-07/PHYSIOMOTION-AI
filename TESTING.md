@@ -1,5 +1,9 @@
 # Executed on Windows
 
+## Weekly follow-up 0.9.0
+
+Run node --test *.test.js in frontend for 84 checks. weekly.test.js covers revisions, multiple saves, zero reps, flexible schedules, local week boundaries and reminder timing. After building, node sync.mjs seeds missed days, follows the alert, renders the weekly PDF, checks the generic calendar event and verifies delivery after retry. Test calendar insertion, alert delivery and system printing on physical Android separately.
+
 ## Exercise library 0.8.0
 
 Run node --test *.test.js in frontend for 80 checks, including 1,200 simulated cases and isolated form signals on both sides. Run node smoke.mjs after building for all 30 videos, combined filters, no matches, mobile layout and plan revision. Django tests include plan creation for every exercise. Run python scripts/check_catalog.py after packaging both builds. Synthetic tests do not measure human pose accuracy.

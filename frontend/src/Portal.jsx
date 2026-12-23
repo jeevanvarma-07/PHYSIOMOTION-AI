@@ -1,3 +1,4 @@
+import { Reminder } from "./Weekly.jsx";
 import Attendance from "./Attendance.jsx";
 import { Schedule } from "./Schedule";
 import { useEffect, useState } from "react";
@@ -304,6 +305,10 @@ export function PatientPortal({ syncLabel, setExercise, request, reconnect, db, 
                 {db.connected ? "Report delivered to your therapist." : "Session saved. Your therapist can now review it."}
               </p>
             )}
+            <Reminder plans={db.assignments} sessions={db.attendance} choose={id=>{
+              pick(id);
+              requestAnimationFrame(()=>document.getElementById("selectedExercise")?.focus());
+            }} />
             {!entry ? (
               <section>
                 <h2>No active exercises</h2>

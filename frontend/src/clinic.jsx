@@ -1,5 +1,6 @@
 import { retryDelivery } from "./delivery";
 import Benchmark from "./Benchmark";
+import { WeeklyReport } from "./Weekly.jsx";
 import Attendance from "./Attendance.jsx";
 import { Schedule, Weekdays } from "./Schedule";
 import React, { useState, useEffect, useRef } from "react";
@@ -481,7 +482,9 @@ function App() {
       window.removeEventListener("online", poll);
     };
   }, [db, form, live, activeExercise]);
-  function go(next, id, section = "Overview") {
+  const reportDate = useRef(null);
+  function go(next, id, section = "Overview", focusDate=null) {
+    reportDate.current=focusDate;
     window.scrollTo(0, 0);
     expand(false);
     choose(id);
@@ -602,7 +605,7 @@ function App() {
     go("Patients");
     edit({ kind: "patient" });
   };
-  const profile = (id, t) => go("Patients", id, t);
+  const profile = (id, t, date) => go("Patients", id, t, date);
   function planCard(e) {
     const d = e.data,
       patient = person(e);
@@ -937,6 +940,7 @@ function App() {
             {tab === "History" && records(sessions, history)}
             {tab === "Reports" && (
               <section>
+                <WeeklyReport focusDate={reportDate.current} key={p.id} patient={p} plans={plans} sessions={sessions} />
                 <h2>Rehabilitation report</h2>
                 <p>All assessments, plans, exercise estimates and reviews.</p>
                 <a href={"/api/report?patient=" + pid}>

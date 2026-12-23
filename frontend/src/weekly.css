@@ -1,0 +1,28 @@
+.pmReminder,.pmWeek { color:#102d37; overflow-wrap:anywhere; margin:18px 0 26px; padding:16px 0; border-block:1px solid #bed4d7; }
+.pmReminder button,.pmReminder a,.weekTools a { display:block; padding:10px 0; min-height:44px; color:#00675b; background:transparent; border:0; text-align:left; font-size:15px; text-decoration:underline; text-underline-offset:4px; box-shadow:none; }
+.pmReminder summary { padding:12px 0; cursor:pointer; font-weight:600; }
+.pmReminder input { max-width:180px; display:block; }
+.pmReminder p,.pmWeek p,.followUp p { color:#42616b; line-height:1.5; font-size:14px; margin:8px 0; }
+.followUp { margin-block:12px; }
+.followUp .row { flex-wrap:wrap; gap:8px; }
+.weekTools,.weekRate { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:12px 0; }
+.weekRate strong { color:#00675b; font:500 36px var(--mono); }
+.weekLine { display:grid; grid-template-columns:110px 1fr auto; gap:8px; padding:12px 0; border-top:1px solid #d7e4e5; font-size:14px; line-height:1.5; break-inside:avoid; }
+.weekLine .missing,.weekLine .partial { color:#874605; }
+.weekLine .met { color:#00675b; }
+.pmWeek { border-top:0; padding-top:0; margin-top:0; }
+.weekLine small { grid-column:1/-1; color:#42616b; font-size:13px; }
+.weekTools button.light:disabled { background:#edf3f5; color:#526671; }
+.weekTools button.light { padding:8px; min-height:44px; }
+.weekPrint { display:none; }
+@media(max-width:650px) {
+  .weekLine { grid-template-columns:1fr auto; }
+  .weekLine span { grid-column:1/-1; }
+  .weekLine strong { max-width:110px; text-align:right; }
+}
+@media print {
+  body:has(.weekPrint) > :not(.weekPrint),.weekPrint .weekTools { display:none!important; }
+  body:has(.weekPrint) { display:block; background:white; }
+  .weekPrint { display:block; }
+  .pmWeek { margin:0; border:0; }
+}

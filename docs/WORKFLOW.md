@@ -21,3 +21,15 @@ The patient signs in at home, opens My exercises, checks instructions and plays 
 The therapist opens Home reports awaiting review from a phone or computer. Review measurements, tracking gaps and flags in the session history. Record the review or open Reports for a PDF. Review flags need interpretation. They cannot confirm a clinical error.
 
 Use Revise plan between sessions to adjust the next assignment. Connected screens check for changes about every ten seconds while visible. There is no push notification. A revised or paused plan can close an open exercise.
+
+## Reminders and missed records
+
+On My exercises, select an outstanding movement to see its instructions. Open Set a calendar reminder and choose a time. The app offers the next scheduled day with an unsaved exercise at that time. On Android, confirm the date and notification in the calendar editor. In a browser, import the downloaded .ics event. The calendar controls delivery. Each reminder covers one date. Update it manually if the plan changes.
+
+Motion Lab shows alerts for active plan revisions with a scheduled day before today and no saved session in the 14-day window. Select a patient to open the week containing the most recent gap. Check with the patient before interpreting an alert. Sessions are grouped by the date they were saved in the viewing device’s local time. A delayed upload or a time zone difference may affect the day shown.
+
+## Weekly review
+
+Open Patients, select the patient and choose Reports. Weeks run Monday through Sunday. Earlier week and Later week change the date range. Print / PDF opens the print dialog for this patient and week only. Download PDF below it still provides the full rehabilitation report.
+
+The percentage divides scheduled exercises with a saved attempt by those with a save or a missing past record. Today’s outstanding work and future exercises do not lower it. A zero-rep save counts as a record below goal. Repeats count once toward attendance, using the highest single rep count that day. All saved attempts includes repeats, earlier versions and flexible exercises. The replacement version owns its creation date. Review time lost to tracking and the observed angle ranges with the patient before drawing conclusions.

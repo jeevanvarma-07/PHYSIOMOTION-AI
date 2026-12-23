@@ -1,5 +1,9 @@
 # Engineering preview
 
+## Weekly follow-up 0.9.0
+
+Patients see scheduled work and can add a private one-time calendar reminder. Motion Lab groups missing records by patient. Reports now includes a printable weekly breakdown with previous-week comparison, estimated angles and tracking gaps.
+
 ## Exercise library 0.8.0
 
 Android and the shared clinic include 30 guided movements across five areas. A therapist chooses up to nine per patient plan. The body area filter uses the patient profile. The therapist selects the functional problem and position. Exercise choices require clinical review.

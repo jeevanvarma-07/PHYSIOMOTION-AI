@@ -84,6 +84,7 @@ public class MainActivity extends Activity {
         origin=connected ? info : info.substring(0,split);
         web=new WebView(this);
         WebSettings s=web.getSettings();
+        s.setUserAgentString(s.getUserAgentString()+" PhysioMotion/0.9");
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
@@ -119,7 +120,33 @@ public class MainActivity extends Activity {
                         .setNegativeButton("Local app",(d,i)->finish()).show();
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
-                return !trusted(r.getUrl());
+                Uri uri=r.getUrl();
+                if(!trusted(uri)) return true;
+                String path=uri.getPath();
+                if(path==null || !path.startsWith("/device/")) return false;
+                if(!foreground || !r.hasGesture() || !r.isForMainFrame() || v.getUrl()==null ||
+                        !trusted(Uri.parse(v.getUrl()))) return true;
+                if(path.equals("/device/print-week")){
+                    ((PrintManager)getSystemService(PRINT_SERVICE)).print("Weekly progress",
+                        web.createPrintDocumentAdapter("Weekly progress"),null);
+                }else if(path.matches("/device/reminder/[0-9]{13}")){
+                    long start=Long.parseLong(uri.getLastPathSegment());
+                    long delta=start-System.currentTimeMillis();
+                    if(delta<=0 || delta>8L*86400000){
+                        notice("Choose a future reminder time");
+                        return true;
+                    }
+                    Intent event=new Intent(Intent.ACTION_INSERT)
+                        .setData(android.provider.CalendarContract.Events.CONTENT_URI)
+                        .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME,start)
+                        .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME,start+600000L)
+                        .putExtra(android.provider.CalendarContract.Events.TITLE,"Check your schedule")
+                        .putExtra(android.provider.CalendarContract.Events.ACCESS_LEVEL,
+                            android.provider.CalendarContract.Events.ACCESS_PRIVATE);
+                    try { startActivity(event); }
+                    catch(ActivityNotFoundException | SecurityException ex){notice("No calendar available. Set a reminder manually.");}
+                }
+                return true;
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
                 if(trusted(r.getUrl()))return null;

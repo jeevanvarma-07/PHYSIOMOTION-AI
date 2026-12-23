@@ -1,5 +1,9 @@
 # Priority queue
 
+## Weekly follow-up 0.9.0
+
+On a physical phone check calendar availability, cancellation, saving an alert and printing weekly reports in both clinic modes. Verify behavior when the therapist and patient use different time zones. Calendar events require manual changes after plan edits.
+
 ## Connected clinic 0.7.0
 
 Verify the Compose stack on an approved HTTPS test host. Use separate devices to check activation, connection loss, retry, plan changes, logout and access revocation. Keep using fictional records.

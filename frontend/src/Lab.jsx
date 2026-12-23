@@ -1,3 +1,4 @@
+import { FollowUp } from "./Weekly.jsx";
 import { Schedule } from "./Schedule";
 import { useState } from "react";
 import {
@@ -186,6 +187,7 @@ export default function Lab({
           <span>{clinic} / Motion Lab</span>
           <span aria-live="polite">{syncLabel}</span>
         </div>
+        <FollowUp patients={patients} active={active} sessions={sessions} profile={profile} />
         {connected && (
           <details className="clinicLog inbox" open={reports.length > 0}>
             <summary aria-live="polite">Home reports awaiting review · {reports.length}</summary>
