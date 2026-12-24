@@ -100,6 +100,16 @@ class Workflow(TestCase):
         self.assertEqual(measurement(checked, limits)["algorithm"], "2D v5")
         with self.assertRaises(ValueError):
             measurement(dict(checked, partial=0), limits)
+        dual = dict(checked, counterVersion=6, tracking=dict(checked["tracking"],
+            posture=dict(counts, extra=0, both=0, movement=0)))
+        for value in (None, True, 7.1):
+            dual["events"] = [dict(checked["events"][0], extraChange=value)]
+            with self.assertRaises(ValueError):
+                measurement(dual, limits)
+        dual["events"][0]["extraChange"] = 7
+        self.assertEqual(measurement(dual, limits)["events"][0]["extraChange"], 7)
+        with self.assertRaises(ValueError):
+            measurement(dual, dict(limits, exercise="squat"))
         result["events"][0]["trunk"] = 12.4
         for invalid in (True, -1, 181, "20"):
             result["events"][0]["formChange"] = invalid

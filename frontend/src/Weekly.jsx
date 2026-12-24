@@ -66,8 +66,8 @@ export function FollowUp({patients,active,sessions,profile}) {
 function Estimates({attempt,plan}) {
   const events=attempt.data.events;
   const posture = attempt.data.tracking?.posture;
-  const excluded = posture && (posture.form + posture.torso + posture.unseen)
-    ? <small>Excluded · Form {posture.form} · Torso {posture.torso} · Unverified {posture.unseen}</small> : null;
+  const excluded = posture && (Object.values(posture).reduce((n,v)=>n+v,0))
+    ? <small>Excluded · Form {posture.form + (posture.extra??0) + (posture.both??0)} · Movement unclear {posture.movement??0} · Torso {posture.torso} · Unverified {posture.unseen}</small> : null;
   if(!events.length) return excluded;
   const observed=events.filter(r=>Number.isFinite(r.formChange));
   const flagged=observed.filter(r=>r.formChange>(plan.formLimit ?? 15));

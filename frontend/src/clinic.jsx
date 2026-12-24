@@ -34,6 +34,7 @@ import Lab from "./Lab";
 import "./clinic.css";
 import "./lab.css";
 import Camera from "./Camera";
+import { secondChecks, movementLabel } from "./movementMonitor";
 import { checks } from "./formCheck";
 import { templates } from "./motion";
 
@@ -109,6 +110,7 @@ function Fields({ kind, initial, definitions, prefix = "", region }) {
       {definitions.exercise && (
         <p className="angleHint">
           {guide ? `${guide.cue} ${guide.view} view · ${guide.labels}. Set the target at least 5° ${guide.sign > 0 ? "above" : "below"} the start angle.` : "Choose an exercise to see the camera view and angle direction."}
+          {guide && <> Check {movementLabel({exercise:current}).toLowerCase()} at the target. {secondChecks[current].horizontal && secondChecks[current].label+" limit is 5% of the shorter frame dimension."}</>}
         </p>
       )}
       {Object.entries(definitions).map(([k, v]) => {
@@ -148,7 +150,7 @@ function Fields({ kind, initial, definitions, prefix = "", region }) {
           (kind === "plan" && k === "goals");
         return (
           <label key={definitions.exercise && type === "number" ? current + k : k}>
-            {k === "formLimit" && guide ? checks[movement].label + " limit (°)" : Array.isArray(v) ? title(k) : v}
+            {k === "formLimit" && guide ? checks[movement].label + (secondChecks[movement].horizontal ? "" : " and " + secondChecks[movement].label.toLowerCase()) + " limit (°)" : Array.isArray(v) ? title(k) : v}
             {required ? " *" : ""}
             {Array.isArray(v) ? (
               <select
@@ -284,7 +286,7 @@ function Form({ kind, initial = {}, submit, cancel, region, condition, siblings 
           )}
           <p>
             New sessions exclude reps when form changes exceed the limit for 0.25 s, the torso exceeds its assigned limit, or the camera cannot verify posture.
-            The default form limit is 15°. Leave the torso limit blank to skip that check.
+            The default form limit is 15°. The optional torso limit checks peak change separately.
           </p>
         </>
       )}

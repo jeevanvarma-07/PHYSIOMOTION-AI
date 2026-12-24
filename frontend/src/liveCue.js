@@ -1,3 +1,4 @@
+import { secondChecks, movementLabel } from "./movementMonitor.js";
 import { checks, correction } from "./formCheck.js";
 import { templates } from "./motion.js";
 
@@ -42,6 +43,15 @@ export function liveCue(m, reason, form, guidance) {
       guidance?.detail || cameraHint(reason || "recovering", p),
       "check",
     );
+  if (form?.rejected === "movement")
+    return cue(movementLabel(p) + " unclear", "Rep not counted. Check the assigned movement and camera view.", "check");
+  if (form?.rejected === "both")
+    return cue("Rep not counted", checks[p.exercise].label + " and " + secondChecks[p.exercise].label.toLowerCase() + " exceeded their limits. Return to the start.", "check");
+  if (form?.rejected === "extra")
+    return cue(secondChecks[p.exercise].label, "Rep not counted. Return to the start and check your " + secondChecks[p.exercise].view + ".", "check");
+  if (form?.missing)
+    return cue(form.waiting ? "Hold the start position" : "Rep not counted",
+      "Show " + (form.missing==="torso" ? "your torso" : form.missing==="extra" ? secondChecks[p.exercise].view : checks[p.exercise].view) + " clearly. Wait for Ready.", "check");
   if (form?.rejected === "form")
     return cue(checks[p.exercise].label, "Rep not counted. Return to the start. " + correction(p), "check");
   if (form?.rejected === "torso")

@@ -1,5 +1,9 @@
 # Initial engineering increment
 
+## Simultaneous posture checks 0.17.0
+
+New sessions check two posture signals at once across all 30 exercises. Camera setup lists each signal and blocks Start when either is missing. The app checks movement at the target and on return. Reports separate single and simultaneous changes, unclear movement and missing posture measurements.
+
 ## Posture checks 0.16.0
 
 New sessions now check posture before adding a repetition. A live cue explains why an attempt did not count. The patient summary and therapist tracking record show separate totals for form changes, torso changes and attempts the camera could not verify.

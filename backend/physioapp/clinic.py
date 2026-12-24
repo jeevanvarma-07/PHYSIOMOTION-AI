@@ -152,18 +152,26 @@ def measurement(d, plan):
     extra = {}
     algorithm = "2D v2" if tracking is not None else "2D v1"
     if "counterVersion" in d:
-        if type(d["counterVersion"]) is not int or d["counterVersion"] not in (3, 4, 5) or tracking is None:
+        if type(d["counterVersion"]) is not int or d["counterVersion"] not in (3, 4, 5, 6) or tracking is None:
             raise ValueError
         extra["counterVersion"] = d["counterVersion"]
         algorithm = f"2D v{d['counterVersion']}"
-    if extra.get("counterVersion") == 5:
+    if extra.get("counterVersion") in (5, 6):
+        dual = extra["counterVersion"] == 6
+        keys = {"form", "torso", "unseen"}
+        if dual:
+            keys.update({"extra", "both", "movement"})
         posture = d["tracking"].get("posture")
-        if (not isinstance(posture, dict) or set(posture) != {"form", "torso", "unseen"}
+        if (not isinstance(posture, dict) or set(posture) != keys
                 or any(type(n) is not int or n < 0 for n in posture.values())
                 or sum(posture.values()) > partial):
             raise ValueError
         tracking["posture"] = posture
-        for row in cleaned:
+        for r, row in zip(reps, cleaned):
+            if dual:
+                drift = plan["exercise"] in {"standUp","squat","chairSquat","wallSlide","hipLift","march","wallWalk"}
+                limit = 5 if drift else (plan.get("formLimit") or 15)
+                row["extraChange"] = number(r.get("extraChange"), limit)
             if row.get("formChange") is None or row["formChange"] > (plan.get("formLimit") or 15):
                 raise ValueError
             if plan.get("trunkLimit") and (row["trunk"] is None or row["trunk"] > plan["trunkLimit"]):

@@ -52,18 +52,17 @@ export const correction = plan => corrections[checks[plan.exercise].label];
 export const postureStats = () => ({form:0, torso:0, unseen:0});
 export const reviewLimit = plan => plan.formLimit ?? 15;
 
-export function formPoints(plan, landmarks) {
-  const rule = checks[plan.exercise];
+export function formPoints(plan, landmarks, rule = checks[plan.exercise]) {
   const offset = !rule.bilateral && plan.side === "Right" ? 1 : 0;
   return rule.points.map(i => landmarks[i + offset]);
 }
 
-export function formAngle(plan, landmarks, width, height) {
-  const rule = checks[plan.exercise];
+export function formAngle(plan, landmarks, width, height, rule = checks[plan.exercise]) {
   if (!rule || !landmarks || !(width > 0 && height > 0)) return null;
-  const ps = formPoints(plan, landmarks);
+  const ps = formPoints(plan, landmarks, rule);
   if (ps.some(p => !p || !Number.isFinite(p.visibility) || p.visibility < .75 ||
     p.visibility > 1 || ![p.x,p.y].every(v => Number.isFinite(v) && v >= .02 && v <= .98))) return null;
+  if (rule.horizontal) return 100*ps[0].x*width/Math.min(width,height);
   for (let i = 1; i < ps.length; i++) {
     const dx = (ps[i].x - ps[i-1].x) * width;
     const dy = (ps[i].y - ps[i-1].y) * height;
@@ -77,7 +76,10 @@ const delta = (value, start) => (value - start + 540) % 360 - 180;
 // Input comes after Motion.sample. Never bridge a tracking break, pause or
 // unobserved joint. Only attach numeric summaries to completed repetitions.
 export class FormMonitor {
-  constructor(plan) {
+  constructor(plan, rule=checks[plan.exercise], field="formChange", limit=reviewLimit(plan)) {
+    this.rule=rule;
+    this.field=field;
+    this.limit=limit;
     this.plan = plan;
     this.reset();
   }
@@ -131,6 +133,13 @@ export class FormMonitor {
     }
     return result;
   }
+  difference(value,start) {
+    return this.rule.horizontal ? value-start : delta(value,start);
+  }
+  stable() {
+    return this.starts.length>=3 && this.starts.every(v=>
+      Math.abs(this.difference(v,this.starts[0])) <= (this.rule.horizontal ? 2 : 6));
+  }
   observe(m, value, t, completed) {
     if (m.value == null || (!m.rep && !completed && m.phase !== "Ready" && m.phase !== "Waiting for start")) {
       this.reset();
@@ -138,7 +147,7 @@ export class FormMonitor {
     }
     // Reject a sudden swap of auxiliary landmarks independently of the rep gate.
     if (this.previous != null && Number.isFinite(value) &&
-        Math.abs(delta(value,this.previous)) > 40) value = null;
+        Math.abs(this.difference(value,this.previous)) > (this.rule.horizontal ? 20 : 40)) value = null;
     this.previous = value;
     if (!m.rep && !completed) {
       if (this.active) this.reset();
@@ -152,16 +161,16 @@ export class FormMonitor {
     if (!this.active) {
       this.active = true;
       const first = this.starts[0];
-      if (this.starts.length >= 3 && this.starts.every(v => Math.abs(delta(v,first)) <= 6)) {
-        this.reference = first + this.starts.reduce((sum,v) => sum+delta(v,first),0)/this.starts.length;
+      if (this.stable()) {
+        this.reference = first + this.starts.reduce((sum,v) => sum+this.difference(v,first),0)/this.starts.length;
       }
     }
     if (!Number.isFinite(value) || (this.window.length &&
         (t <= this.window.at(-1).t || t - this.window.at(-1).t > .35))) this.reference = null;
     let current = null;
     if (this.reference != null) {
-      const change = checks[this.plan.exercise].decrease
-        ? Math.max(0,this.reference - value) : delta(value,this.reference);
+      const change = this.rule.decrease
+        ? Math.max(0,this.reference - value) : this.difference(value,this.reference);
       this.window.push({t, change});
       while (this.window.length > 1 && t - this.window[1].t >= .25) this.window.shift();
       if (this.window.length >= 3 && t - this.window[0].t >= .25) {
@@ -171,10 +180,10 @@ export class FormMonitor {
         this.peak = Math.max(this.peak ?? 0,current);
       }
     }
-    const result = { unavailable: this.reference == null, flagged: current != null && current > reviewLimit(this.plan) };
+    const result = { unavailable: this.reference == null, flagged: current != null && current > this.limit };
     if (completed) {
       const event = m.candidate ?? m.events.at(-1);
-      event.formChange = result.unavailable ? null : this.peak;
+      event[this.field] = result.unavailable ? null : this.peak;
       this.reset();
       return m.candidate ? result : null;
     }

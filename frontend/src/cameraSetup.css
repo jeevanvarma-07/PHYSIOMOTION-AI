@@ -52,6 +52,17 @@
 .jointReadings [data-state="Waiting"] {
   color: #48636a;
 }
+.postureReadings {
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+.postureReadings > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 3px 0;
+}
 .setupMeter progress {
   flex: 1;
   min-width: 40px;

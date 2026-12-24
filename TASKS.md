@@ -1,5 +1,9 @@
 # Priority queue
 
+## Simultaneous posture checks 0.17.0
+
+Compare v6 exclusions with independent therapist observations on a phone. Include permitted torso movement during hinges, short excursions, assisted movements, camera shifts and side views with occlusion. Review both missed compensations and unnecessary exclusions before using these settings in care.
+
 ## Posture checks 0.16.0
 
 Have the guide review the check and tolerance for each exercise. Compare counts with independent observations of correct and incorrect attempts on a phone. Record false exclusions separately from missed posture changes and camera losses. Check small foot segments and side views for frequent visibility failures.

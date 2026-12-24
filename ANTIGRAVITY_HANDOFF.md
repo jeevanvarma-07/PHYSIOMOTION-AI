@@ -1,4 +1,4 @@
-# PhysioMotion Android 0.16.0
+# PhysioMotion Android 0.17.0
 
 Open this PhysioBuddy folder in Antigravity. Read AGENTS.md, PROJECT_STATE.md and TESTING.md. Keep the approved Motion Lab design. Use synthetic records only.
 
@@ -26,7 +26,9 @@ In offline mode the phone has its own database. A desktop invitation cannot acti
 
 For new sessions, the therapist can set a form limit per movement. A change above that limit in one direction for 0.25 seconds excludes the attempt. The fallback is 15 degrees. Both defaults are engineering settings awaiting validation. A separate optional torso limit applies to the peak measured change. Confirm that each check suits the movement before assigning it.
 
-| Camera observation | Exercise IDs |
+Version 6 requires both checks in view. The first check is listed below.
+
+| First observation | Exercise IDs |
 | --- | --- |
 | Thigh orientation | knee, kneeCurl, sitHinge, toeRaise |
 | Upper arm orientation | elbow, elbowExtension, curl, straighten, highExtension |
@@ -35,11 +37,26 @@ For new sessions, the therapist can set a form limit per movement. A change abov
 | Torso orientation | hipLift, heelSlide, march, legLift, bentReach, bentSide, wallWalk, heelRaise |
 | Heel to toe orientation | squat, standUp, wallSlide, chairSquat, hinge, wallPress |
 
+| Second observation | Exercise IDs |
+| --- | --- |
+| Torso orientation | knee, kneeCurl, hipSide, shoulder, armLift, seatedReach, seatedSide, backReach, overhead, elbow, elbowExtension, curl, straighten, highExtension |
+| Thigh orientation | heelSlide |
+| Horizontal ankle shift | squat, standUp, chairSquat, wallSlide |
+| Horizontal hip shift | hipLift, march |
+| Knee angle | hinge, legLift |
+| Foot orientation | sitHinge |
+| Elbow angle | bentReach, bentSide |
+| Horizontal wrist shift | wallWalk |
+| Shoulder, hip and ankle alignment | wallPress |
+| Shin orientation | heelRaise, toeRaise |
+
+Both angular checks share the form limit. Horizontal shifts use 5% of the shorter image dimension. During the target hold, the app checks hip rise for sit to stand, hip descent for squats and wall slides, and shoulder travel toward the wrist for wall presses. The minimum projected travel is 3% of initial shin or forearm length. Hinges check torso rotation. Other movements check the rotation of the segment beyond the primary joint. The rotation threshold is 35% of the assigned angular excursion. At the end the moving segment must recover at least 35% of its measured target displacement alongside the ordinary return to the start angle. These engineering heuristics need validation with people.
+
 Look for the correction beside the count. Return to the starting position and wait for Ready. If the camera cannot verify the required view it excludes the attempt. Check the framing before continuing. Follow the assigned workload and ask the therapist about repeated exclusions. The session summary separates form changes, torso changes and unverified attempts.
 
 The camera compares the observed position with the start of the rep. It can miss an incorrect starting posture, movement out of the picture plane, missing support or a different exercise. Foot tilt cannot establish heel contact. Moving the camera can cause false exclusions.
 
-See frontend/src/formCheck.js and frontend/formCheck.test.js. Version 5 saves the largest sustained form change for each accepted rep. Older drafts keep their previous rules and older reports may include flagged or unassessed reps.
+See frontend/src/formCheck.js and frontend/src/movementMonitor.js. Version 6 saves two sustained changes per accepted rep. The session totals count simultaneous violations once. Older drafts keep their previous rules and older reports may include flagged or unassessed reps.
 
 ## Camera interruptions
 

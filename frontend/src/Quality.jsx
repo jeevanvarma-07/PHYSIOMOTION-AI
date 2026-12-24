@@ -1,3 +1,4 @@
+import { secondChecks, secondUnit, secondLimit } from "./movementMonitor";
 import { checks, reviewLimit } from "./formCheck";
 import Trends from "./Trends";
 import { useState } from "react";
@@ -9,6 +10,7 @@ import "./quality.css";
 export function FormReview({events, plan}) {
   if (!events.some(e => Object.hasOwn(e,"formChange"))) return null;
   const limit = reviewLimit(plan);
+  const dual = events.some(e=>Number.isFinite(e.extraChange));
   const measured = events.filter(e => Number.isFinite(e.formChange));
   const marked = events.flatMap((e,i) => e.formChange > limit ? [i+1] : []);
   return <div className="formReview">
@@ -18,6 +20,7 @@ export function FormReview({events, plan}) {
         : "No complete view for this check."}</p>
     <p>Measured in {measured.length}/{events.length} reps.
       {measured.length > 0 && " Largest sustained change " + Math.max(...measured.map(e => e.formChange)).toFixed(1) + "°."}</p>
+    {dual && <p>{secondChecks[plan.exercise].label} · Largest sustained change {Math.max(...events.map(e=>e.extraChange)).toFixed(1)}{secondUnit(plan)} · Limit {secondLimit(plan)}{secondUnit(plan)}</p>}
     <details>
       <summary>Form by repetition</summary>
       <ol>
@@ -25,16 +28,18 @@ export function FormReview({events, plan}) {
           Rep {i+1} · {Number.isFinite(event.formChange)
             ? event.formChange.toFixed(1) + "°" + (event.formChange > limit ? " · Review" : "")
             : "Unassessed"}
+          {dual && <> · {secondChecks[plan.exercise].label} {event.extraChange.toFixed(1)}{secondUnit(plan)}</>}
         </li>)}
       </ol>
     </details>
-    <p className="explain">This checks one camera angle. A flag needs therapist review. Unmeasured reps cannot be assessed.</p>
+    <p className="explain">These measurements use one camera view. Review unexpected changes with your therapist.</p>
   </div>;
 }
 
-export function PostureSummary({tracking}) {
+export function PostureSummary({tracking,plan}) {
   const stats = tracking?.posture;
   if (!stats) return null;
+  if (stats.extra != null) return <p>Excluded attempts · {checks[plan.exercise].label} {stats.form} · {secondChecks[plan.exercise].label} {stats.extra} · Both {stats.both} · Movement unclear {stats.movement} · Torso limit {stats.torso} · Unverified posture {stats.unseen}</p>;
   return <p>Excluded attempts · Form change {stats.form} · Torso change {stats.torso} · Unverified posture {stats.unseen}</p>;
 }
 
@@ -53,7 +58,7 @@ export function Quality({ tracking, events, plan }) {
   return (
     <div className="quality">
       <h3>Tracking record</h3>
-      <PostureSummary tracking={tracking} />
+      <PostureSummary plan={plan} tracking={tracking} />
       <p>
         {tracking.frames - rejected} of {tracking.frames} frames accepted ·{" "}
         {tracking.interruptions} interruptions

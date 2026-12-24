@@ -108,6 +108,7 @@ export default function Trial({ back, rows, add, download }) {
             <p>Initial camera angle · {latest.cameraStart}° · {latest.startError===null
               ? "No independent angle reference"
               : "Absolute difference "+Math.abs(latest.startError).toFixed(1)+"°"}</p>
+            {latest.posture && <p>Excluded attempts · Form {latest.posture.form + (latest.posture.extra??0) + (latest.posture.both??0)} · Movement unclear {latest.posture.movement??0} · Torso {latest.posture.torso} · Unverified {latest.posture.unseen}</p>}
             <h3>All trials</h3>
             <p>
               {score.exact} of {score.trials} counts match ·{" "}
@@ -115,7 +116,6 @@ export default function Trial({ back, rows, add, download }) {
               {(100 * score.coverage).toFixed(1)}% frames accepted
             </p>
             <p>
-              {latest.posture && <>Excluded attempts · Form {latest.posture.form} · Torso {latest.posture.torso} · Unverified {latest.posture.unseen}. </>}
               Count agreement can hide timing errors. These trials do not
               validate joint angles.
             </p>

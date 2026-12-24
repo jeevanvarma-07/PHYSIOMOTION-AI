@@ -18,6 +18,11 @@ export default function CameraSetup({ info, template, side, confirmed, trial }) 
           </div>
         ))}
       </div>
+      {info.sensors && <div className="postureReadings">
+        {info.sensors.map(([label,visible])=><div key={label}>
+          <span>{label}</span><strong>{visible ? "In view" : "Adjust view"}</strong>
+        </div>)}
+      </div>}
       <div className="setupMeter">
         <progress
           max={1}
@@ -32,7 +37,7 @@ export default function CameraSetup({ info, template, side, confirmed, trial }) 
       </div>}
       {check?.viewAdvice && <p className="viewAdvice">{check.viewAdvice}</p>}
       <p aria-live="polite">
-        {info.ready && info.postureMissing ? "The camera needs a clearer view before you can start." : info.ready && trial ? "Calibration captured. Confirm side and view." : info.ready && !check?.outsideStart &&
+        {info.ready && info.postureMissing ? "Show " + info.missingView + " clearly before starting." : info.ready && trial ? "Calibration captured. Confirm side and view." : info.ready && !check?.outsideStart &&
         confirmed && !check?.viewAdvice &&
         check?.joints.every((j) => j.state === "Visible")
           ? "Camera check complete. Your assigned angles stay unchanged."

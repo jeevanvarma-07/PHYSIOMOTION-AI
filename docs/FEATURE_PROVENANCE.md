@@ -1,5 +1,9 @@
 |Feature|Reference|Rights|Integration|Contribution|Verification|
 
+## Simultaneous posture checks 0.17.0
+
+Project code pairs the existing MediaPipe posture check with a second angular or frame-relative measurement. The two monitors maintain separate starting references and time windows. MovementMonitor checks the intended segment at the target and on return before committing a rep. The server validates both reported measurements and exclusion totals. Raw video and landmark paths remain local.
+
 ## Posture checks 0.16.0
 
 The project uses the existing MediaPipe landmarks and six types of projected posture checks. Motion holds a completed cycle until FormMonitor verifies the final observation. The client sends accepted events and aggregate exclusion totals. The clinic checks v5 event measurements against the plan and rejects missing measurements or inconsistent totals. No new model or patient images were added.

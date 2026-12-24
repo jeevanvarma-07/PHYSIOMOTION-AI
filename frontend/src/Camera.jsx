@@ -11,7 +11,8 @@ import { Study } from "./Movement";
 import { useState, useEffect, useRef } from "react";
 import { templates, points, Motion } from "./motion";
 import { SkeletonFilter, TrackingGate, sampleTracked, trackingStats, recordFrame, reasons } from "./tracking";
-import { checks, postureStats, formAngle, formPoints, FormMonitor, reviewLimit } from "./formCheck";
+import { MovementMonitor, readChecks, dualStats, secondChecks, secondLimit, secondUnit, movementLabel } from "./movementMonitor";
+import { checks, formAngle, formPoints, FormMonitor, reviewLimit } from "./formCheck";
 import { Quality, FormReview, PostureSummary } from "./Quality";
 import { FilesetResolver, PoseLandmarker } from "@mediapipe/tasks-vision";
 
@@ -100,7 +101,7 @@ export default function Camera({
     engine = useRef(null),
     monitor = useRef(null),
     shutdown = useRef(() => {});
-  monitor.current ??= new FormMonitor(plan);
+  monitor.current ??= new MovementMonitor(plan);
   const [device, select] = useState(null),
     [devices, list] = useState([]),
     [info, display] = useState({}),
@@ -113,8 +114,8 @@ export default function Camera({
     elapsed: 0,
     running: false,
     token: crypto.randomUUID(),
-    counterVersion: 5,
-    tracking: {...trackingStats(), posture:postureStats()},
+    counterVersion: 6,
+    tracking: {...trackingStats(), posture:dualStats()},
     latencies: [],
     bad: false,
   }).current;
@@ -164,6 +165,7 @@ export default function Camera({
       if (!active || !d) return;
       Object.assign(state, {counterVersion:d.counterVersion, initialBaseline:d.calibration, token: d.token, started: d.started, ended: d.ended,
         elapsed: d.seconds, tracking: d.tracking});
+      if (d.counterVersion !== 6) monitor.current = new FormMonitor(plan);
       engine.current = Object.assign(new Motion(plan, d.counterVersion ?? 2), {
         events: d.events, lost: d.lost, partial: d.partial,
       });
@@ -392,9 +394,11 @@ export default function Camera({
               );
               ctx.restore();
             }
-            const observeForm = raw != null || (state.counterVersion === 5 && frameData.deferred);
-            const secondary = observeForm ? formAngle(plan, lm, w, h) : null;
-            const observable = secondary != null && (!plan.trunkLimit || frameData.tilt != null);
+            const observeForm = raw != null || (state.counterVersion >= 5 && frameData.deferred);
+            const dual = state.counterVersion === 6;
+            const readings = dual && observeForm ? readChecks(plan,lm,w,h) : {};
+            const secondary = dual ? readings.first : observeForm ? formAngle(plan, lm, w, h) : null;
+            const observable = secondary != null && (!dual || readings.extra != null) && (!plan.trunkLimit || frameData.tilt != null);
             let form = null;
             if (state.running) {
               setup.reset();
@@ -404,14 +408,21 @@ export default function Camera({
                 state.bad,
               );
               if (trial) state.latencies.push(latency);
-              form = monitor.current.sample(m, secondary, time, m.events.length > before, state.tracking.posture);
-              if (!trial && secondary != null && (form?.flagged || form?.rejected === "form")) {
-                const segment = formPoints(plan, drawn);
+              form = dual ? monitor.current.sample(m,readings,time,state.tracking.posture)
+                : monitor.current.sample(m, secondary, time, m.events.length > before, state.tracking.posture);
+              const highlight = [];
+              if (secondary != null && (form?.flagged || ["form","both"].includes(form?.rejected)))
+                highlight.push(checks[plan.exercise]);
+              if (readings.extra != null && ["extra","both"].includes(form?.rejected))
+                highlight.push(secondChecks[plan.exercise]);
+              if (!trial) for (const rule of highlight) {
+                const segment = formPoints(plan, drawn, rule);
                 ctx.save();
                 ctx.strokeStyle = "#ffc275";
                 ctx.lineWidth = 9;
                 ctx.lineCap = "round";
                 ctx.beginPath();
+                if (segment.length === 1) ctx.arc(segment[0].x*w,segment[0].y*h,12,0,Math.PI*2);
                 for (const [i,p] of segment.entries()) {
                   if (!i) ctx.moveTo(p.x*w, p.y*h);
                   else ctx.lineTo(p.x*w, p.y*h);
@@ -436,7 +447,13 @@ export default function Camera({
                 stamp: now,
                 form,
                 secondaryVisible: observable,
-                postureMissing: state.counterVersion === 5 && !observable,
+                sensors: dual && !state.running && raw!=null ? [
+                  [checks[plan.exercise].label,secondary!=null],
+                  [secondChecks[plan.exercise].label,readings.extra!=null],
+                ] : null,
+                missingView: secondary == null ? checks[plan.exercise].view :
+                  dual && readings.extra == null ? secondChecks[plan.exercise].view : "your torso",
+                postureMissing: state.counterVersion >= 5 && !observable,
                 setup: check,
                 guidance,
                 reason: frameData.reason,
@@ -501,11 +518,18 @@ export default function Camera({
       </p>
       {!state.running && mode !== "Summary" && (
         <p>
-          <strong>{checks[plan.exercise].label}</strong> · Keep {checks[plan.exercise].view} in view.
-          {" "}{state.counterVersion === 5
+          {state.counterVersion === 6 ? <>
+            <strong>{checks[plan.exercise].label} · {reviewLimit(plan)}°</strong>{" / "}
+            <strong>{secondChecks[plan.exercise].label} · {secondLimit(plan)}{secondUnit(plan)}</strong>
+            <br />A change above either limit for 0.25 s excludes the rep.
+            {secondChecks[plan.exercise].horizontal && " Drift is measured against the shorter edge of the picture."}
+            {" "}The camera checks {movementLabel(plan).toLowerCase()} on the way out and back.
+          </> : <><strong>{checks[plan.exercise].label}</strong> · Keep {checks[plan.exercise].view} in view.
+          {" "}{state.counterVersion >= 5
             ? "A change over " + reviewLimit(plan) + "° lasting 0.25 s stops the rep from counting."
             : "Changes above " + reviewLimit(plan) + "° for at least 0.25 s are marked for review."}
-          {state.counterVersion === 5 && plan.trunkLimit && " Torso limit " + plan.trunkLimit + "°."}
+          </>}
+          {state.counterVersion >= 5 && plan.trunkLimit && " Torso limit " + plan.trunkLimit + "°."}
           {plan.formLimit == null && " This is a software setting, not a clinical limit."}
         </p>
       )}
@@ -538,8 +562,8 @@ export default function Camera({
                   confirmed={confirmed}
                 />
               )}
-              {!state.running && info.ready && !info.secondaryVisible &&
-                <p role="status">Form check unavailable. Show {checks[plan.exercise].view} {plan.trunkLimit && "and your torso "}clearly. {state.counterVersion === 5 ? "Wait for a clear view to start." : "Rep counting is still available."}</p>}
+              {!state.running && state.counterVersion !== 6 && info.ready && !info.secondaryVisible &&
+                <p role="status">Form check unavailable. Show {info.missingView} clearly. {state.counterVersion >= 5 ? "Wait for a clear view to start." : "Rep counting is still available."}</p>}
               {!state.running && device !== null && (
                 <div className="setupActions">
                   <label>
@@ -553,7 +577,7 @@ export default function Camera({
                       : "Therapist confirms side and camera orientation"}
                   </label>
                   <button
-                    disabled={!confirmed || !info.ready || (state.counterVersion === 5 && !info.secondaryVisible)}
+                    disabled={!confirmed || !info.ready || (state.counterVersion >= 5 && !info.secondaryVisible)}
                     onClick={() => {
                       if (performance.now() - info.stamp > 350) {
                         display({});
@@ -644,7 +668,7 @@ export default function Camera({
               <h3>Session summary</h3>
               {state.initialBaseline && <p>Initial camera baseline · {state.initialBaseline.angle}° · {state.initialBaseline.frames} frames</p>}
               {checkpoint && <p>{checkpoint}</p>}
-              {patientMode && <PostureSummary tracking={state.tracking} />}
+              {patientMode && <PostureSummary plan={plan} tracking={state.tracking} />}
               {patientMode && <FormReview events={m.events} plan={plan} />}
               {patientMode ? (
                 <p>

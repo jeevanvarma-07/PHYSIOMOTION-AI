@@ -333,9 +333,9 @@ try {
       },
       {
         token: randomUUID(),
-        events: replay.events.map(e=>({...e,formChange:0,trunk:0})),
-        counterVersion: 5,
-        tracking: {...replay.stats, posture:{form:0,torso:0,unseen:0}},
+        events: replay.events.map(e=>({...e,formChange:0,extraChange:0,trunk:0})),
+        counterVersion: 6,
+        tracking: {...replay.stats, posture:{form:0,torso:0,unseen:0,extra:0,both:0,movement:0}},
         seconds: replay.seconds,
         lost: replay.lost,
         partial: replay.partial,
@@ -414,6 +414,11 @@ try {
       let i = 0;
       window.nextTestPose = () => {
         const poses = window.hideTestPose ? [] : frames[i].poses;
+        if (window.hideShoulder && poses.length) {
+          const copy = structuredClone(poses);
+          copy[0][11].visibility = .2;
+          return { landmarks:copy };
+        }
         if (window.edgeTest && poses.length) {
           const copy = structuredClone(poses);
           copy[0][27].x = window.edgeTest === "outside" ? -.02 : .02;
@@ -439,6 +444,13 @@ try {
   );
   await page.locator(".jointReadings").getByText("Visible").nth(2).waitFor();
   await page.locator(".baselineRead").getByText(/Personal start/).waitFor();
+  await page.evaluate(()=>window.hideShoulder=true);
+  await page.locator(".postureReadings").getByText("Adjust view").waitFor();
+  await page.getByRole("checkbox").check();
+  assert.ok(await page.getByRole("button",{name:"Start", exact:true}).isDisabled());
+  await page.getByRole("checkbox").uncheck();
+  await page.evaluate(()=>window.hideShoulder=false);
+  await page.locator(".postureReadings").getByText("In view").nth(1).waitFor();
   await checkLayout("position");
   await page.setViewportSize({width:390,height:844});
   await page.locator(".cameraSetup").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
@@ -517,7 +529,7 @@ try {
   await page.reload();
   await click("Set up camera");
   await page.getByText(/Recovered measurements/).waitFor();
-  await page.getByText(/Excluded attempts.*Form change 1/).waitFor();
+  await page.getByText(/Excluded attempts.*Thigh movement 1/).waitFor();
   await page.getByText("2 / 2 reps", {exact: true}).waitFor();
   await page.getByLabel("Session comment").fill("Portal replay");
   await page.context().clearCookies({name: "sessionid"});
@@ -555,10 +567,10 @@ try {
     const state = await (await fetch("/api/state")).json();
     return state.entries.find(e=>e.data.comment==="Portal replay")?.data.algorithm;
   });
-  assert.equal(savedAlgorithm,"2D v5");
-  await portalEntry.getByText(/Excluded attempts.*Form change 1/).waitFor();
+  assert.equal(savedAlgorithm,"2D v6");
+  await portalEntry.getByText(/Excluded attempts.*Thigh movement 1/).waitFor();
   await portalEntry.getByText("Form by repetition").click();
-  await portalEntry.getByText(/Rep 1 · 0.0°/).waitFor();
+  await portalEntry.getByText(/Rep 1 · 0.0°.*Torso lean 0.0°/).waitFor();
   await portalEntry.getByText(/No measured rep exceeded 10°/).waitFor();
   await page.unroute("http://127.0.0.1:8127/assets/*.js");
   console.log("Synthetic landmark replay passed live controls and save");

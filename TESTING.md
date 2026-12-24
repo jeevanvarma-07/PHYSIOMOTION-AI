@@ -1,5 +1,9 @@
 # Executed on Windows
 
+## Simultaneous posture checks 0.17.0
+
+Run node --test movementMonitor.test.js from frontend. The matrix covers 30 exercises, both sides, two orientations and seven scenarios. All 120 steady cycles counted once. All 360 first, second or simultaneous deviations were excluded once. Another 360 cases injected a missing second measurement, stationary movement signal or missing return into the tracker. None counted. A separate knee test at 15 and 30 fps varied the actual landmarks so thigh movement alone reached the angle target. Only the valid cycles on either side of that attempt counted. These tests do not measure performance on people.
+
 ## Posture checks 0.16.0
 
 Run node --test formCheck.test.js from frontend. The combined landmark test covers 30 exercises, two sides and two orientations. The primary joint reaches its target in every case. All 120 steady examples counted once. The counter excluded all 120 sustained deviations. Separate checks at 15 and 30 fps cover a brief spike, a configurable limit, torso change, loss of visibility through the final frame and the next valid rep. The generated frames test the software rules only. They cannot establish sensitivity or specificity on people.

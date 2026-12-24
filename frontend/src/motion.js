@@ -212,8 +212,8 @@ export class Motion {
           back: t - r.returning,
           at: t,
         };
-        // v5 commits only after the form check sees the final frame.
-        if (this.counterVersion === 5) this.candidate = event;
+        // v5 and later commit only after the form check sees the final frame.
+        if (this.counterVersion >= 5) this.candidate = event;
         else this.events.push(event);
         this.rep = null;
         this.phase = "Ready";
