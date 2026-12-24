@@ -1,5 +1,9 @@
 # Executed on Windows
 
+## Tracking continuity 0.13.0
+
+Run node --test continuity.test.js in frontend. The 1,080 synthetic replays cover 30 exercises, both sides and two video orientations. In 240 complete movements with one low-confidence joint at frame 38 or 83, version 0.12.0 counted 0 correctly and 0.13.0 counted all 240 once. Another 840 cases produced zero counts as expected. These tests use generated landmarks and cannot establish camera accuracy.
+
 ## First session and camera setup 0.12.0
 
 The browser smoke test checks first-run guide persistence and exercises the placement example and tracking loss with simulated frames. Retest on the phone used in the guide review to establish whether the changes improve real tracking.

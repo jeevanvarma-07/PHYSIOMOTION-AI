@@ -1,5 +1,9 @@
 # Engineering preview
 
+## Tracking continuity 0.13.0
+
+New sessions use the 2D v3 counter across all 30 exercises. The camera shows visible limbs while the counter waits for a clear measurement. Amber marks the visible parts of the selected joint chain during a tracking interruption. The phone trial with an observer remains open.
+
 ## First session and camera setup 0.12.0
 
 First-time sign-in and patient screens include a guide. Exercise setup shows the assigned phone view and side. Preview rendering avoids resizing the canvas on every frame.

@@ -150,6 +150,12 @@ def measurement(d, plan):
     if occupied + lost > duration + .01:
         raise ValueError
     extra = {}
+    algorithm = "2D v2" if tracking is not None else "2D v1"
+    if "counterVersion" in d:
+        if type(d["counterVersion"]) is not int or d["counterVersion"] != 3 or tracking is None:
+            raise ValueError
+        extra["counterVersion"] = 3
+        algorithm = "2D v3"
     if "calibration" in d:
         baseline = d["calibration"]
         if not isinstance(baseline, dict) or set(baseline) != {"angle", "spread", "frames"}:
@@ -161,7 +167,7 @@ def measurement(d, plan):
                                     spread=number(baseline["spread"], 5), frames=frames)
     return dict(**extra, tracking=tracking, started=started.isoformat(), ended=ended.isoformat(), events=cleaned, seconds=duration, lost=lost, partial=partial,
                 comment=str(d.get("comment", ""))[:1000], model="Pose Lite 1",
-                algorithm="2D v2" if tracking is not None else "2D v1", completed=len(reps) == plan["sets"] * plan["reps"])
+                algorithm=algorithm, completed=len(reps) == plan["sets"] * plan["reps"])
 
 
 @never_cache

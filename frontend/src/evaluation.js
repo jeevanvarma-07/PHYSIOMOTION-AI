@@ -1,5 +1,5 @@
 import { Motion, angle, points, templates } from "./motion.js";
-import { TrackingGate, recordFrame, trackingStats } from "./tracking.js";
+import { TrackingGate, sampleTracked, recordFrame, trackingStats } from "./tracking.js";
 
 export function evaluate({ plan, frames, expected }) {
   if (!Number.isInteger(expected) || expected < 0 || !frames.length)
@@ -50,9 +50,9 @@ export function evaluate({ plan, frames, expected }) {
       beyond = target;
     }
     original.sample(raw, time);
-    const frame = gate.read(poses, width, height, time);
+    const frame = gate.read(poses, width, height, time, guarded);
     bad = recordFrame(stats, frame.reason, bad);
-    guarded.sample(frame.value, time, frame.tilt);
+    sampleTracked(guarded, frame, time);
     if (frame.value !== null && Number.isFinite(referenceAngle)) {
       angleError += Math.abs(frame.value - referenceAngle);
       refs++;

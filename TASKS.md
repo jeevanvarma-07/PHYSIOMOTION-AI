@@ -1,5 +1,9 @@
 # Priority queue
 
+## Tracking continuity 0.13.0
+
+Repeat the guide’s phone test with consent. Compare app counts with independent observations for each exercise and side. Record missed and extra reps separately, along with device, lighting, frame rate and tracking interruptions. Check the amber overlay and joint cue during loss of visibility.
+
 ## First session and camera setup 0.12.0
 
 Reproduce the guide’s tracking issue using the same phone, camera, movement and side. Note the camera error, tracking interruption or visible joints during the failed attempt. Run the existing observer comparison with consent before measuring real-world count accuracy.

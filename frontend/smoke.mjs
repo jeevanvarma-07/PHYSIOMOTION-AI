@@ -331,6 +331,7 @@ try {
       {
         token: randomUUID(),
         events: replay.events,
+        counterVersion: 3,
         tracking: replay.stats,
         seconds: replay.seconds,
         lost: replay.lost,
@@ -537,6 +538,11 @@ try {
     .locator("section")
     .filter({ hasText: "Portal replay" });
   await portalEntry.getByText("Tracking record").waitFor();
+  const savedAlgorithm = await page.evaluate(async () => {
+    const state = await (await fetch("/api/state")).json();
+    return state.entries.find(e=>e.data.comment==="Portal replay")?.data.algorithm;
+  });
+  assert.equal(savedAlgorithm,"2D v3");
   await portalEntry.getByText("Review reps 1 for changes over 7°.").waitFor();
   await portalEntry.getByText("Form by repetition").click();
   await portalEntry.getByText(/Rep 1 · .*° · Review/).waitFor();

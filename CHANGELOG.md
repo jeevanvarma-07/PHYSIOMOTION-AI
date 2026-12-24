@@ -1,5 +1,9 @@
 # Initial engineering increment
 
+## Tracking continuity 0.13.0
+
+The camera checks for fresh video frames where the browser supports it. A brief drop in confidence at one joint can leave a rep in progress when the other two joints stay visible. The app excludes that frame from measurements. Longer interruptions and uncertain endpoints still reset the rep. Saved drafts retain their original counter version.
+
 ## First session and camera setup 0.12.0
 
 Added a first-session walkthrough and illustrated phone placement. Camera capture requests 640×480 at 30 fps as preferences. Slower streams and tracking loss show actionable guidance.

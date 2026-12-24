@@ -50,7 +50,9 @@ export class TrackingGate {
     this.last = null;
     this.since = null;
   }
-  read(poses, w, h, t) {
+  read(poses, w, h, t, motion = null) {
+    const pending = this.pending;
+    this.pending = false;
     const reject = (reason) => {
       this.last = null;
       this.since = null;
@@ -60,6 +62,22 @@ export class TrackingGate {
     if (!poses?.length) return reject("absent");
     if (poses.length !== 1) return reject("crowd");
     const ps = points(poses[0], this.plan);
+    // Preserve a mid-flight rep for one low-confidence frame only. Two
+    // visible anchors must stay in place. No angle comes from this frame.
+    const last = this.last;
+    const inside = value => Number.isFinite(value) &&
+      value > Math.min(this.plan.origin, this.plan.target) + 2 &&
+      value < Math.max(this.plan.origin, this.plan.target) - 2;
+    const moving = motion?.rep && ["Moving", "Returning"].includes(motion.phase);
+    if (!pending && moving && last && inside(last.value) && inside(motion.value)
+        && t > last.t && t - last.t < .12 && last.w === w && last.h === h
+        && ps.every(p => p && [p.x,p.y,p.visibility].every(n => Number.isFinite(n) && n>=0 && n<=1))
+        && ps.filter(visible).length === 2
+        && ps.every((p,i) => !visible(p) || Math.hypot((p.x-last.ps[i].x)*w,
+          (p.y-last.ps[i].y)*h) <= .08*Math.min(w,h))) {
+      this.pending = true;
+      return {value:null, reason:"hidden", tilt:null, deferred:true};
+    }
     if (
       ps.some(
         (p) =>
@@ -79,20 +97,37 @@ export class TrackingGate {
     if (value === null) return reject("short");
     if (this.last) {
       const dt = t - this.last.t;
-      if (dt <= 0 || dt > 0.35) return reject("gap");
+      if (dt <= 0 || dt > 0.35 || this.last.w !== w || this.last.h !== h)
+        return reject("gap");
+      if (pending && (!moving || dt > .12 || !inside(value) ||
+          Math.abs(value-last.value)>18 || ps.some((p,i)=>dist(p,last.ps[i])>.1)))
+        return reject("recovering");
       if (
         Math.abs(value - this.last.value) > 14 + dt * 550 ||
         ps.some((p, i) => dist(p, this.last.ps[i]) > 0.055 + dt * 2.3)
       )
         return reject("jump");
     }
-    this.last = { ps: ps.map(({ x, y }) => ({ x, y })), value, t };
+    this.last = { ps: ps.map(({ x, y }) => ({ x, y })), value, t, w, h };
     this.since ??= t;
     if (t - this.since < 0.2)
       return { value: null, reason: "recovering", tilt: null };
     return { value, reason: null, tilt: torso(poses[0], this.plan, w, h) };
+
   }
 }
+export function sampleTracked(motion, frame, time) {
+  if (frame.deferred) {
+    // No scoring while visibility is uncertain. Auxiliary measurements
+    // spanning this interruption cannot be verified.
+    motion.rep.trunk = null;
+    return;
+  }
+  // A recovered interval already belongs to the rep duration. Its hidden
+  // frame is excluded in tracking stats. Only resets add stopped time.
+  motion.sample(frame.value, time, frame.tilt);
+}
+
 export function trackingStats() {
   return { frames: 0, excluded: {}, interruptions: 0 };
 }

@@ -1,5 +1,9 @@
 |Feature|Reference|Rights|Integration|Contribution|Verification|
 
+## Tracking continuity 0.13.0
+
+The project adds a deterministic recovery rule after MediaPipe Pose Lite inference. It requires a single low-confidence joint between consistent measurements within 120 ms, away from the start and target. The two visible joints must remain close to their previous locations. The application records the excluded frame and keeps the elapsed interval inside the rep. Model weights and visibility thresholds stay unchanged.
+
 ## First session and camera setup 0.12.0
 
 Phone placement uses the existing project-authored exercise illustrations. The on-device MediaPipe Pose Landmarker Lite model estimates joint locations. Application code uses visible landmarks to estimate image-plane angles and count repetitions against the assigned boundaries.

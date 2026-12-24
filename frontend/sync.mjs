@@ -65,9 +65,9 @@ try {
   assert.ok(event.includes("BEGIN:VALARM") && !event.includes("Home Patient"));
   await phone.screenshot({path:"preview-reminder390.png"});
   const replay=evaluate(fixture("normal"));
-  const report={patient,pain:0,difficulty:4,parent:id,token:randomUUID(),started:"2026-01-01T12:00:00Z",ended:"2026-01-01T12:00:09Z",seconds:replay.seconds,events:replay.events,tracking:replay.stats,lost:replay.lost,partial:0,comment:"Home report test"};
+  const report={patient,counterVersion:3,pain:0,difficulty:4,parent:id,token:randomUUID(),started:"2026-01-01T12:00:00Z",ended:"2026-01-01T12:00:09Z",seconds:replay.seconds,events:replay.events,tracking:replay.stats,lost:replay.lost,partial:0,comment:"Home report test"};
   await api(phone,"draft",{...report,op:"keep"});
-  await phone.getByText("Set up camera").click();
+  await phone.getByRole("button",{name:"Set up camera"}).click();
   await phone.getByText(/Recovered measurements/).waitFor();
   await phone.getByLabel("Pain after exercise").selectOption("0");
   await phone.getByLabel("Exercise difficulty").selectOption("4");
@@ -139,7 +139,7 @@ try {
   await phone.getByText(/40° → 130°/).waitFor();
   await phone.getByText(/therapist updated your exercises/).waitFor();
   await phone.screenshot({path:"preview-home390.png"});
-  await phone.getByText("Set up camera").click();
+  await phone.getByRole("button",{name:"Set up camera"}).click();
   await phone.getByText("Allow camera").waitFor();
   const latest=(await api(phone,"state")).assignments[0];
   await assert.rejects(api(phone,"session",{...report,token:randomUUID()}),/Plan changed/);

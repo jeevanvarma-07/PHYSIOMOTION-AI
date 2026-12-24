@@ -9,7 +9,7 @@ import "./liveCue.css";
 import { Study } from "./Movement";
 import { useState, useEffect, useRef } from "react";
 import { templates, points, Motion } from "./motion";
-import { TrackingGate, trackingStats, recordFrame, reasons } from "./tracking";
+import { TrackingGate, sampleTracked, trackingStats, recordFrame, reasons } from "./tracking";
 import { checks, formAngle, formPoints, FormMonitor, reviewLimit } from "./formCheck";
 import { Quality, FormReview } from "./Quality";
 import { FilesetResolver, PoseLandmarker } from "@mediapipe/tasks-vision";
@@ -48,6 +48,7 @@ export default function Camera({
   function measurement() {
     const m = engine.current;
     return {
+      counterVersion: state.counterVersion,
       calibration: state.initialBaseline,
       token: state.token, started: state.started, ended: state.ended,
       parent: entry.id, events: m.events, seconds: state.elapsed,
@@ -111,6 +112,7 @@ export default function Camera({
     elapsed: 0,
     running: false,
     token: crypto.randomUUID(),
+    counterVersion: 3,
     tracking: trackingStats(),
     latencies: [],
     bad: false,
@@ -159,7 +161,7 @@ export default function Camera({
     let active = true;
     draft("read").then(({draft: d}) => {
       if (!active || !d) return;
-      Object.assign(state, {initialBaseline:d.calibration, token: d.token, started: d.started, ended: d.ended,
+      Object.assign(state, {counterVersion:d.counterVersion, initialBaseline:d.calibration, token: d.token, started: d.started, ended: d.ended,
         elapsed: d.seconds, tracking: d.tracking});
       engine.current = Object.assign(new Motion(plan), {
         events: d.events, lost: d.lost, partial: d.partial,
@@ -182,7 +184,7 @@ export default function Camera({
     const setup = new Calibration();
     const preview = video.current;
     const overlay = canvas.current;
-    let startup, muted, track;
+    let startup, muted, track, videoCallback;
     let disposed = false,
       stream,
       model,
@@ -191,6 +193,7 @@ export default function Camera({
     function end() {
       disposed = true;
       cancelAnimationFrame(frame);
+      if (videoCallback != null) preview?.cancelVideoFrameCallback?.(videoCallback);
       clearTimeout(startup);
       clearTimeout(muted);
       if (track) track.onended = track.onmute = track.onunmute = null;
@@ -265,6 +268,13 @@ export default function Camera({
       });
       if (disposed) return end();
       clearTimeout(startup);
+      let decoded = 0, processed = 0;
+      const onVideoFrame = () => {
+        if (disposed) return;
+        decoded++;
+        videoCallback = v.requestVideoFrameCallback(onVideoFrame);
+      };
+      if (v.requestVideoFrameCallback) videoCallback = v.requestVideoFrameCallback(onVideoFrame);
       let lastFrame = performance.now(),
         stalled = false;
       function draw() {
@@ -294,7 +304,11 @@ export default function Camera({
               quality: reasons.gap,
             });
           }
-          if (v.readyState >= 2 && v.currentTime !== last) {
+          // A media clock may advance between decoded frames. Process each
+          // picture once and keep the existing stall watchdog on the UI clock.
+          const fresh = v.requestVideoFrameCallback ? decoded !== processed : v.currentTime !== last;
+          if (v.readyState >= 2 && fresh) {
+            processed = decoded;
             stalled = false;
             last = v.currentTime;
             const result = model.detectForVideo(v, now);
@@ -306,11 +320,11 @@ export default function Camera({
             if (c.height !== h) c.height = h;
             ctx.clearRect(0, 0, w, h);
             const ps = points(lm, plan),
-              frameData = gate.read(result.landmarks, w, h, now / 1000),
+              frameData = gate.read(result.landmarks, w, h, now / 1000, state.running && state.counterVersion === 3 ? engine.current : null),
               raw = frameData.value;
-            if (lm && raw !== null) {
+            if (lm) {
               function line(a, b, color, width) {
-                if (!(a?.visibility >= 0.65 && b?.visibility >= 0.65)) return;
+                if (![a,b].every(p => p?.visibility >= .65 && p.x>=0 && p.x<=1 && p.y>=0 && p.y<=1)) return;
                 ctx.strokeStyle = color;
                 ctx.lineWidth = width;
                 ctx.beginPath();
@@ -319,12 +333,14 @@ export default function Camera({
                 ctx.stroke();
               }
               PoseLandmarker.POSE_CONNECTIONS.forEach(({ start, end }) =>
-                line(lm[start], lm[end], "white", 2),
+                line(lm[start], lm[end], raw===null ? "#ffffff88" : "white", 2),
               );
-              line(ps[0], ps[1], "#40ffcf", 6);
-              line(ps[1], ps[2], "#40ffcf", 6);
+              const color = raw===null ? "#ffc275" : "#40ffcf";
+              line(ps[0], ps[1], color, 6);
+              line(ps[1], ps[2], color, 6);
               for (const p of ps) {
-                ctx.fillStyle = "#40ffcf";
+                if (!(p?.visibility>=.65 && p.x>=0 && p.x<=1 && p.y>=0 && p.y<=1)) continue;
+                ctx.fillStyle = color;
                 ctx.beginPath();
                 ctx.arc(p.x * w, p.y * h, 7, 0, 7);
                 ctx.fill();
@@ -373,7 +389,7 @@ export default function Camera({
               if (trial) state.latencies.push(latency);
               const before = m.events.length;
               const time = elapsed();
-              m.sample(raw, time, frameData.tilt);
+              sampleTracked(m, frameData, time);
               if (!trial) form = monitor.current.sample(m, secondary, time, m.events.length > before);
               if (form?.flagged) {
                 const segment = formPoints(plan, lm);
@@ -390,7 +406,7 @@ export default function Camera({
                 ctx.restore();
               }
               if (m.events.length > before) checkpointProgress();
-              if (m.value != null) {
+              if (raw !== null && m.value != null) {
                 state.min = Math.min(state.min ?? 180, m.value);
                 state.max = Math.max(state.max ?? 0, m.value);
               }
@@ -403,7 +419,8 @@ export default function Camera({
               framing: state.running && raw!==null ? scaleHint(ps,w,h,state.scale) : null,
               reason: frameData.reason,
               ready: check?.progress === 1,
-              angle: state.running ? m.value : raw,
+              angle: state.running && raw!==null ? m.value : raw,
+              hiddenJoint: frameData.reason==="hidden" ? template.labels.split(" · ")[ps.findIndex(p=>!p || !(p.visibility>=.65))] : null,
               quality:
                 raw === null
                   ? reasons[frameData.reason]
@@ -560,7 +577,7 @@ export default function Camera({
                     {n}/{plan.reps * plan.sets} reps
                   </b>
                   <span aria-live={cue.kind === "check" ? "polite" : "off"}>
-                    {cue.detail}
+                    {info.hiddenJoint ? "Bring the "+info.hiddenJoint.toLowerCase()+" into clear view." : cue.detail}
                   </span>
                 </div>
               )}
