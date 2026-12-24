@@ -64,7 +64,8 @@ export function angle(ps, w, h) {
 
 // All timestamps are seconds on the active session clock.
 export class Motion {
-  constructor(plan) {
+  constructor(plan, counterVersion = 4) {
+    this.counterVersion = counterVersion;
     this.plan = plan;
     this.sign = templates[plan.exercise].sign;
     this.events = [];
@@ -75,6 +76,7 @@ export class Motion {
   reset() {
     if (this.rep) this.partial++;
     this.rep = null;
+    this.recent = [];
     this.last = null;
     this.value = null;
     this.speed = null;
@@ -100,12 +102,35 @@ export class Motion {
       this.phase = "Tracking unavailable";
       return;
     }
+    // Suppress isolated spikes at slow speeds. Skip the median on fast
+    // transitions or sparse video. Keep the original samples in the window.
+    let settled = false;
+    if (this.counterVersion === 4) {
+      this.recent.push({raw, t});
+      if (this.recent.length === 3) {
+        const [a, b] = this.recent;
+        this.recent.shift();
+        const lo = Math.min(a.raw, b.raw, raw);
+        const hi = Math.max(a.raw, b.raw, raw);
+        if (t - a.t <= .15 && hi - lo <= 8) {
+          raw = Math.max(Math.min(a.raw, b.raw), Math.min(raw, Math.max(a.raw, b.raw)));
+          settled = hi - lo < 1e-9;
+        }
+      }
+    }
     const prev = this.value;
     if (prev === null && this.last !== null) this.lost += gap;
     if (this.phase === "Tracking unavailable") this.phase = "Waiting for start";
     this.last = t;
     this.value =
       prev === null ? raw : prev + (raw - prev) * (1 - Math.exp(-gap / 0.06));
+    // An exponential average can stay one floating-point step below
+    // a boundary forever. Finish converging to a repeated observation.
+    if (settled && Math.abs(raw - this.value) < .1) this.value = raw;
+    if (this.counterVersion === 4) {
+      for (const limit of [this.plan.origin, this.plan.target])
+        if (Math.abs(this.value - limit) < 1e-9) this.value = limit;
+    }
     this.speed = prev === null ? null : (this.value - prev) / gap;
     this.tilt = Number.isFinite(tilt)
       ? this.tilt === null

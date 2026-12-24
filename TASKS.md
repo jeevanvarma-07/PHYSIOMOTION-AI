@@ -1,5 +1,9 @@
 # Priority queue
 
+## Slow movement tracking 0.15.0
+
+During the supervised phone test, compare slow and regular reps with an independent observer. Check the delay before the start and target cues at low frame rates, especially for short holds. Record missed and extra counts separately. Synthetic jitter results do not predict phone accuracy.
+
 ## Camera guidance 0.14.0
 
 Check the live guide on the target Android phone with a consenting volunteer and observer. Record the time from returning to view until Ready, count disagreements, inference latency and framing warnings during normal movement. Verify both front and side views.

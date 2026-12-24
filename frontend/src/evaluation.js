@@ -18,7 +18,7 @@ export function evaluate({ plan, frames, expected }) {
     throw Error("Invalid replay plan");
   const gate = new TrackingGate(plan),
     stats = trackingStats();
-  const original = new Motion(plan),
+  const original = new Motion(plan, 2),
     guarded = new Motion(plan);
   let crossings = 0,
     beyond = false,

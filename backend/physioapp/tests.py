@@ -81,6 +81,14 @@ class Workflow(TestCase):
         result = dict(patient=self.pid, parent=plan, started="2026-01-01T12:00:00Z", ended="2026-01-01T12:00:05Z", seconds=5, lost=0, partial=0,
             token=str(uuid4()), events=[dict(min=50,max=150,peak=170,mean=70,out=1,hold=.5,back=1,at=4)])
         result["tracking"] = dict(frames=120, interruptions=1, excluded={"jump": 2})
+        from .clinic import measurement
+        for version in (3, 4):
+            record = measurement(dict(result, counterVersion=version), dict(data, hold=0))
+            self.assertEqual(record["algorithm"], f"2D v{version}")
+            self.assertEqual(record["counterVersion"], version)
+        for version in (True, 2, 5, "4"):
+            with self.assertRaises(ValueError):
+                measurement(dict(result, counterVersion=version), dict(data, hold=0))
         result["events"][0]["trunk"] = 12.4
         for invalid in (True, -1, 181, "20"):
             result["events"][0]["formChange"] = invalid

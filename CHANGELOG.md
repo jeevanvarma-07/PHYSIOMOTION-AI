@@ -1,5 +1,9 @@
 # Initial engineering increment
 
+## Slow movement tracking 0.15.0
+
+The skeleton now smooths small changes in visible joint positions. New sessions use counter v4 to filter isolated angle spikes during slow movements and recognize a steady measurement exactly on the assigned boundary. Resumed drafts keep their original counter.
+
 ## Camera guidance 0.14.0
 
 When a person leaves the picture, the app reminds them which side to show. Once the camera finds them, it asks them to return to the starting position. A dashed guide appears when a joint leaves the frame or stays near an edge.

@@ -1,4 +1,4 @@
-# PhysioMotion Android 0.14.0
+# PhysioMotion Android 0.15.0
 
 Open this PhysioBuddy folder in Antigravity. Read AGENTS.md, PROJECT_STATE.md and TESTING.md. Keep the approved Motion Lab design. Use synthetic records only.
 

@@ -10,7 +10,7 @@ import "./liveCue.css";
 import { Study } from "./Movement";
 import { useState, useEffect, useRef } from "react";
 import { templates, points, Motion } from "./motion";
-import { TrackingGate, sampleTracked, trackingStats, recordFrame, reasons } from "./tracking";
+import { SkeletonFilter, TrackingGate, sampleTracked, trackingStats, recordFrame, reasons } from "./tracking";
 import { checks, formAngle, formPoints, FormMonitor, reviewLimit } from "./formCheck";
 import { Quality, FormReview } from "./Quality";
 import { FilesetResolver, PoseLandmarker } from "@mediapipe/tasks-vision";
@@ -113,7 +113,7 @@ export default function Camera({
     elapsed: 0,
     running: false,
     token: crypto.randomUUID(),
-    counterVersion: 3,
+    counterVersion: 4,
     tracking: trackingStats(),
     latencies: [],
     bad: false,
@@ -164,7 +164,7 @@ export default function Camera({
       if (!active || !d) return;
       Object.assign(state, {counterVersion:d.counterVersion, initialBaseline:d.calibration, token: d.token, started: d.started, ended: d.ended,
         elapsed: d.seconds, tracking: d.tracking});
-      engine.current = Object.assign(new Motion(plan), {
+      engine.current = Object.assign(new Motion(plan, d.counterVersion ?? 2), {
         events: d.events, lost: d.lost, partial: d.partial,
       });
       if (d.paused) {
@@ -182,6 +182,7 @@ export default function Camera({
   useEffect(() => {
     if (device === null) return;
     const gate = new TrackingGate(plan);
+    const skeleton = new SkeletonFilter();
     const setup = new Calibration();
     const guide = new CameraGuide();
     let lastPanel = -Infinity, panelKey;
@@ -323,9 +324,11 @@ export default function Camera({
             if (c.height !== h) c.height = h;
             ctx.clearRect(0, 0, w, h);
             const ps = points(lm, plan),
-              frameData = gate.read(result.landmarks, w, h, now / 1000, state.running && state.counterVersion === 3 ? engine.current : null),
+              frameData = gate.read(result.landmarks, w, h, now / 1000, state.running && state.counterVersion >= 3 ? engine.current : null),
               raw = frameData.value;
-            if (lm) {
+            const drawn = skeleton.read(lm, w, h, now / 1000, frameData.reason);
+            if (drawn) {
+              const joints = points(drawn, plan);
               function line(a, b, color, width) {
                 if (![a,b].every(p => p?.visibility >= .65 && p.x>=0 && p.x<=1 && p.y>=0 && p.y<=1)) return;
                 ctx.strokeStyle = color;
@@ -336,12 +339,12 @@ export default function Camera({
                 ctx.stroke();
               }
               PoseLandmarker.POSE_CONNECTIONS.forEach(({ start, end }) =>
-                line(lm[start], lm[end], raw===null ? "#ffffff88" : "white", 2),
+                line(drawn[start], drawn[end], raw===null ? "#ffffff88" : "white", 2),
               );
               const color = raw===null ? "#ffc275" : "#40ffcf";
-              line(ps[0], ps[1], color, 6);
-              line(ps[1], ps[2], color, 6);
-              for (const p of ps) {
+              line(joints[0], joints[1], color, 6);
+              line(joints[1], joints[2], color, 6);
+              for (const p of joints) {
                 if (!(p?.visibility>=.65 && p.x>=0 && p.x<=1 && p.y>=0 && p.y<=1)) continue;
                 ctx.fillStyle = color;
                 ctx.beginPath();
@@ -401,7 +404,7 @@ export default function Camera({
               if (trial) state.latencies.push(latency);
               if (!trial) form = monitor.current.sample(m, secondary, time, m.events.length > before);
               if (form?.flagged) {
-                const segment = formPoints(plan, lm);
+                const segment = formPoints(plan, drawn);
                 ctx.save();
                 ctx.strokeStyle = "#ffc275";
                 ctx.lineWidth = 9;

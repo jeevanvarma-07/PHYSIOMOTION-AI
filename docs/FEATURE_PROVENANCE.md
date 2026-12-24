@@ -1,5 +1,9 @@
 |Feature|Reference|Rights|Integration|Contribution|Verification|
 
+## Slow movement tracking 0.15.0
+
+Project code adapts canvas smoothing to displacement and elapsed time. It drops hidden points and resets history across missing poses. The independent v4 counter filters accepted angles with a three-sample median when the samples span at most 150 ms and 8°. This can delay a slow change by one frame. The existing exponential filter follows the median. Settled measurements converge to the repeated value, with a 1e-9 degree tolerance for floating-point boundary comparisons.
+
 ## Camera guidance 0.14.0
 
 CameraGuide uses the assigned view, existing MediaPipe landmarks and the calibrated limb scale. Project code selects the closest picture edge and waits 300 ms before warning about a visible joint near it. Outside joints trigger an immediate cue. Guidance leaves the v3 counter and model unchanged.

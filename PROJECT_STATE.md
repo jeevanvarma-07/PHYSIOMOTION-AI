@@ -1,5 +1,9 @@
 # Engineering preview
 
+## Slow movement tracking 0.15.0
+
+The overlay and counter use separate filters. The tracking gate, camera setup and form checks still use the original landmarks. New reports carry the 2D v4 label so comparisons stay within the same method. The pose model is unchanged.
+
 ## Camera guidance 0.14.0
 
 The live guide identifies the affected joint and the edge of the picture. It checks camera distance against the starting view. Repeated metric updates run at most ten times per second while the skeleton and counter still process fresh frames. Changes in tracking status and rep count appear immediately.

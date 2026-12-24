@@ -20,6 +20,30 @@ function visible(p) {
   );
 }
 
+// Canvas only. Work in pixels so portrait and landscape use the same gain.
+// Retire each hidden point immediately and never blend across a lost pose.
+export class SkeletonFilter {
+  read(lm, w, h, t, reason) {
+    const dt = t - this.time;
+    const previous = this.width === w && this.height === h && dt > 0 && dt <= .15 &&
+      (!reason || reason === "hidden") ? this.drawn : null;
+    this.time = t;
+    this.width = w;
+    this.height = h;
+    this.drawn = lm?.map((p, i) => {
+      if (!visible(p)) return null;
+      const q = previous?.[i];
+      if (!q) return p;
+      const distance = Math.hypot((p.x-q.x)*w, (p.y-q.y)*h) / Math.min(w,h);
+      if (distance >= .06) return p;
+      // Faster changes catch up immediately. Small deviations settle over ~70 ms.
+      const gain = 1 - Math.exp(-dt / .07) * (1 - distance / .06) ** 2;
+      return { ...p, x: q.x + gain * (p.x-q.x), y: q.y + gain * (p.y-q.y) };
+    });
+    return this.drawn;
+  }
+}
+
 // Estimate the projected trunk axis from the same side in profile, or
 // shoulder and hip midpoints in a frontal view. Never substitute zero.
 export function torso(landmarks, plan, w, h) {
@@ -121,6 +145,7 @@ export function sampleTracked(motion, frame, time) {
     // No scoring while visibility is uncertain. Auxiliary measurements
     // spanning this interruption cannot be verified.
     motion.rep.trunk = null;
+    motion.recent = [];
     return;
   }
   // A recovered interval already belongs to the rep duration. Its hidden

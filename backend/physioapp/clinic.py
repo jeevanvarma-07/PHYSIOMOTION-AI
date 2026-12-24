@@ -152,10 +152,10 @@ def measurement(d, plan):
     extra = {}
     algorithm = "2D v2" if tracking is not None else "2D v1"
     if "counterVersion" in d:
-        if type(d["counterVersion"]) is not int or d["counterVersion"] != 3 or tracking is None:
+        if type(d["counterVersion"]) is not int or d["counterVersion"] not in (3, 4) or tracking is None:
             raise ValueError
-        extra["counterVersion"] = 3
-        algorithm = "2D v3"
+        extra["counterVersion"] = d["counterVersion"]
+        algorithm = f"2D v{d['counterVersion']}"
     if "calibration" in d:
         baseline = d["calibration"]
         if not isinstance(baseline, dict) or set(baseline) != {"angle", "spread", "frames"}:

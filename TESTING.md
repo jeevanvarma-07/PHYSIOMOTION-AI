@@ -1,5 +1,11 @@
 # Executed on Windows
 
+## Slow movement tracking 0.15.0
+
+Run node --test smoothing.test.js in frontend. The 2,520 v4 replays cover all 30 exercises on both sides, portrait and landscape, at 15, 25 and 30 fps. The counter counted each of 1,080 complete reps once. It counted none of the 1,440 short holds, short movements, stationary cases or interrupted holds. A separate irregular timing check counted two successive reps per exercise.
+
+In the 360 noisy hold cases, a synthetic 4° spike every 0.4 s repeatedly interrupted the required one-second hold with v3. The v4 median recovered all 360. A separate stationary point alternating by ±0.004 of the image width at 25 fps had 59.5% less RMS displacement on the canvas over 100 frames. These are controlled signal tests. Neither result measures phone camera accuracy.
+
 ## Camera guidance 0.14.0
 
 Run node --test cameraGuide.test.js from frontend. All 120 synthetic recovery sequences passed across 30 exercises, two sides and two orientations. Each sequence included a full rep, a rep interrupted by 19 absent frames at 25 fps, then another full rep. The counter kept both completed reps and recorded one partial. The separate framing test checked the 300 ms delay, edge direction, scale changes and completion priority.
