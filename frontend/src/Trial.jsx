@@ -23,8 +23,7 @@ export default function Trial({ back, rows, add, download }) {
         <small>Camera stopped · Count hidden</small>
         <h2>Record the observer’s count</h2>
         <p>
-          Enter the number of complete out-and-back cycles observed during the
-          active trial, including cycles the camera may have missed. Use zero
+          Enter the full cycles that met the agreed posture check, including any the camera may have missed. Use zero
           for a no-movement test.
         </p>
         <form
@@ -73,7 +72,7 @@ export default function Trial({ back, rows, add, download }) {
         <h2>Blind rep count</h2>
         <p>
           One consenting volunteer in view. The supervising observer stays
-          outside the frame and counts full cycles. Select Stop trial to enter
+          outside the frame and counts full cycles that meet the posture check shown before Start. Select Stop trial to enter
           the count. For a starting-angle comparison, record a separate measurement during the initial hold before pressing Start.
         </p>
         <p>
@@ -116,6 +115,7 @@ export default function Trial({ back, rows, add, download }) {
               {(100 * score.coverage).toFixed(1)}% frames accepted
             </p>
             <p>
+              {latest.posture && <>Excluded attempts · Form {latest.posture.form} · Torso {latest.posture.torso} · Unverified {latest.posture.unseen}. </>}
               Count agreement can hide timing errors. These trials do not
               validate joint angles.
             </p>

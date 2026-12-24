@@ -1,4 +1,4 @@
-import { checks } from "./formCheck.js";
+import { checks, correction } from "./formCheck.js";
 import { templates } from "./motion.js";
 
 export function cameraHint(reason, plan) {
@@ -36,12 +36,19 @@ export function liveCue(m, reason, form, guidance) {
       "Stop the session to review your reps.",
       "done",
     );
-  if (reason || m.value == null)
+  if (reason || (m.value == null && !form?.rejected))
     return cue(
       "Tracking unavailable",
       guidance?.detail || cameraHint(reason || "recovering", p),
       "check",
     );
+  if (form?.rejected === "form")
+    return cue(checks[p.exercise].label, "Rep not counted. Return to the start. " + correction(p), "check");
+  if (form?.rejected === "torso")
+    return cue("Torso change", "Rep not counted. Return to the start and check your torso angle.", "check");
+  if (form?.rejected === "unseen" || form?.waiting)
+    return cue(form.waiting ? "Hold the start position" : "Rep not counted",
+      "Show " + checks[p.exercise].view + (p.trunkLimit ? " and your torso" : "") + " clearly. Wait for Ready.", "check");
   if (guidance?.restart)
     return cue("Tracking restored", "Return to your start position. Wait for Ready before the next rep.", "check");
   if (m.rep && form?.flagged)

@@ -89,6 +89,17 @@ class Workflow(TestCase):
         for version in (True, 2, 5, "4"):
             with self.assertRaises(ValueError):
                 measurement(dict(result, counterVersion=version), dict(data, hold=0))
+        counts = dict(form=1, torso=0, unseen=0)
+        checked = dict(result, counterVersion=5, partial=1, tracking=dict(result["tracking"], posture=counts))
+        limits = dict(data, hold=0, formLimit=7, trunkLimit=10)
+        for form, trunk in [(None, 0), (7.1, 0), (0, None), (0, 10.1)]:
+            checked["events"] = [dict(result["events"][0], formChange=form, trunk=trunk)]
+            with self.assertRaises(ValueError):
+                measurement(checked, limits)
+        checked["events"] = [dict(result["events"][0], formChange=7, trunk=10)]
+        self.assertEqual(measurement(checked, limits)["algorithm"], "2D v5")
+        with self.assertRaises(ValueError):
+            measurement(dict(checked, partial=0), limits)
         result["events"][0]["trunk"] = 12.4
         for invalid in (True, -1, 181, "20"):
             result["events"][0]["formChange"] = invalid

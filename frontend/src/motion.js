@@ -75,6 +75,7 @@ export class Motion {
   }
   reset() {
     if (this.rep) this.partial++;
+    this.candidate = null;
     this.rep = null;
     this.recent = [];
     this.last = null;
@@ -105,7 +106,7 @@ export class Motion {
     // Suppress isolated spikes at slow speeds. Skip the median on fast
     // transitions or sparse video. Keep the original samples in the window.
     let settled = false;
-    if (this.counterVersion === 4) {
+    if (this.counterVersion >= 4) {
       this.recent.push({raw, t});
       if (this.recent.length === 3) {
         const [a, b] = this.recent;
@@ -127,7 +128,7 @@ export class Motion {
     // An exponential average can stay one floating-point step below
     // a boundary forever. Finish converging to a repeated observation.
     if (settled && Math.abs(raw - this.value) < .1) this.value = raw;
-    if (this.counterVersion === 4) {
+    if (this.counterVersion >= 4) {
       for (const limit of [this.plan.origin, this.plan.target])
         if (Math.abs(this.value - limit) < 1e-9) this.value = limit;
     }
@@ -200,7 +201,7 @@ export class Motion {
     if (atStart) {
       this.since ??= t;
       if (t - this.since >= 0.12) {
-        this.events.push({
+        const event = {
           min: r.min,
           trunk: r.trunk,
           max: r.max,
@@ -210,7 +211,10 @@ export class Motion {
           hold: r.returning - r.reached,
           back: t - r.returning,
           at: t,
-        });
+        };
+        // v5 commits only after the form check sees the final frame.
+        if (this.counterVersion === 5) this.candidate = event;
+        else this.events.push(event);
         this.rep = null;
         this.phase = "Ready";
         this.start = this.value;

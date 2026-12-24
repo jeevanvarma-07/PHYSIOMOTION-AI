@@ -24,7 +24,7 @@ export default function CameraSetup({ info, template, side, confirmed, trial }) 
           value={check?.progress || 0}
           aria-label="Tracking stability"
         />
-        <strong>{info.ready ? "Tracking stable" : "Checking stability"}</strong>
+        <strong>{info.ready && info.postureMissing ? "Check posture view" : info.ready ? "Tracking stable" : "Checking stability"}</strong>
       </div>
       {check?.baseline && !trial && <div className="baselineRead">
         <strong>Personal start · {check.baseline.angle}°</strong>
@@ -32,7 +32,7 @@ export default function CameraSetup({ info, template, side, confirmed, trial }) 
       </div>}
       {check?.viewAdvice && <p className="viewAdvice">{check.viewAdvice}</p>}
       <p aria-live="polite">
-        {info.ready && trial ? "Calibration captured. Confirm side and view." : info.ready && !check?.outsideStart &&
+        {info.ready && info.postureMissing ? "The camera needs a clearer view before you can start." : info.ready && trial ? "Calibration captured. Confirm side and view." : info.ready && !check?.outsideStart &&
         confirmed && !check?.viewAdvice &&
         check?.joints.every((j) => j.state === "Visible")
           ? "Camera check complete. Your assigned angles stay unchanged."

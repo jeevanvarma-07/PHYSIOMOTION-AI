@@ -1,5 +1,9 @@
 # Executed on Windows
 
+## Posture checks 0.16.0
+
+Run node --test formCheck.test.js from frontend. The combined landmark test covers 30 exercises, two sides and two orientations. The primary joint reaches its target in every case. All 120 steady examples counted once. The counter excluded all 120 sustained deviations. Separate checks at 15 and 30 fps cover a brief spike, a configurable limit, torso change, loss of visibility through the final frame and the next valid rep. The generated frames test the software rules only. They cannot establish sensitivity or specificity on people.
+
 ## Slow movement tracking 0.15.0
 
 Run node --test smoothing.test.js in frontend. The 2,520 v4 replays cover all 30 exercises on both sides, portrait and landscape, at 15, 25 and 30 fps. The counter counted each of 1,080 complete reps once. It counted none of the 1,440 short holds, short movements, stationary cases or interrupted holds. A separate irregular timing check counted two successive reps per exercise.

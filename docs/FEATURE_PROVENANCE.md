@@ -1,5 +1,9 @@
 |Feature|Reference|Rights|Integration|Contribution|Verification|
 
+## Posture checks 0.16.0
+
+The project uses the existing MediaPipe landmarks and six types of projected posture checks. Motion holds a completed cycle until FormMonitor verifies the final observation. The client sends accepted events and aggregate exclusion totals. The clinic checks v5 event measurements against the plan and rejects missing measurements or inconsistent totals. No new model or patient images were added.
+
 ## Slow movement tracking 0.15.0
 
 Project code adapts canvas smoothing to displacement and elapsed time. It drops hidden points and resets history across missing poses. The independent v4 counter filters accepted angles with a three-sample median when the samples span at most 150 ms and 8°. This can delay a slow change by one frame. The existing exponential filter follows the median. Settled measurements converge to the repeated value, with a 1e-9 degree tolerance for floating-point boundary comparisons.

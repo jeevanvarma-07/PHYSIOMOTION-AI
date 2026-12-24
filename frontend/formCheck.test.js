@@ -86,3 +86,95 @@ test("short or cropped foot segments cannot establish a baseline",()=>{
   lm[31].x=.99;
   assert.equal(formAngle({exercise:"squat"},lm,640,480),null);
 });
+
+function checkedCycles(plan, scenarios, fps) {
+  const m = new Motion(plan, 5);
+  const observer = new FormMonitor(plan);
+  const stats = {form:0,torso:0,unseen:0};
+  const warnings = [];
+  let index = 0;
+  for (const mode of scenarios) {
+    for (let i=0; i<fps*3; i++) {
+      const t=index++/fps;
+      const active=i>=fps*.6 && i<fps*2;
+      const spike=i===fps;
+      const change=active && (mode==="form" || (mode==="brief" && spike)) ? 24 : 0;
+      const value=read(plan,change,mode==="unseen" && spike);
+      const tilt=mode==="torso" && active ? 24 : 0;
+      const degrees=active ? 135 : 30;
+      const before=m.events.length;
+      m.sample(m.sign>0?degrees:180-degrees,t,tilt);
+      assert.equal(m.events.length,before,"a candidate cannot count before verification");
+      const status=observer.sample(m,mode==="last" && m.candidate ? null : value,t,false,stats);
+      const cue=liveCue(m,null,status);
+      if(status?.rejected) {
+        assert.match(cue.title+" "+cue.detail,/Rep not counted/);
+        assert.ok(!cue.detail.includes("undefined"));
+        if (!warnings.some(x=>x.mode===mode)) warnings.push({mode,at:i/fps});
+      }
+    }
+  }
+  return {m,stats,warnings};
+}
+for (const exercise of Object.keys(geometry)) {
+  test(exercise+" v5 excludes posture failures and accepts the next verified rep",()=>{
+    for (const side of ["Left","Right"]) for(const fps of [15,30]) {
+      const plus=templates[exercise].sign>0;
+      const plan={exercise,side,origin:plus?40:140,target:plus?120:60,reps:8,sets:1,trunkLimit:10};
+      const {m,stats,warnings}=checkedCycles(plan,["form","steady","unseen","torso","brief","last","steady"],fps);
+      assert.deepEqual(stats,{form:1,torso:1,unseen:2});
+      assert.equal(m.partial,4);
+      assert.equal(m.events.length,3);
+      assert.ok(m.events.every(e=>e.formChange===0 && e.trunk<.001));
+      assert.ok(warnings.find(w=>w.mode==="form").at<=1.05);
+      const allowed=checkedCycles({...plan,formLimit:30},["form"],fps);
+      assert.equal(allowed.m.events.length,1);
+      assert.ok(Math.abs(allowed.m.events[0].formChange-24)<.01);
+    }
+  });
+}
+
+import { sweep } from "./src/exerciseValidation.js";
+import { TrackingGate, sampleTracked } from "./src/tracking.js";
+
+// Preserve the full primary excursion while independently changing the
+// monitored segment. Both measurements come from the very same frame.
+test("all 30 landmark paths require verified posture in portrait and landscape",()=>{
+  for(const exercise of Object.keys(geometry)) for(const side of ["Left","Right"])
+    for(const [w,h] of [[720,1280],[1280,720]]) for(const fault of [false,true]) {
+      const {plan,frames}=sweep(exercise,side,w,h,"complete");
+      const m=new Motion(plan,5), gate=new TrackingGate(plan), monitor=new FormMonitor(plan);
+      const stats={form:0,torso:0,unseen:0};
+      const [a,b,c]=geometry[exercise].map(i=>i+Number(side==="Right" && exercise!=="hipSide"));
+      const s=Math.min(w,h);
+      const offset=(p,theta)=>({x:p.x+Math.cos(theta)*.11*s/w,y:p.y+Math.sin(theta)*.11*s/h,visibility:.98});
+      let initial;
+      for(const [i,{poses,time}] of frames.entries()) {
+        const lm=poses[0];
+        let theta=fault ? Math.max(0,Math.min(1,(i-32)/10,(83-i)/10))*.42 : 0;
+        if(c!=null) {
+          lm[c]=offset(lm[b],Math.atan2((lm[b].y-lm[a].y)*h,(lm[b].x-lm[a].x)*w)+theta);
+        } else if(lm[a] && lm[b]) {
+          // In a seated hinge the thigh stays fixed while the torso rotates.
+          const axis=Math.atan2((lm[b].y-lm[a].y)*h,(lm[b].x-lm[a].x)*w);
+          initial??=axis;
+          theta+=initial-axis;
+          for(const p of lm.filter(Boolean)) {
+            const x=(p.x-.5)*w, y=(p.y-.48)*h;
+            p.x=.5+(x*Math.cos(theta)-y*Math.sin(theta))/w;
+            p.y=.48+(x*Math.sin(theta)+y*Math.cos(theta))/h;
+          }
+        } else if(lm[b]) lm[a]=offset(lm[b],theta);
+        else {
+          lm[a]??={x:.45,y:.55,visibility:.98};
+          lm[b]=offset(lm[a],theta);
+        }
+        const frame=gate.read(poses,w,h,time,m);
+        sampleTracked(m,frame,time);
+        monitor.sample(m,frame.value==null?null:formAngle(plan,lm,w,h),time,false,stats);
+      }
+      const label=[exercise,side,w,fault].join(" ");
+      assert.equal(stats.form,Number(fault),label);
+      assert.equal(m.events.length,Number(!fault),label);
+    }
+});

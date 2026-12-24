@@ -65,7 +65,7 @@ try {
   assert.ok(event.includes("BEGIN:VALARM") && !event.includes("Home Patient"));
   await phone.screenshot({path:"preview-reminder390.png"});
   const replay=evaluate(fixture("normal"));
-  const report={patient,counterVersion:3,pain:0,difficulty:4,parent:id,token:randomUUID(),started:"2026-01-01T12:00:00Z",ended:"2026-01-01T12:00:09Z",seconds:replay.seconds,events:replay.events,tracking:replay.stats,lost:replay.lost,partial:0,comment:"Home report test"};
+  const report={patient,counterVersion:5,pain:0,difficulty:4,parent:id,token:randomUUID(),started:"2026-01-01T12:00:00Z",ended:"2026-01-01T12:00:09Z",seconds:replay.seconds,events:replay.events.map(e=>({...e,formChange:0})),tracking:{...replay.stats,posture:{form:1,torso:0,unseen:1}},lost:replay.lost,partial:2,comment:"Home report test"};
   await api(phone,"draft",{...report,op:"keep"});
   await phone.getByRole("button",{name:"Set up camera"}).click();
   await phone.getByText(/Recovered measurements/).waitFor();
@@ -103,6 +103,7 @@ try {
   await clinic.setViewportSize({width:1440,height:900});
   await clinic.locator(".inbox button").click();
   await clinic.getByText("Home report test").waitFor();
+  await clinic.getByText(/Excluded attempts.*Form change 1.*Unverified posture 1/).waitFor();
   await clinic.getByText("Pain 0/10",{exact:true}).waitFor();
   await clinic.getByRole("button",{name:"Record review"}).click();
   await clinic.getByLabel("Private therapist notes").fill("private staff only");

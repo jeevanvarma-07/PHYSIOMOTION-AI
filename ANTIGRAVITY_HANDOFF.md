@@ -1,4 +1,4 @@
-# PhysioMotion Android 0.15.0
+# PhysioMotion Android 0.16.0
 
 Open this PhysioBuddy folder in Antigravity. Read AGENTS.md, PROJECT_STATE.md and TESTING.md. Keep the approved Motion Lab design. Use synthetic records only.
 
@@ -22,22 +22,24 @@ The frontend catalogue lives in frontend/src/motion.js. Keep backend/physioapp/e
 
 In offline mode the phone has its own database. A desktop invitation cannot activate an account on the phone. A therapist on another device cannot see sessions saved here. Clearing app storage or uninstalling removes local records. Exported reports may remain in the selected folder.
 
-## Review possible compensation
+## Posture checks and rep counts
 
-The plan editor labels the review field for each movement. This limit is independent of the target range. If blank, the software marks a change over 15 degrees lasting at least 0.25 seconds. Both numbers are provisional engineering settings. Neither has been clinically validated. These flags leave the rep count unchanged.
+For new sessions, the therapist can set a form limit per movement. A change above that limit in one direction for 0.25 seconds excludes the attempt. The fallback is 15 degrees. Both defaults are engineering settings awaiting validation. A separate optional torso limit applies to the peak measured change. Confirm that each check suits the movement before assigning it.
 
-| Movement | Camera observation |
+| Camera observation | Exercise IDs |
 | --- | --- |
-| Seated knee extension, standing knee flexion | Change in thigh orientation |
-| Seated elbow flexion and extension | Change in upper arm orientation |
-| Shoulder flexion and abduction | Decrease in elbow angle |
-| Standing hip flexion | Change in torso orientation |
-| Standing hip abduction | Change in the line between both hips |
-| Supported mini squat | Change in the line between heel and toe |
+| Thigh orientation | knee, kneeCurl, sitHinge, toeRaise |
+| Upper arm orientation | elbow, elbowExtension, curl, straighten, highExtension |
+| Decrease in elbow angle | shoulder, armLift, seatedReach, seatedSide, backReach, overhead |
+| Line between both hips | hipSide |
+| Torso orientation | hipLift, heelSlide, march, legLift, bentReach, bentSide, wallWalk, heelRaise |
+| Heel to toe orientation | squat, standUp, wallSlide, chairSquat, hinge, wallPress |
 
-Look for an amber segment and live message. Expand Form by repetition after stopping. Each value is relative to the start of that rep. Poor visibility can leave a rep unassessed. An unchanged angle cannot rule out an incorrect starting posture, movement out of the camera plane, missing support or an entirely different exercise. Foot tilt cannot establish heel contact. Repositioning the camera or turning the body may cause false flags.
+Look for the correction beside the count. Return to the starting position and wait for Ready. If the camera cannot verify the required view it excludes the attempt. Check the framing before continuing. Follow the assigned workload and ask the therapist about repeated exclusions. The session summary separates form changes, torso changes and unverified attempts.
 
-Use frontend/src/formCheck.js and frontend/formCheck.test.js for the measurement logic. The stored formChange value is the largest sustained change, or null when unavailable. Older records may omit the key. Test any change with both camera orientations, both sides and therapist annotations before relying on it.
+The camera compares the observed position with the start of the rep. It can miss an incorrect starting posture, movement out of the picture plane, missing support or a different exercise. Foot tilt cannot establish heel contact. Moving the camera can cause false exclusions.
+
+See frontend/src/formCheck.js and frontend/formCheck.test.js. Version 5 saves the largest sustained form change for each accepted rep. Older drafts keep their previous rules and older reports may include flagged or unassessed reps.
 
 ## Camera interruptions
 

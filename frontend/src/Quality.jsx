@@ -32,6 +32,12 @@ export function FormReview({events, plan}) {
   </div>;
 }
 
+export function PostureSummary({tracking}) {
+  const stats = tracking?.posture;
+  if (!stats) return null;
+  return <p>Excluded attempts · Form change {stats.form} · Torso change {stats.torso} · Unverified posture {stats.unseen}</p>;
+}
+
 export function Quality({ tracking, events, plan }) {
   if (!tracking) return null;
   const excluded = Object.entries(tracking.excluded).sort(
@@ -47,6 +53,7 @@ export function Quality({ tracking, events, plan }) {
   return (
     <div className="quality">
       <h3>Tracking record</h3>
+      <PostureSummary tracking={tracking} />
       <p>
         {tracking.frames - rejected} of {tracking.frames} frames accepted ·{" "}
         {tracking.interruptions} interruptions

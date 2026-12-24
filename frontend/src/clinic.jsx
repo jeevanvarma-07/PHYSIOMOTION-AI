@@ -73,8 +73,8 @@ const fields = {
     sets: "Sets",
     hold: "Minimum hold (s)",
     speed: "Speed ceiling (°/s)",
-    trunkLimit: "Torso change for review (°)",
-    formLimit: "Form change for review (°)",
+    trunkLimit: "Torso change limit (°)",
+    formLimit: "Form change limit (°)",
     instructions: "Instructions",
     restrictions: "Restrictions",
   },
@@ -148,7 +148,7 @@ function Fields({ kind, initial, definitions, prefix = "", region }) {
           (kind === "plan" && k === "goals");
         return (
           <label key={definitions.exercise && type === "number" ? current + k : k}>
-            {k === "formLimit" && guide ? checks[movement].label + " for review (°)" : Array.isArray(v) ? title(k) : v}
+            {k === "formLimit" && guide ? checks[movement].label + " limit (°)" : Array.isArray(v) ? title(k) : v}
             {required ? " *" : ""}
             {Array.isArray(v) ? (
               <select
@@ -283,8 +283,8 @@ function Form({ kind, initial = {}, submit, cancel, region, condition, siblings 
             </button>
           )}
           <p>
-            Form checks mark changes lasting at least 0.25 s. Leave the exercise limit blank to use the 15° software marker.
-            This is not a clinical target. Review flags do not change rep counts.
+            New sessions exclude reps when form changes exceed the limit for 0.25 s, the torso exceeds its assigned limit, or the camera cannot verify posture.
+            The default form limit is 15°. Leave the torso limit blank to skip that check.
           </p>
         </>
       )}

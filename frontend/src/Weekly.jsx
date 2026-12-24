@@ -65,13 +65,16 @@ export function FollowUp({patients,active,sessions,profile}) {
 
 function Estimates({attempt,plan}) {
   const events=attempt.data.events;
-  if(!events.length) return null;
+  const posture = attempt.data.tracking?.posture;
+  const excluded = posture && (posture.form + posture.torso + posture.unseen)
+    ? <small>Excluded · Form {posture.form} · Torso {posture.torso} · Unverified {posture.unseen}</small> : null;
+  if(!events.length) return excluded;
   const observed=events.filter(r=>Number.isFinite(r.formChange));
   const flagged=observed.filter(r=>r.formChange>(plan.formLimit ?? 15));
   const low=Math.min(...events.map(r=>r.min)), high=Math.max(...events.map(r=>r.max));
-  return <small>Camera estimate {Math.round(low)}°–{Math.round(high)}° · {observed.length
+  return <>{excluded}<small>Camera estimate {Math.round(low)}°–{Math.round(high)}° · {observed.length
     ? flagged.length+" of "+observed.length+" measured reps above form limit"
-    : "Form not measured"}</small>;
+    : "Form not measured"}</small></>;
 }
 
 export function WeeklyReport({patient,plans,sessions,focusDate}) {

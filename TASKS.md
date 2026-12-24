@@ -1,5 +1,9 @@
 # Priority queue
 
+## Posture checks 0.16.0
+
+Have the guide review the check and tolerance for each exercise. Compare counts with independent observations of correct and incorrect attempts on a phone. Record false exclusions separately from missed posture changes and camera losses. Check small foot segments and side views for frequent visibility failures.
+
 ## Slow movement tracking 0.15.0
 
 During the supervised phone test, compare slow and regular reps with an independent observer. Check the delay before the start and target cues at low frame rates, especially for short holds. Record missed and extra counts separately. Synthetic jitter results do not predict phone accuracy.

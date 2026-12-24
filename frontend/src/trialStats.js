@@ -38,6 +38,7 @@ export function compareTrial(sample, observed, reference=null) {
     frames,
     accepted: frames - rejected,
     excluded: { ...tracking.excluded },
+    ...(tracking.posture ? {posture:{...tracking.posture},counterVersion:5} : {}),
     interruptions: tracking.interruptions,
     processedFPS: frames / seconds,
     medianMs: (times[mid] + times[Math.floor((frames - 1) / 2)]) / 2,

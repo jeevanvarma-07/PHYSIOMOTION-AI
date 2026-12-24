@@ -107,7 +107,7 @@ export default function Benchmark() {
           <small>Engineering evaluation · Synthetic inputs</small>
           <h2>When should a rep count?</h2>
           <p>
-            These tests use generated landmarks. They test rep counting.
+            These generated landmarks test movement cycles only. Live sessions also check posture.
             Accuracy on people remains unverified.
           </p>
         </div>

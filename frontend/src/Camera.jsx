@@ -11,8 +11,8 @@ import { Study } from "./Movement";
 import { useState, useEffect, useRef } from "react";
 import { templates, points, Motion } from "./motion";
 import { SkeletonFilter, TrackingGate, sampleTracked, trackingStats, recordFrame, reasons } from "./tracking";
-import { checks, formAngle, formPoints, FormMonitor, reviewLimit } from "./formCheck";
-import { Quality, FormReview } from "./Quality";
+import { checks, postureStats, formAngle, formPoints, FormMonitor, reviewLimit } from "./formCheck";
+import { Quality, FormReview, PostureSummary } from "./Quality";
 import { FilesetResolver, PoseLandmarker } from "@mediapipe/tasks-vision";
 
 export default function Camera({
@@ -113,8 +113,8 @@ export default function Camera({
     elapsed: 0,
     running: false,
     token: crypto.randomUUID(),
-    counterVersion: 4,
-    tracking: trackingStats(),
+    counterVersion: 5,
+    tracking: {...trackingStats(), posture:postureStats()},
     latencies: [],
     bad: false,
   }).current;
@@ -392,7 +392,9 @@ export default function Camera({
               );
               ctx.restore();
             }
-            const secondary = trial || raw == null ? null : formAngle(plan, lm, w, h);
+            const observeForm = raw != null || (state.counterVersion === 5 && frameData.deferred);
+            const secondary = observeForm ? formAngle(plan, lm, w, h) : null;
+            const observable = secondary != null && (!plan.trunkLimit || frameData.tilt != null);
             let form = null;
             if (state.running) {
               setup.reset();
@@ -402,8 +404,8 @@ export default function Camera({
                 state.bad,
               );
               if (trial) state.latencies.push(latency);
-              if (!trial) form = monitor.current.sample(m, secondary, time, m.events.length > before);
-              if (form?.flagged) {
+              form = monitor.current.sample(m, secondary, time, m.events.length > before, state.tracking.posture);
+              if (!trial && secondary != null && (form?.flagged || form?.rejected === "form")) {
                 const segment = formPoints(plan, drawn);
                 ctx.save();
                 ctx.strokeStyle = "#ffc275";
@@ -426,14 +428,15 @@ export default function Camera({
             // Keep inference and canvas at camera cadence. Limit only repeated
             // metric renders, publishing state changes on their first frame.
             const key = [state.running, m?.phase, m?.events.length, frameData.reason,
-              form?.flagged, form?.unavailable, guidance?.advice, guidance?.detail].join("|");
+              form?.flagged, form?.unavailable, form?.rejected, form?.waiting, guidance?.advice, guidance?.detail].join("|");
             if (!state.running || key !== panelKey || now - lastPanel >= 100) {
               lastPanel = now;
               panelKey = key;
               display({
                 stamp: now,
                 form,
-                secondaryVisible: secondary != null,
+                secondaryVisible: observable,
+                postureMissing: state.counterVersion === 5 && !observable,
                 setup: check,
                 guidance,
                 reason: frameData.reason,
@@ -496,10 +499,13 @@ export default function Camera({
         {template.view} view · Keep {template.labels.toLowerCase()} visible.
         Lighting, clothing, occlusion and rotation affect estimates.
       </p>
-      {!trial && !state.running && mode !== "Summary" && (
+      {!state.running && mode !== "Summary" && (
         <p>
           <strong>{checks[plan.exercise].label}</strong> · Keep {checks[plan.exercise].view} in view.
-          {" "}Changes above {reviewLimit(plan)}° for at least 0.25 s are marked for review.
+          {" "}{state.counterVersion === 5
+            ? "A change over " + reviewLimit(plan) + "° lasting 0.25 s stops the rep from counting."
+            : "Changes above " + reviewLimit(plan) + "° for at least 0.25 s are marked for review."}
+          {state.counterVersion === 5 && plan.trunkLimit && " Torso limit " + plan.trunkLimit + "°."}
           {plan.formLimit == null && " This is a software setting, not a clinical limit."}
         </p>
       )}
@@ -532,8 +538,8 @@ export default function Camera({
                   confirmed={confirmed}
                 />
               )}
-              {!trial && !state.running && info.ready && !info.secondaryVisible &&
-                <p role="status">Form check unavailable. Show {checks[plan.exercise].view} clearly. Rep counting is still available.</p>}
+              {!state.running && info.ready && !info.secondaryVisible &&
+                <p role="status">Form check unavailable. Show {checks[plan.exercise].view} {plan.trunkLimit && "and your torso "}clearly. {state.counterVersion === 5 ? "Wait for a clear view to start." : "Rep counting is still available."}</p>}
               {!state.running && device !== null && (
                 <div className="setupActions">
                   <label>
@@ -547,7 +553,7 @@ export default function Camera({
                       : "Therapist confirms side and camera orientation"}
                   </label>
                   <button
-                    disabled={!confirmed || !info.ready}
+                    disabled={!confirmed || !info.ready || (state.counterVersion === 5 && !info.secondaryVisible)}
                     onClick={() => {
                       if (performance.now() - info.stamp > 350) {
                         display({});
@@ -556,7 +562,7 @@ export default function Camera({
                       state.initialBaseline ??= info.setup.baseline;
                       state.baseline = info.setup.baseline;
                       state.scale = info.setup.scale;
-                      engine.current ??= new Motion(plan);
+                      engine.current ??= new Motion(plan, state.counterVersion);
                       state.started ??= new Date().toISOString();
                       mark("");
                       state.running = true;
@@ -638,6 +644,7 @@ export default function Camera({
               <h3>Session summary</h3>
               {state.initialBaseline && <p>Initial camera baseline · {state.initialBaseline.angle}° · {state.initialBaseline.frames} frames</p>}
               {checkpoint && <p>{checkpoint}</p>}
+              {patientMode && <PostureSummary tracking={state.tracking} />}
               {patientMode && <FormReview events={m.events} plan={plan} />}
               {patientMode ? (
                 <p>
@@ -652,7 +659,7 @@ export default function Camera({
                 />
               )}
               <p>
-                {m.partial} incomplete · {m.lost.toFixed(1)} s tracking lost
+                {m.partial} incomplete or excluded · {m.lost.toFixed(1)} s tracking lost
               </p>
               <form onSubmit={submit}>
                 {problem && <p role="alert">{problem}</p>}
@@ -721,7 +728,7 @@ export default function Camera({
                     ? "unavailable"
                     : m.rep.trunk.toFixed(1) + "°"}
                   {plan.trunkLimit && m.rep.trunk > plan.trunkLimit
-                    ? " · Above review threshold"
+                    ? " · Above torso limit"
                     : ""}
                 </p>
               )}

@@ -1,5 +1,9 @@
 # Initial engineering increment
 
+## Posture checks 0.16.0
+
+New sessions now check posture before adding a repetition. A live cue explains why an attempt did not count. The patient summary and therapist tracking record show separate totals for form changes, torso changes and attempts the camera could not verify.
+
 ## Slow movement tracking 0.15.0
 
 The skeleton now smooths small changes in visible joint positions. New sessions use counter v4 to filter isolated angle spikes during slow movements and recognize a steady measurement exactly on the assigned boundary. Resumed drafts keep their original counter.

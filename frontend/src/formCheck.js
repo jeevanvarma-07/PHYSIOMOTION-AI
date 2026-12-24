@@ -39,8 +39,17 @@ checks.wallPress = checks.squat;
 checks.heelRaise = checks.hipLift;
 checks.toeRaise = checks.knee;
 
-// A technical review marker only. This is neither a prescribed movement
-// target nor evidence of a clinical error.
+// The software fallback is a camera tolerance, not a clinical target.
+const corrections = {
+  "Thigh movement": "Keep your thigh at its starting angle.",
+  "Upper arm movement": "Keep your upper arm in its starting position.",
+  "Elbow bending": "Check your elbow against its starting angle.",
+  "Pelvic tilt": "Keep your hips at their starting tilt.",
+  "Torso lean": "Match your starting torso angle.",
+  "Foot tilt": "Check your foot against its starting angle.",
+};
+export const correction = plan => corrections[checks[plan.exercise].label];
+export const postureStats = () => ({form:0, torso:0, unseen:0});
 export const reviewLimit = plan => plan.formLimit ?? 15;
 
 export function formPoints(plan, landmarks) {
@@ -73,6 +82,8 @@ export class FormMonitor {
     this.reset();
   }
   reset() {
+    this.blocked = null;
+    this.returnSamples = [];
     this.starts = [];
     this.previous = null;
     this.active = false;
@@ -80,7 +91,47 @@ export class FormMonitor {
     this.peak = null;
     this.reference = null;
   }
-  sample(m, value, t, completed) {
+  sample(m, value, t, completed, stats) {
+    if (m.counterVersion !== 5) return this.observe(m, value, t, completed);
+    const candidate = m.candidate;
+    const blocked = this.blocked;
+    const active = candidate || m.rep;
+    const returning = this.returnSamples;
+    if (active && Number.isFinite(value) && m.sign*(m.value-this.plan.origin)<=0) {
+      returning.push(value);
+      if (returning.length > 5) returning.shift();
+    } else returning.length = 0;
+    const result = this.observe(m, value, t, Boolean(candidate));
+    if (!active) {
+      this.blocked = m.phase === "Ready" ? null : blocked;
+      if (this.blocked) return {rejected:this.blocked};
+      if (m.phase === "Ready" && (this.starts.length < 3 ||
+          this.starts.some(v=>Math.abs(delta(v,this.starts[0]))>6) ||
+          (this.plan.trunkLimit && m.tilt == null))) return {waiting:true};
+      return null;
+    }
+    let reason = null;
+    if (result.unavailable || (candidate && candidate.formChange == null) ||
+        (this.plan.trunkLimit && active.trunk == null)) reason = "unseen";
+    else if (result.flagged) reason = "form";
+    else if (this.plan.trunkLimit && active.trunk > this.plan.trunkLimit) reason = "torso";
+    if (reason) {
+      if (candidate) m.partial++;
+      m.reset();
+      this.reset();
+      this.blocked = reason;
+      if (stats) stats[reason]++;
+      return {...result, rejected:reason};
+    }
+    if (candidate) {
+      m.events.push(candidate);
+      m.candidate = null;
+      this.starts = returning;
+      this.previous = value;
+    }
+    return result;
+  }
+  observe(m, value, t, completed) {
     if (m.value == null || (!m.rep && !completed && m.phase !== "Ready" && m.phase !== "Waiting for start")) {
       this.reset();
       return null;
@@ -122,9 +173,10 @@ export class FormMonitor {
     }
     const result = { unavailable: this.reference == null, flagged: current != null && current > reviewLimit(this.plan) };
     if (completed) {
-      m.events.at(-1).formChange = result.unavailable ? null : this.peak;
+      const event = m.candidate ?? m.events.at(-1);
+      event.formChange = result.unavailable ? null : this.peak;
       this.reset();
-      return null;
+      return m.candidate ? result : null;
     }
     return result;
   }

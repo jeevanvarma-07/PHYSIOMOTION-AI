@@ -93,6 +93,7 @@ try {
         name === "framing" ||
         name === "position" ||
         name === "cue" ||
+        name === "formCue" ||
         name === "reframe" ||
         name === "lost"
       )
@@ -130,7 +131,7 @@ try {
         () => document.documentElement.scrollWidth - innerWidth,
       );
       assert.equal(overflow, 0, name + " overflow at " + width);
-      if ((process.env.PM_SHOTS || name === "reframe") && [390, 1440].includes(width)) {
+      if ((process.env.PM_SHOTS || name === "reframe" || name === "formCue") && [390, 1440].includes(width)) {
         await page.waitForTimeout(380);
         await page.screenshot({ path: "preview-" + name + width + ".png" });
       }
@@ -140,6 +141,7 @@ try {
   assert.equal(await page.getByText("New to PhysioMotion?").count(), 1);
   await page.getByText("Open your clinic.",{exact:true}).waitFor();
   await page.getByText("New to PhysioMotion?").click();
+  await page.waitForFunction(()=>localStorage.getItem("pm-sign-in-guide")==="seen");
   await page.reload();
   await page.getByText("Open your clinic.",{exact:true}).waitFor({state:"hidden"});
   await click("Pause illustration");
@@ -331,9 +333,9 @@ try {
       },
       {
         token: randomUUID(),
-        events: replay.events,
-        counterVersion: 4,
-        tracking: replay.stats,
+        events: replay.events.map(e=>({...e,formChange:0,trunk:0})),
+        counterVersion: 5,
+        tracking: {...replay.stats, posture:{form:0,torso:0,unseen:0}},
         seconds: replay.seconds,
         lost: replay.lost,
         partial: replay.partial,
@@ -344,7 +346,7 @@ try {
   assert.equal(await record(1), 200);
   await page.reload();
   await click("Session history");
-  await page.getByText(/Above 10° in reps 2/).waitFor();
+  await page.getByText(/No measured rep exceeded 10°/).waitFor();
   await click("Record review");
   await form({ outcome: "Approved", notes: "Synthetic review" }, "Save review");
   await page.getByText(/synthetic · Approved/).waitFor();
@@ -393,12 +395,14 @@ try {
     });
     await page.reload();
     const replay = fixture("normal","knee","Left",640,480).frames;
+    // The second cycle is a valid recovery attempt without torso lean.
+    for (const frame of replay) frame.poses[0][11].x = frame.poses[0][23].x;
     // Retain the initial stationary frames but resume with the second movement.
     const firstMove = replay.findIndex(frame => frame.referenceAngle !== replay[0].referenceAngle);
     if (resume) replay.splice(firstMove, (replay.length - firstMove) / 2);
     else for (const frame of replay.slice(0, firstMove + (replay.length-firstMove)/2)) {
       // Shift hip and shoulder together so the thigh changes without trunk lean.
-      const shift = .05 * (frame.referenceAngle - 30) / 105;
+      const shift = .065 * (frame.referenceAngle - 30) / 105;
       for (const index of [11,23]) frame.poses[0][index].y -= shift;
     }
     // Extend the first hold so the review cue is visible even at high frame rates.
@@ -485,6 +489,8 @@ try {
   await page.evaluate(() => (window.runTestFrames = true));
   await page.locator(".liveCue").getByText("Thigh movement").waitFor();
   await page.evaluate(() => (window.runTestFrames = false));
+  await page.locator(".liveCue").getByText(/Rep not counted.*thigh/).waitFor();
+  await page.locator(".liveCue").getByText("0/2 reps").waitFor();
   await checkLayout("formCue");
   await page.evaluate(() => (window.runTestFrames = true));
   await page.getByText(/Progress saved: 1 completed/).waitFor({timeout: 25000});
@@ -511,7 +517,7 @@ try {
   await page.reload();
   await click("Set up camera");
   await page.getByText(/Recovered measurements/).waitFor();
-  await page.getByText("Review reps 1 for changes over 7°.").waitFor();
+  await page.getByText(/Excluded attempts.*Form change 1/).waitFor();
   await page.getByText("2 / 2 reps", {exact: true}).waitFor();
   await page.getByLabel("Session comment").fill("Portal replay");
   await page.context().clearCookies({name: "sessionid"});
@@ -549,11 +555,11 @@ try {
     const state = await (await fetch("/api/state")).json();
     return state.entries.find(e=>e.data.comment==="Portal replay")?.data.algorithm;
   });
-  assert.equal(savedAlgorithm,"2D v4");
-  await portalEntry.getByText("Review reps 1 for changes over 7°.").waitFor();
+  assert.equal(savedAlgorithm,"2D v5");
+  await portalEntry.getByText(/Excluded attempts.*Form change 1/).waitFor();
   await portalEntry.getByText("Form by repetition").click();
-  await portalEntry.getByText(/Rep 1 · .*° · Review/).waitFor();
-  await portalEntry.getByText(/Above 10° in reps 2/).waitFor();
+  await portalEntry.getByText(/Rep 1 · 0.0°/).waitFor();
+  await portalEntry.getByText(/No measured rep exceeded 10°/).waitFor();
   await page.unroute("http://127.0.0.1:8127/assets/*.js");
   console.log("Synthetic landmark replay passed live controls and save");
   await page.reload();
@@ -684,7 +690,10 @@ try {
   await click("Reveal comparison");
   await page.getByText(/Absolute difference 2.0°/).waitFor();
   await page.getByText("0 of 1 counts match", { exact: false }).waitFor();
-  assert.equal(await page.locator(".trialNumbers b").nth(1).innerText(), "2");
+  // The first cycle rotates the thigh by atan(31.2/86.4) = 19.86 degrees.
+  // This exceeds the 15 degree fallback. Only the steady second cycle counts.
+  assert.equal(await page.locator(".trialNumbers b").nth(1).innerText(), "1");
+  await page.getByText(/Excluded attempts.*Form 1/).waitFor();
   await checkLayout("trialResult");
   const [trialDownload] = await Promise.all([
     page.waitForEvent("download"),

@@ -1,5 +1,9 @@
 # Engineering preview
 
+## Posture checks 0.16.0
+
+The 2D v5 counter uses one exercise-specific posture measure and an optional torso limit. A sustained change above the assigned form limit excludes the attempt. The default is 15 degrees for 0.25 seconds. A missing or unstable reference also prevents credit. The previous movement-cycle benchmark remains separate from posture tests. Earlier drafts retain their counting method.
+
 ## Slow movement tracking 0.15.0
 
 The overlay and counter use separate filters. The tracking gate, camera setup and form checks still use the original landmarks. New reports carry the 2D v4 label so comparisons stay within the same method. The pose model is unchanged.
