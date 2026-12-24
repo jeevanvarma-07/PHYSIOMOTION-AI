@@ -1,5 +1,9 @@
 # Priority queue
 
+## Camera guidance 0.14.0
+
+Check the live guide on the target Android phone with a consenting volunteer and observer. Record the time from returning to view until Ready, count disagreements, inference latency and framing warnings during normal movement. Verify both front and side views.
+
 ## Tracking continuity 0.13.0
 
 Repeat the guide’s phone test with consent. Compare app counts with independent observations for each exercise and side. Record missed and extra reps separately, along with device, lighting, frame rate and tracking interruptions. Check the amber overlay and joint cue during loss of visibility.

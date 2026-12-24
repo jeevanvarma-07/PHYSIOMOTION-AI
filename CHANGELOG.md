@@ -1,5 +1,9 @@
 # Initial engineering increment
 
+## Camera guidance 0.14.0
+
+When a person leaves the picture, the app reminds them which side to show. Once the camera finds them, it asks them to return to the starting position. A dashed guide appears when a joint leaves the frame or stays near an edge.
+
 ## Tracking continuity 0.13.0
 
 The camera checks for fresh video frames where the browser supports it. A brief drop in confidence at one joint can leave a rep in progress when the other two joints stay visible. The app excludes that frame from measurements. Longer interruptions and uncertain endpoints still reset the rep. Saved drafts retain their original counter version.

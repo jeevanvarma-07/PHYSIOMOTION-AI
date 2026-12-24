@@ -3,7 +3,8 @@ import { cameraMessage } from "./cameraAccess";
 import { PhonePlacement } from "./GettingStarted";
 import CameraSetup from "./CameraSetup.jsx";
 import { setupView, margin } from "./setupCheck";
-import { Calibration, scaleHint, viewHint } from "./calibration";
+import { CameraGuide } from "./cameraGuide";
+import { Calibration, viewHint } from "./calibration";
 import { liveCue } from "./liveCue";
 import "./liveCue.css";
 import { Study } from "./Movement";
@@ -182,6 +183,8 @@ export default function Camera({
     if (device === null) return;
     const gate = new TrackingGate(plan);
     const setup = new Calibration();
+    const guide = new CameraGuide();
+    let lastPanel = -Infinity, panelKey;
     const preview = video.current;
     const overlay = canvas.current;
     let startup, muted, track, videoCallback;
@@ -346,12 +349,22 @@ export default function Camera({
                 ctx.fill();
               }
             }
-            let check;
+            let check, guidance;
             if (!state.running) {
+              guide.reset();
               check = setup.read(plan, lm ? ps : null, frameData, w, h, now);
               if(check.baseline) check.viewAdvice=viewHint(plan,lm,w,h);
+            }
+            const m = engine.current;
+            const before = m?.events.length;
+            const time = elapsed();
+            if (state.running) {
+              sampleTracked(m, frameData, time);
+              if (!trial) guidance = guide.read(m, frameData, lm ? ps : null, w, h, state.scale, now);
+            }
+            if (check || guidance?.border) {
               ctx.save();
-              for (const [i, joint] of check.joints.entries()) {
+              for (const [i, joint] of (check?.joints ?? []).entries()) {
                 if (joint.state !== "Near edge") continue;
                 ctx.strokeStyle = "#ffc275";
                 ctx.lineWidth = 5;
@@ -363,7 +376,7 @@ export default function Camera({
               ctx.lineWidth = 3;
               ctx.shadowColor = "#102d37";
               ctx.shadowBlur = 3;
-              ctx.strokeStyle = check.joints.some(
+              ctx.strokeStyle = guidance?.border || check?.joints.some(
                 (j) => j.state === "Near edge",
               )
                 ? "#ffc275"
@@ -376,7 +389,6 @@ export default function Camera({
               );
               ctx.restore();
             }
-            const m = engine.current;
             const secondary = trial || raw == null ? null : formAngle(plan, lm, w, h);
             let form = null;
             if (state.running) {
@@ -387,9 +399,6 @@ export default function Camera({
                 state.bad,
               );
               if (trial) state.latencies.push(latency);
-              const before = m.events.length;
-              const time = elapsed();
-              sampleTracked(m, frameData, time);
               if (!trial) form = monitor.current.sample(m, secondary, time, m.events.length > before);
               if (form?.flagged) {
                 const segment = formPoints(plan, lm);
@@ -411,24 +420,31 @@ export default function Camera({
                 state.max = Math.max(state.max ?? 0, m.value);
               }
             }
-            display({
-              stamp: now,
-              form,
-              secondaryVisible: secondary != null,
-              setup: check,
-              framing: state.running && raw!==null ? scaleHint(ps,w,h,state.scale) : null,
-              reason: frameData.reason,
-              ready: check?.progress === 1,
-              angle: state.running && raw!==null ? m.value : raw,
-              hiddenJoint: frameData.reason==="hidden" ? template.labels.split(" · ")[ps.findIndex(p=>!p || !(p.visibility>=.65))] : null,
-              quality:
-                raw === null
-                  ? reasons[frameData.reason]
-                  : Math.round(Math.min(...ps.map((p) => p.visibility)) * 100) +
-                    "% visibility",
-              latency: Math.round(latency),
-              fps: Math.round(1000 / (now - lastFrame)),
-            });
+            // Keep inference and canvas at camera cadence. Limit only repeated
+            // metric renders, publishing state changes on their first frame.
+            const key = [state.running, m?.phase, m?.events.length, frameData.reason,
+              form?.flagged, form?.unavailable, guidance?.advice, guidance?.detail].join("|");
+            if (!state.running || key !== panelKey || now - lastPanel >= 100) {
+              lastPanel = now;
+              panelKey = key;
+              display({
+                stamp: now,
+                form,
+                secondaryVisible: secondary != null,
+                setup: check,
+                guidance,
+                reason: frameData.reason,
+                ready: check?.progress === 1,
+                angle: state.running && raw!==null ? m.value : raw,
+                quality:
+                  raw === null
+                    ? reasons[frameData.reason]
+                    : Math.round(Math.min(...ps.map((p) => p.visibility)) * 100) +
+                      "% visibility",
+                latency: Math.round(latency),
+                fps: Math.round(1000 / (now - lastFrame)),
+              });
+            }
             lastFrame = now;
           }
           frame = requestAnimationFrame(draw);
@@ -467,7 +483,7 @@ export default function Camera({
   );
   const m = engine.current,
     n = m?.events.length || 0;
-  const cue = state.running && !trial ? liveCue(m, info.reason, info.form) : null;
+  const cue = state.running && !trial ? liveCue(m, info.reason, info.form, info.guidance) : null;
   return (
     <section>
       <h2>
@@ -577,11 +593,10 @@ export default function Camera({
                     {n}/{plan.reps * plan.sets} reps
                   </b>
                   <span aria-live={cue.kind === "check" ? "polite" : "off"}>
-                    {info.hiddenJoint ? "Bring the "+info.hiddenJoint.toLowerCase()+" into clear view." : cue.detail}
+                    {cue.detail}
                   </span>
                 </div>
               )}
-              {state.running && !trial && info.framing && <p role="status">{info.framing}</p>}
               {device === null ? (
                 <button onClick={() => select("")}>{error ? "Reconnect camera" : "Allow camera"}</button>
               ) : (

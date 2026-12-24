@@ -2,7 +2,6 @@
   background: #102d37;
   color: white;
   padding: 14px 18px;
-  border-left: 5px solid #8ae5ca;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -18,20 +17,18 @@
 }
 .liveCue span {
   grid-column: 1/-1;
-  color: #e2f0f0;
+  font-size: clamp(16px, 1.5vw, 19px);
+  color: #f3f8fa;
 }
 .liveCue b {
   font: 500 16px var(--mono);
   color: #8ae5ca;
 }
-.liveCue.check {
-  border-color: #ffc275;
-}
 .liveCue.check strong {
-  color: #ffd39b;
+  color: #ffc275;
 }
 .liveCue.done {
-  background: #005a50;
+  background: #007568;
 }
 .measuring .preview {
   scroll-margin-top: 12px;

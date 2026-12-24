@@ -7,7 +7,9 @@ export function cameraHint(reason, plan) {
     case "crowd":
       return "Keep only one person in view.";
     case "absent":
-      return "Face the camera as shown. Add light and keep the assigned joints in view.";
+      return template.view === "Side"
+        ? "Return to view with your " + plan.side.toLowerCase() + " side toward the phone."
+        : "Return to view facing the phone.";
     case "short":
       return "Move the phone closer or adjust the view to separate the highlighted joints.";
     case "gap":
@@ -24,7 +26,7 @@ export function cameraHint(reason, plan) {
 }
 
 // Presentation only. Never mutate the counter, tracking gate or plan.
-export function liveCue(m, reason, form) {
+export function liveCue(m, reason, form, guidance) {
   const p = m.plan,
     count = m.events.length;
   const cue = (title, detail, kind = "motion") => ({ title, detail, kind });
@@ -37,9 +39,11 @@ export function liveCue(m, reason, form) {
   if (reason || m.value == null)
     return cue(
       "Tracking unavailable",
-      cameraHint(reason || "recovering", p),
+      guidance?.detail || cameraHint(reason || "recovering", p),
       "check",
     );
+  if (guidance?.restart)
+    return cue("Tracking restored", "Return to your start position. Wait for Ready before the next rep.", "check");
   if (m.rep && form?.flagged)
     return cue(checks[p.exercise].label, "The highlighted angle changed. Check with your therapist.", "check");
   if (
@@ -62,6 +66,8 @@ export function liveCue(m, reason, form) {
     );
   if (m.rep && form?.unavailable)
     return cue("Form check unavailable", "Show " + checks[p.exercise].view + " clearly from the start of the next rep.", "check");
+  if (guidance?.advice && ["Ready", "Waiting for start", "Moving"].includes(m.phase))
+    return cue("Check framing", guidance.advice, "check");
   const start = "Start boundary " + p.origin + "°";
   switch (m.phase) {
     case "Ready":

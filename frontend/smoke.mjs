@@ -93,6 +93,7 @@ try {
         name === "framing" ||
         name === "position" ||
         name === "cue" ||
+        name === "reframe" ||
         name === "lost"
       )
         await page
@@ -129,7 +130,7 @@ try {
         () => document.documentElement.scrollWidth - innerWidth,
       );
       assert.equal(overflow, 0, name + " overflow at " + width);
-      if (process.env.PM_SHOTS && [390, 1440].includes(width)) {
+      if ((process.env.PM_SHOTS || name === "reframe") && [390, 1440].includes(width)) {
         await page.waitForTimeout(380);
         await page.screenshot({ path: "preview-" + name + width + ".png" });
       }
@@ -300,7 +301,7 @@ try {
   );
   await page
     .locator(".cameraSetup")
-    .getByText(/Face the camera as shown/)
+    .getByText(/left side toward the phone/)
     .waitFor();
   console.log("Model loaded on fake stream, blocked absent body");
   await page.evaluate(() => window.testStream.getVideoTracks()[0].dispatchEvent(new Event("mute")));
@@ -411,7 +412,7 @@ try {
         const poses = window.hideTestPose ? [] : frames[i].poses;
         if (window.edgeTest && poses.length) {
           const copy = structuredClone(poses);
-          copy[0][27].x = 0.02;
+          copy[0][27].x = window.edgeTest === "outside" ? -.02 : .02;
           return { landmarks: copy };
         }
         if (window.runTestFrames) i = Math.min(i + 1, frames.length - 1);
@@ -469,7 +470,13 @@ try {
   await page.locator(".liveCue").getByText("Ready", {exact:true}).waitFor();
   await page.evaluate(() => (window.hideTestPose = true));
   await page.locator(".liveCue").getByText("Tracking unavailable").waitFor();
+  await page.locator(".liveCue").getByText(/left side toward the phone/).waitFor();
   await checkLayout("lost");
+  await page.evaluate(() => { window.hideTestPose = false; window.edgeTest = "outside"; });
+  await page.locator(".liveCue").getByText(/ankle is at the left edge/).waitFor();
+  await checkLayout("reframe");
+  await page.evaluate(() => { window.edgeTest = false; window.hideTestPose = true; });
+  await page.locator(".liveCue").getByText(/left side toward the phone/).waitFor();
   await page.evaluate(() => (window.hideTestPose = false));
   await page.locator(".liveCue").getByText("Ready", { exact: true }).waitFor();
   await click("Pause");

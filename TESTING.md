@@ -1,5 +1,9 @@
 # Executed on Windows
 
+## Camera guidance 0.14.0
+
+Run node --test cameraGuide.test.js from frontend. All 120 synthetic recovery sequences passed across 30 exercises, two sides and two orientations. Each sequence included a full rep, a rep interrupted by 19 absent frames at 25 fps, then another full rep. The counter kept both completed reps and recorded one partial. The separate framing test checked the 300 ms delay, edge direction, scale changes and completion priority.
+
 ## Tracking continuity 0.13.0
 
 Run node --test continuity.test.js in frontend. The 1,080 synthetic replays cover 30 exercises, both sides and two video orientations. In 240 complete movements with one low-confidence joint at frame 38 or 83, version 0.12.0 counted 0 correctly and 0.13.0 counted all 240 once. Another 840 cases produced zero counts as expected. These tests use generated landmarks and cannot establish camera accuracy.

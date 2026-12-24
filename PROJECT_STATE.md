@@ -1,5 +1,9 @@
 # Engineering preview
 
+## Camera guidance 0.14.0
+
+The live guide identifies the affected joint and the edge of the picture. It checks camera distance against the starting view. Repeated metric updates run at most ten times per second while the skeleton and counter still process fresh frames. Changes in tracking status and rep count appear immediately.
+
 ## Tracking continuity 0.13.0
 
 New sessions use the 2D v3 counter across all 30 exercises. The camera shows visible limbs while the counter waits for a clear measurement. Amber marks the visible parts of the selected joint chain during a tracking interruption. The phone trial with an observer remains open.

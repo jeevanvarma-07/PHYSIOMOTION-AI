@@ -7,6 +7,7 @@ colors:
   background: "#F3F8FA"
   surface: "#FFFFFF"
   accent: "#8AE5CA"
+  camera-warning: "#FFC275"
   danger: "#B42337"
 typography:
   heading:

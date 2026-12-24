@@ -1,5 +1,9 @@
 |Feature|Reference|Rights|Integration|Contribution|Verification|
 
+## Camera guidance 0.14.0
+
+CameraGuide uses the assigned view, existing MediaPipe landmarks and the calibrated limb scale. Project code selects the closest picture edge and waits 300 ms before warning about a visible joint near it. Outside joints trigger an immediate cue. Guidance leaves the v3 counter and model unchanged.
+
 ## Tracking continuity 0.13.0
 
 The project adds a deterministic recovery rule after MediaPipe Pose Lite inference. It requires a single low-confidence joint between consistent measurements within 120 ms, away from the start and target. The two visible joints must remain close to their previous locations. The application records the excluded frame and keeps the elapsed interval inside the rep. Model weights and visibility thresholds stay unchanged.
