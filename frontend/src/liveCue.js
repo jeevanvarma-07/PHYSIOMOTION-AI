@@ -7,11 +7,11 @@ export function cameraHint(reason, plan) {
     case "crowd":
       return "Keep only one person in view.";
     case "absent":
-      return "Check that the camera faces you.";
+      return "Face the camera as shown. Add light and keep the assigned joints in view.";
     case "short":
-      return "Check camera distance and angle.";
+      return "Move the phone closer or adjust the view to separate the highlighted joints.";
     case "gap":
-      return "Waiting for fresh camera frames.";
+      return "Camera frames are arriving slowly. Pause if this repeats.";
     case "recovering":
       return "Checking for a stable view.";
     case "jump":

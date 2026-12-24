@@ -1,0 +1,10 @@
+.gettingStarted { margin:16px 0; padding:10px 0; color:#102d37; border-block:1px solid #bed4d7; }
+.gettingStarted summary { min-height:44px; padding:12px 4px; cursor:pointer; color:#00675b; font-weight:600; }
+.gettingStarted ol { padding-inline-start:24px; }
+.gettingStarted li { margin:0 0 10px; }
+.gettingStarted li,.gettingStarted p,.gettingStarted figcaption { font-size:14px; line-height:1.55; }
+.placement figure { margin:0 0 10px; }
+.placementExample { display:grid; grid-template-columns:auto auto minmax(0,1fr); align-items:center; gap:8px; max-width:320px; color:#00675b; }
+.placementExample img { width:100%; border-radius:5px; aspect-ratio:4/3; object-fit:contain; background:#102d37; }
+.placementPhone { display:grid; justify-items:center; gap:4px; padding:8px; border:1px solid #9cb9bc; border-radius:5px; font-size:12px; }
+.placement figcaption { margin-top:8px; font-weight:600; }

@@ -1,5 +1,6 @@
 import { retryDelivery } from "./delivery";
 import Benchmark from "./Benchmark";
+import { GettingStarted } from "./GettingStarted";
 import { Ratings, Recovery } from "./Recovery";
 import { historyRows } from "./recoveryData";
 import { WeeklyReport } from "./Weekly.jsx";
@@ -369,6 +370,7 @@ function Login({ submit, activate, error, clear, connected }) {
           {window.PhoneReports?.connect && !joining && (
             <button className="portalLink" onClick={() => window.PhoneReports.connect()}>Connect to a clinic</button>
           )}
+          {!joining && <GettingStarted />}
           <footer>
             <ShieldCheck />
             Video stays on this device

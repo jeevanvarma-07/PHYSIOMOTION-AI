@@ -48,6 +48,10 @@ Therapists open Progress from the patient profile and can narrow the date range.
 
 The graphs show pain, difficulty, percentage of the assigned repetitions completed or average camera angle change per completed rep. Sessions have equal horizontal spacing regardless of elapsed time. A skipped rating leaves a gap. Targets and camera position can change between sessions, so use the graphs alongside the clinical assessment.
 
+## Your first session
+
+The Android welcome screen and clinic sign-in explain how to activate an account. My exercises has a guide you can reopen. Select Set up camera to see where to put the phone for that exercise. The example shows the assigned front or side view.
+
 ## Calibrating a session
 
 Keep one person in view and use the side and camera orientation shown for the assigned exercise. Place the three highlighted joints inside the dashed frame. Keep the device steady and hold the prescribed starting position. Personal start shows the median estimated angle and the variation during the hold. Confirm the view with the therapist. A stable reading alone cannot verify the selected side or starting position.

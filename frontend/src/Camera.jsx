@@ -1,5 +1,6 @@
 import { Feedback } from "./Recovery";
 import { cameraMessage } from "./cameraAccess";
+import { PhonePlacement } from "./GettingStarted";
 import CameraSetup from "./CameraSetup.jsx";
 import { setupView, margin } from "./setupCheck";
 import { Calibration, scaleHint, viewHint } from "./calibration";
@@ -218,8 +219,12 @@ export default function Camera({
       if (!navigator.mediaDevices?.getUserMedia) return fail({name:"Unsupported"});
       startup = setTimeout(() => fail({name:"Opening"}), 30000);
       stream = await navigator.mediaDevices.getUserMedia({
-        video: device ? { deviceId: { exact: device } }
-          : window.PhoneReports ? { facingMode: { ideal: "user" } } : true,
+        video: {
+          width: { ideal: 640 },
+          height: { ideal: 480 },
+          frameRate: { ideal: 30 },
+          ...(device ? { deviceId: { exact: device } } : { facingMode: { ideal: "user" } }),
+        },
         audio: false,
       });
       if (disposed) return end();
@@ -296,8 +301,10 @@ export default function Camera({
             const latency = performance.now() - now;
             const lm =
               result.landmarks.length === 1 ? result.landmarks[0] : null;
-            const w = (c.width = v.videoWidth),
-              h = (c.height = v.videoHeight);
+            const w = v.videoWidth, h = v.videoHeight;
+            if (c.width !== w) c.width = w;
+            if (c.height !== h) c.height = h;
+            ctx.clearRect(0, 0, w, h);
             const ps = points(lm, plan),
               frameData = gate.read(result.landmarks, w, h, now / 1000),
               raw = frameData.value;
@@ -475,6 +482,7 @@ export default function Camera({
                   <span>{template.view} camera view · {template.cue}</span>
                 </div>
               )}
+              {!trial && <PhonePlacement template={template} side={plan.side} exercise={plan.exercise} cameraOpen={device !== null} />}
               <div className="preview" hidden={device === null}>
                 <video muted playsInline ref={video} />
                 <canvas ref={canvas} />

@@ -1,5 +1,9 @@
 |Feature|Reference|Rights|Integration|Contribution|Verification|
 
+## First session and camera setup 0.12.0
+
+Phone placement uses the existing project-authored exercise illustrations. The on-device MediaPipe Pose Landmarker Lite model estimates joint locations. Application code uses visible landmarks to estimate image-plane angles and count repetitions against the assigned boundaries.
+
 ## Camera calibration 0.11.0
 
 Calibration uses median image-plane angle and relative landmark geometry. View suggestions are unvalidated heuristics. Independent test vectors in exerciseValidation.js are engineering data. The guide diagnostic reuses project-authored animations, drawing coordinates from scripts/render_guides.py and the packaged Pose Lite detector. No patient records or recordings were used.

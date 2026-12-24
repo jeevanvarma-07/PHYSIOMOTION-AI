@@ -1,5 +1,9 @@
 # Engineering preview
 
+## First session and camera setup 0.12.0
+
+First-time sign-in and patient screens include a guide. Exercise setup shows the assigned phone view and side. Preview rendering avoids resizing the canvas on every frame.
+
 ## Camera calibration 0.11.0
 
 Calibration uses a short stable hold for each session and resume. The initial baseline is retained for history and exports. The 30-exercise synthetic checks passed. The detector accepted only 50 of 720 guide illustration frames. Human accuracy remains unmeasured.

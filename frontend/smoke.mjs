@@ -136,6 +136,11 @@ try {
     }
   }
   await checkLayout("login");
+  assert.equal(await page.getByText("New to PhysioMotion?").count(), 1);
+  await page.getByText("Open your clinic.",{exact:true}).waitFor();
+  await page.getByText("New to PhysioMotion?").click();
+  await page.reload();
+  await page.getByText("Open your clinic.",{exact:true}).waitFor({state:"hidden"});
   await click("Pause illustration");
   await click("Play illustration");
   await form({ username: "synthetic", password }, "Sign in");
@@ -265,6 +270,12 @@ try {
   await checkLayout("plans");
   await click("Start session");
   await checkLayout("setup");
+  await page.getByText("Where to put your phone").waitFor();
+  await page.getByText("Put the phone beside your left side.").waitFor();
+  await page.setViewportSize({width:390,height:844});
+  await page.locator(".placement").scrollIntoViewIfNeeded();
+  await page.screenshot({path:"preview-placement390.png"});
+  await page.setViewportSize({width:1440,height:900});
   await page.evaluate(() => (window.denyCamera = true));
   await click("Allow camera");
   await page.getByText(/Camera access is off/).waitFor();
@@ -289,7 +300,7 @@ try {
   );
   await page
     .locator(".cameraSetup")
-    .getByText(/camera faces you/)
+    .getByText(/Face the camera as shown/)
     .waitFor();
   console.log("Model loaded on fake stream, blocked absent body");
   await page.evaluate(() => window.testStream.getVideoTracks()[0].dispatchEvent(new Event("mute")));

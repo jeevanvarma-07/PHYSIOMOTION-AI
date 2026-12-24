@@ -1,5 +1,9 @@
 # Priority queue
 
+## First session and camera setup 0.12.0
+
+Reproduce the guide’s tracking issue using the same phone, camera, movement and side. Note the camera error, tracking interruption or visible joints during the failed attempt. Run the existing observer comparison with consent before measuring real-world count accuracy.
+
 ## Camera calibration 0.11.0
 
 Run the observer protocol on physical devices after the user is ready. Prioritize supported straight leg lift because of a large error on one illustrated frame. Check left and right, angle reference alignment, framing prompts and interrupted calibration for each exercise. Human accuracy, form detection and dynamic angle validity remain unverified.

@@ -1,5 +1,9 @@
 # Initial engineering increment
 
+## First session and camera setup 0.12.0
+
+Added a first-session walkthrough and illustrated phone placement. Camera capture requests 640×480 at 30 fps as preferences. Slower streams and tracking loss show actionable guidance.
+
 ## Camera calibration 0.11.0
 
 Added personal camera baselines, framing advice, angle change from the latest hold, initial baseline in session summaries and PDF, and exercise-level benchmark results. Optional observer references now support a static start-angle comparison.

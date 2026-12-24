@@ -1,5 +1,9 @@
 # Executed on Windows
 
+## First session and camera setup 0.12.0
+
+The browser smoke test checks first-run guide persistence and exercises the placement example and tracking loss with simulated frames. Retest on the phone used in the guide review to establish whether the changes improve real tracking.
+
 ## Camera calibration 0.11.0
 
 Run node --test *.test.js in frontend for 93 tests. The new checks include 120 calibration setups across 30 exercises, both sides and two orientations, plus 360 independent motion cases. The Django suite has 18 tests covering baseline bounds and persistence. Use docs/EVALUATION.md to reproduce the packaged model check. Run node smoke.mjs after a web build to test interrupted calibration and blind trial comparison using generated data.

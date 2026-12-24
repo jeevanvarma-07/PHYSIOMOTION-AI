@@ -1,3 +1,4 @@
+import { GettingStarted } from "./GettingStarted";
 import { Ratings, Recovery } from "./Recovery";
 import { Reminder } from "./Weekly.jsx";
 import Attendance from "./Attendance.jsx";
@@ -308,6 +309,7 @@ export function PatientPortal({ syncLabel, setExercise, request, reconnect, db, 
             )}
             {db.followUps?.length>0 &&
               <a className="followLink" href="#followMessages">View therapist follow-up ↓</a>}
+            <GettingStarted patient />
             <Reminder plans={db.assignments} sessions={db.attendance} choose={id=>{
               pick(id);
               requestAnimationFrame(()=>document.getElementById("selectedExercise")?.focus());
