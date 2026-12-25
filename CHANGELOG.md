@@ -1,5 +1,9 @@
 # Initial engineering increment
 
+## Final rep and camera interruption 0.23.0
+
+If the camera disconnects immediately after the final accepted rep, the session now opens the results screen. The patient can review feedback and save the confirmed count.
+
 ## Patient directory sorting 0.22.0
 
 Therapists can sort the patient directory by name, recently added or body area while keeping search and selection in place.

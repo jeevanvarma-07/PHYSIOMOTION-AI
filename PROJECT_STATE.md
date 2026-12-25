@@ -1,5 +1,9 @@
 # Engineering preview
 
+## Final rep and camera interruption 0.23.0
+
+A camera failure after the final accepted rep now completes the session. The completion check remains valid after draft recovery. The observer trial remains separate.
+
 ## Patient directory sorting 0.22.0
 
 The therapist patient directory supports local sorting by name, creation date and body area. Sorting does not change patient records or server state.

@@ -6,6 +6,7 @@ import { setupView, margin } from "./setupCheck";
 import { CameraGuide } from "./cameraGuide";
 import { Calibration, viewHint } from "./calibration";
 import { Coach, SetRest, voiceOutput } from "./coach";
+import { canCompleteSession } from "./sessionCompletion";
 import { liveCue } from "./liveCue";
 import "./liveCue.css";
 import { Study } from "./Movement";
@@ -175,6 +176,7 @@ export default function Camera({
   }
   function stop() {
     pause(true);
+    state.finalized = true;
     mark("");
     state.ended = new Date().toISOString();
     shutdown.current();
@@ -202,7 +204,7 @@ export default function Camera({
       .finally(() => busy(false));
   }
   function completeTarget() {
-    if (!state.running || trial || state.completed) return;
+    if (state.completed || !canCompleteSession(engine.current, plan, trial, state.finalized)) return;
     state.completed = true;
     stop();
     mark("Assigned repetitions complete. Review how you felt, then save the results.");
@@ -266,6 +268,10 @@ export default function Camera({
     shutdown.current = end;
     function fail(e) {
       if (disposed) return;
+      if (canCompleteSession(engine.current, plan, trial, state.finalized)) {
+        completeTarget();
+        return;
+      }
       if (state.running) pause();
       confirm(false);
       end();

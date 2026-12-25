@@ -1,4 +1,4 @@
-# PhysioMotion connected clinic 0.22.0
+# PhysioMotion connected clinic 0.23.0
 
 ## Voice coaching and rest 0.19.0
 

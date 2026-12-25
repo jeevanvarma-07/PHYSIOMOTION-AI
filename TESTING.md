@@ -1,5 +1,9 @@
 # Executed on Windows
 
+## Final rep and camera interruption 0.23.0
+
+Run sessionCompletion.test.js and the synthetic browser workflow. The new test covers a confirmed final count followed by tracking loss, draft recovery, an incomplete count, observer trials and a screen already finalized. Physical camera accuracy remains unverified.
+
 ## Patient directory sorting 0.22.0
 
 The production build and 326 frontend tests passed. Manual review of sorting on a large roster remains for the therapist device check.

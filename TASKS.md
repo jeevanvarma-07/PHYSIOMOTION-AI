@@ -1,5 +1,9 @@
 # Priority queue
 
+## Final rep and camera interruption 0.23.0
+
+On a phone, verify that a disconnect immediately after the last accepted rep still reaches results. Compare the displayed count and saved report with an observer. Tracking accuracy still requires independent physical testing.
+
 ## Patient directory sorting 0.22.0
 
 Review directory ordering with a larger synthetic roster and check keyboard selection on the therapist phone layout.
