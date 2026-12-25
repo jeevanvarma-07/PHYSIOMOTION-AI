@@ -1,5 +1,9 @@
 # Initial engineering increment
 
+## Therapist adherence trend 0.21.0
+
+Weekly progress now includes a four-week adherence view. Each bar shows the recorded percentage for scheduled exercise days, with missing data labelled clearly.
+
 ## Daily routine and completion 0.20.0
 
 Completing the assigned rep count now opens results automatically. Patients can finish their feedback and save, then see the next due exercise in today’s routine. The voice coach announces the next exercise when enabled. Recovery graphs show how many plotted sessions have a value.

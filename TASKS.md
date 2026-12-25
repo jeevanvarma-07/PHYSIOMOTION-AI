@@ -1,5 +1,9 @@
 # Priority queue
 
+## Therapist adherence trend 0.21.0
+
+Review the four-week adherence view with a therapist and confirm the labels remain readable in print and on a phone.
+
 ## Daily routine and completion 0.20.0
 
 Check automatic completion, results feedback, and next exercise selection with a patient on Android. Review voice playback in the connected clinic and confirm the next assignment is appropriate when the therapist changes the plan during a session. Verify graph labels with screen readers.

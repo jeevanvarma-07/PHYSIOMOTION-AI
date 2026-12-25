@@ -1,5 +1,9 @@
 # Engineering preview
 
+## Therapist adherence trend 0.21.0
+
+The weekly therapist report now shows four weeks of scheduled exercise adherence using existing attendance records. It does not create a clinical score or fill missing weeks.
+
 ## Daily routine and completion 0.20.0
 
 The final accepted rep opens the results screen automatically. The patient can record pain, difficulty and a comment before saving. The portal lists today’s scheduled exercises and selects the next due assignment after a successful save. Spoken transitions follow the session voice choice. The recovery graph shows how many sessions have a value for the selected measure.

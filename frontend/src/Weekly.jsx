@@ -83,6 +83,8 @@ export function WeeklyReport({patient,plans,sessions,focusDate}) {
     Math.round((weekStart(focusDate)-weekStart(now))/604800000) : 0);
   const w=weekly(plans,sessions,now,offset);
   const prev=weekly(plans,sessions,now,offset-1);
+  const trend=[3,2,1,0].map(ago=>weekly(plans,sessions,now,offset-ago).rate);
+  const trendLabels=[3,2,1,0].map(ago=>short(weekly(plans,sessions,now,offset-ago).start));
   const details=new Map(plans.map(p=>[p.id,p.data]));
   const names=new Map(plans.map(p=>[p.id,templates[p.data.exercise].name+" · "+p.data.side+" · v"+p.data.version]));
   const earliest=Math.min(...plans.map(p=>+new Date(p.created)),+now);
@@ -97,6 +99,17 @@ export function WeeklyReport({patient,plans,sessions,focusDate}) {
     <div className="weekRate"><strong>{w.rate===null?"—":w.rate+"%"}</strong>
       <div>Scheduled exercises recorded · {w.recorded} of {w.assessed}
         <br/>Previous week · {prev.rate===null?"No attendance data":prev.rate+"% recorded"}</div></div>
+    <div className="adherenceTrend" aria-label="Four week adherence trend">
+      <strong>Four-week adherence</strong>
+      <div className="trendBars">
+        {trend.map((value,i)=><div className="trendBar" key={trendLabels[i]}>
+          <span title={value===null ? "No attendance data" : value+"% recorded"} style={{height:(value ?? 0)+"%"}} />
+          <b>{value===null ? "—" : value+"%"}</b>
+          <small>{trendLabels[i]}</small>
+        </div>)}
+      </div>
+      <small>Recorded scheduled exercise days. Missing weeks have no bar.</small>
+    </div>
     <p>{w.totals.met} met goal · {w.totals.partial} below goal · {w.totals.missing} without a record · {w.totals.due} due today · {w.totals.upcoming} upcoming</p>
     <p>One record per scheduled exercise and day. The best single attempt determines the rep goal. Pending and upcoming exercises stay out of the percentage.</p>
     {w.rows.map(r=><div className="weekLine" key={r.id+r.day}>

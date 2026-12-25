@@ -1,5 +1,9 @@
 # Executed on Windows
 
+## Therapist adherence trend 0.21.0
+
+Weekly attendance tests cover the data used by the four-week trend. Browser and print review remain outstanding on a physical device.
+
 ## Daily routine and completion 0.20.0
 
 Frontend unit tests cover motion, voice and attendance. The synthetic browser replay checks that the final accepted rep opens the results screen. Browser tests do not establish tracking accuracy with people or Android voice playback quality.

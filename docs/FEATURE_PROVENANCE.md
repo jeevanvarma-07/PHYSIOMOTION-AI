@@ -1,5 +1,9 @@
 |Feature|Reference|Rights|Integration|Contribution|Verification|
 
+## Therapist adherence trend 0.21.0
+
+Weekly.jsx derives four bars from the existing weekly attendance function. No external data, inference or new patient metric is introduced.
+
 ## Daily routine and completion 0.20.0
 
 Camera.jsx uses accepted motion events to open the existing results screen. Portal.jsx uses scheduled attendance records and existing assignments to show today’s routine. Recovery.jsx graphs saved session values. No new data source, external voice service or clinical score was added.
