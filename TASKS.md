@@ -1,5 +1,9 @@
 # Priority queue
 
+## Persistent offline login and account switching 0.24.0
+
+On Android, close and reopen the app after therapist and patient sign-in. Confirm the session returns to the correct account, then use Switch account / sign out and sign in as the other existing account.
+
 ## Final rep and camera interruption 0.23.0
 
 On a phone, verify that a disconnect immediately after the last accepted rep still reaches results. Compare the displayed count and saved report with an observer. Tracking accuracy still requires independent physical testing.

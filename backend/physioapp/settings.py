@@ -156,8 +156,10 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 if not SECRET_KEY:
     raise ImproperlyConfigured("Set SECRET_KEY using the local launcher")
 SESSION_COOKIE_SAMESITE = CSRF_COOKIE_SAMESITE = "Strict"
-SESSION_COOKIE_AGE = 1800
-SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+# Keep the authenticated session across normal app restarts. Users can end it
+# explicitly with Sign out or Switch account.
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 30
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 WHITENOISE_ROOT = BASE_DIR.parent / "frontend" / "dist"
 DATA_UPLOAD_MAX_MEMORY_SIZE = 500000
 

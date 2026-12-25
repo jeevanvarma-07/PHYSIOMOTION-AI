@@ -88,6 +88,7 @@ public class MainActivity extends Activity {
         int split=info.indexOf('|');
         origin=connected ? info : info.substring(0,split);
         web=new WebView(this);
+        android.webkit.CookieManager.getInstance().setAcceptCookie(true);
         WebSettings s=web.getSettings();
         s.setUserAgentString(s.getUserAgentString()+" PhysioMotion/0.11 PMCoach/1");
         s.setJavaScriptEnabled(true);
@@ -293,6 +294,7 @@ public class MainActivity extends Activity {
     }
     @Override protected void onStop(){
         answer(false);
+        android.webkit.CookieManager.getInstance().flush();
         if(web!=null) web.evaluateJavascript(
             "window.dispatchEvent(new Event('physiomotion-background'))",null);
         super.onStop();

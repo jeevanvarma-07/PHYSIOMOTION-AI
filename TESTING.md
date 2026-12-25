@@ -1,5 +1,9 @@
 # Executed on Windows
 
+## Persistent offline login and account switching 0.24.0
+
+Backend and frontend suites pass. Android validation must confirm cookie persistence across force-stop and explicit account switching on a physical phone.
+
 ## Final rep and camera interruption 0.23.0
 
 Run sessionCompletion.test.js and the synthetic browser workflow. The new test covers a confirmed final count followed by tracking loss, draft recovery, an incomplete count, observer trials and a screen already finalized. Physical camera accuracy remains unverified.

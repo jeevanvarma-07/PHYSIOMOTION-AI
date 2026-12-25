@@ -1,4 +1,4 @@
-# PhysioMotion Android 0.23.0
+# PhysioMotion Android 0.24.0
 
 ## Voice coaching and rest 0.19.0
 

@@ -1,5 +1,9 @@
 |Feature|Reference|Rights|Integration|Contribution|Verification|
 
+## Persistent offline login and account switching 0.24.0
+
+Session cookie age and browser-close behavior are configured in backend settings. MainActivity enables and flushes Android WebView cookies. Existing logout endpoints provide the account switch boundary.
+
 ## Final rep and camera interruption 0.23.0
 
 sessionCompletion.js checks only the existing accepted event count and assigned plan. Camera.jsx uses this check on camera failure and in the queued completion callback. No new patient data or external model was added.

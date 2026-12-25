@@ -1,5 +1,9 @@
 # Initial engineering increment
 
+## Persistent offline login and account switching 0.24.0
+
+Offline sessions now remain signed in across normal app restarts for 30 days. The account control is labelled “Switch account / sign out” and returns to the login screen so another existing account can sign in.
+
 ## Final rep and camera interruption 0.23.0
 
 If the camera disconnects immediately after the final accepted rep, the session now opens the results screen. The patient can review feedback and save the confirmed count.

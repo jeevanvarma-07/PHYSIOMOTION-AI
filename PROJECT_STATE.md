@@ -1,5 +1,9 @@
 # Engineering preview
 
+## Persistent offline login and account switching 0.24.0
+
+The Android WebView keeps the authenticated cookie across normal restarts. Sign out explicitly clears the current session. The local clinic continues to keep records on the device.
+
 ## Final rep and camera interruption 0.23.0
 
 A camera failure after the final accepted rep now completes the session. The completion check remains valid after draft recovery. The observer trial remains separate.

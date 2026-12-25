@@ -594,7 +594,7 @@ function App() {
         <Brand />
         <h1>Administration</h1>
         <a href="/admin/">Manage clinic and accounts</a>
-        <button onClick={() => run("logout", {})}>Sign out</button>
+        <button onClick={() => run("logout", {})}>Switch account / sign out</button>
       </main>
     );
   const { patients, entries } = db;
@@ -785,7 +785,7 @@ function App() {
             {db.user}
             <button onClick={() => run("logout", {})}>
               <LogOut />
-              Sign out
+              Switch account / sign out
             </button>
           </footer>
         </aside>

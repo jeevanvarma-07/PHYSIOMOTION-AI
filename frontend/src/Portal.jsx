@@ -272,7 +272,7 @@ export function PatientPortal({ syncLabel, setExercise, request, reconnect, db, 
         {!live && (
           <button className="quiet" onClick={() => run("logout", {})}>
             <LogOut />
-            Sign out
+            Switch account / sign out
           </button>
         )}
       </div>
