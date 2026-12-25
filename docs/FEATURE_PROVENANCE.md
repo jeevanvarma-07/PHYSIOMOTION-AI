@@ -1,5 +1,9 @@
 |Feature|Reference|Rights|Integration|Contribution|Verification|
 
+## Patient directory sorting 0.22.0
+
+Lab.jsx sorts the existing patient records in memory. No new patient data or external service is used.
+
 ## Therapist adherence trend 0.21.0
 
 Weekly.jsx derives four bars from the existing weekly attendance function. No external data, inference or new patient metric is introduced.

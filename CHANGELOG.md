@@ -1,5 +1,9 @@
 # Initial engineering increment
 
+## Patient directory sorting 0.22.0
+
+Therapists can sort the patient directory by name, recently added or body area while keeping search and selection in place.
+
 ## Therapist adherence trend 0.21.0
 
 Weekly progress now includes a four-week adherence view. Each bar shows the recorded percentage for scheduled exercise days, with missing data labelled clearly.

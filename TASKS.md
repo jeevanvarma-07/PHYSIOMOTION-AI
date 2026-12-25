@@ -1,5 +1,9 @@
 # Priority queue
 
+## Patient directory sorting 0.22.0
+
+Review directory ordering with a larger synthetic roster and check keyboard selection on the therapist phone layout.
+
 ## Therapist adherence trend 0.21.0
 
 Review the four-week adherence view with a therapist and confirm the labels remain readable in print and on a phone.

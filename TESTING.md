@@ -1,5 +1,9 @@
 # Executed on Windows
 
+## Patient directory sorting 0.22.0
+
+The production build and 326 frontend tests passed. Manual review of sorting on a large roster remains for the therapist device check.
+
 ## Therapist adherence trend 0.21.0
 
 Weekly attendance tests cover the data used by the four-week trend. Browser and print review remain outstanding on a physical device.

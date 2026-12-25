@@ -150,6 +150,8 @@ article h2 {
   border-radius: 5px;
   margin: 18px 0;
 }
+.rosterSort { display:grid; gap:5px; margin:8px 0 12px; color:#42616b; font-size:13px; }
+.rosterSort select { min-height:40px; width:100%; }
 .finder input[type="search"] {
   margin: 0;
   border: 0;

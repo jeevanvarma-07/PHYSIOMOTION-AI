@@ -1,5 +1,9 @@
 # Engineering preview
 
+## Patient directory sorting 0.22.0
+
+The therapist patient directory supports local sorting by name, creation date and body area. Sorting does not change patient records or server state.
+
 ## Therapist adherence trend 0.21.0
 
 The weekly therapist report now shows four weeks of scheduled exercise adherence using existing attendance records. It does not create a clinical score or fill missing weeks.

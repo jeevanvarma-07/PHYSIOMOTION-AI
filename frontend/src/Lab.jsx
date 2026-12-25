@@ -13,7 +13,7 @@ import {
 import { templates } from "./motion";
 import { Study, Timing } from "./Movement";
 
-function Roster({ patients, selected, pick, register, text, filter, total }) {
+function Roster({ patients, selected, pick, register, text, filter, total, sort, setSort }) {
   const matches = patients;
   return (
     <div className="roster">
@@ -33,6 +33,13 @@ function Roster({ patients, selected, pick, register, text, filter, total }) {
           value={text}
           onChange={(e) => filter(e.target.value)}
         />
+      </label>
+      <label className="rosterSort">Sort patients
+        <select aria-label="Sort patients" value={sort} onChange={e => setSort(e.target.value)}>
+          <option value="name">Name A–Z</option>
+          <option value="recent">Recently added</option>
+          <option value="area">Body area</option>
+        </select>
       </label>
       <div className="people">
         {matches.map((p) => (
@@ -150,12 +157,17 @@ export default function Lab({
   const [planId, selectPlan] = useState(null);
   const roster = patients.filter((p) => !p.archived);
   const [text, filter] = useState("");
+  const [sort, setSort] = useState("name");
   const matches = roster.filter((p) =>
     [p.name, p.id, p.area]
       .join(" ")
       .toLowerCase()
       .includes(text.trim().toLowerCase()),
-  );
+  ).sort((a, b) => {
+    if (sort === "recent") return Date.parse(b.created || 0) - Date.parse(a.created || 0) || a.id - b.id;
+    if (sort === "area") return (a.area || "").localeCompare(b.area || "") || a.name.localeCompare(b.name);
+    return a.name.localeCompare(b.name) || a.id - b.id;
+  });
   const selected = chosen ?? roster[0]?.id;
   const patient = matches.find((p) => p.id === selected);
   const searching = roster.length > 0 && !patient;
@@ -181,6 +193,8 @@ export default function Lab({
         selected={patient}
         pick={pick}
         register={register}
+        sort={sort}
+        setSort={setSort}
       />
       <div className="bench">
         <div className="labMeta">
