@@ -1,5 +1,10 @@
 # Engineering preview
 
+## Daily routine and completion 0.20.0
+
+The final accepted rep opens the results screen automatically. The patient can record pain, difficulty and a comment before saving. The portal lists today’s scheduled exercises and selects the next due assignment after a successful save. Spoken transitions follow the session voice choice. The recovery graph shows how many sessions have a value for the selected measure.
+
+
 ## Voice coaching and rest 0.19.0
 
 All 30 exercises share an optional English voice coach. The session counts accepted reps within each set and gives spoken feedback on framing, form, holds and returns. Multi-set sessions offer timed rests from 15 to 180 seconds. Both settings start off. A pause freezes the timer. Reloading restores saved reps but clears audio and rest settings. Observer trials stay silent.

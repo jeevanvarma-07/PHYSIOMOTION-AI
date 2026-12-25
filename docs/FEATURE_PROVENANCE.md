@@ -1,5 +1,10 @@
 |Feature|Reference|Rights|Integration|Contribution|Verification|
 
+## Daily routine and completion 0.20.0
+
+Camera.jsx uses accepted motion events to open the existing results screen. Portal.jsx uses scheduled attendance records and existing assignments to show today’s routine. Recovery.jsx graphs saved session values. No new data source, external voice service or clinical score was added.
+
+
 ## Voice coaching and rest 0.19.0
 
 Project code in coach.js and Camera.jsx uses the existing exercise text, live cues and accepted events. CoachSpeech.java selects an installed English Android voice. The WebView checks the requesting URL and current page against the active origin. Browsers use voices marked local by the speech API. No speech recordings, model weights or third-party sound files were added. Automated tests use synthetic input and mock output.

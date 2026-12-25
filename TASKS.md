@@ -1,5 +1,10 @@
 # Priority queue
 
+## Daily routine and completion 0.20.0
+
+Check automatic completion, results feedback, and next exercise selection with a patient on Android. Review voice playback in the connected clinic and confirm the next assignment is appropriate when the therapist changes the plan during a session. Verify graph labels with screen readers.
+
+
 ## Voice coaching and rest 0.19.0
 
 On Android, check the installed English voice in airplane mode and test a phone without an offline voice. Verify volume, timing, interruptions, rapid changes in posture and camera loss. Repeat in connected clinic mode. Check whether listeners can distinguish rep counts from the final three seconds of rest. Use synthetic records and keep live testing supervised.

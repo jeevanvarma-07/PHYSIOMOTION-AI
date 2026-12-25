@@ -8,6 +8,8 @@ import { ArrowRight, LogOut, ScanLine } from "lucide-react";
 import { Study } from "./Movement";
 import Camera from "./Camera";
 import { templates } from "./motion";
+import { attendance } from "./attendance.js";
+import { voiceOutput } from "./coach.js";
 import "./portal.css";
 
 export function Activation({ activate, cancel }) {
@@ -226,8 +228,14 @@ export function PatientPortal({ syncLabel, setExercise, request, reconnect, db, 
 
   const [saved, confirm] = useState(false);
   const [fresh, mark] = useState(false);
+  const [transition, setTransition] = useState("");
+  const today = attendance(db.assignments, db.attendance || [], new Date()).days
+    .find(day => day.date.toDateString() === new Date().toDateString());
+  const due = new Set(today?.rows.filter(r => r.state === "due").map(r => r.id) || []);
+  const next = db.assignments.find(a => due.has(a.id) && a.id !== live?.id);
   const entry =
-    db.assignments.find((e) => e.id === selected) || db.assignments[0];
+    db.assignments.find((e) => e.id === selected) ||
+    db.assignments.find((e) => due.has(e.id)) || db.assignments[0];
   const d = entry?.data;
   useEffect(() => {
     function protect(e) {
@@ -239,16 +247,22 @@ export function PatientPortal({ syncLabel, setExercise, request, reconnect, db, 
     window.addEventListener("beforeunload", protect);
     return () => window.removeEventListener("beforeunload", protect);
   }, [live]);
-  async function save(measurement) {
+  async function save(measurement, speakNext) {
 
     const result = await run("session", {
       ...measurement,
       patient: db.patient,
     });
     if (result) {
+      const following = next && templates[next.data.exercise].name;
+      pick(next?.id || null);
+      setTransition(following ? "Next assigned exercise · " + following : "Today's scheduled routine is recorded.");
       open(null);
       confirm(true);
       window.scrollTo(0, 0);
+      if (speakNext) setTimeout(() => voiceOutput(window, () => {}).say(following
+        ? "Next exercise. " + following + ". Check the instructions and camera position."
+        : "Routine complete. Your results are saved."), 100);
     }
   }
   return (
@@ -275,6 +289,7 @@ export function PatientPortal({ syncLabel, setExercise, request, reconnect, db, 
             <Camera
               entry={live}
               save={save}
+              nextExercise={next && templates[next.data.exercise].name}
               close={() => open(null)}
               patientMode connected={db.connected}
               request={request} patient={db.patient} reconnect={reconnect} account={db.user}
@@ -307,6 +322,16 @@ export function PatientPortal({ syncLabel, setExercise, request, reconnect, db, 
                 {db.connected ? "Report delivered to your therapist." : "Session saved. Your therapist can now review it."}
               </p>
             )}
+            {saved && transition && <p className="routineTransition">{transition}</p>}
+            <section className="dailyRoutine" aria-labelledby="dailyRoutineTitle">
+              <h2 id="dailyRoutineTitle">Today's routine</h2>
+              <p>{today?.rows.length || 0} scheduled · {today?.rows.filter(r => r.state === "saved").length || 0} recorded</p>
+              {today?.rows.map(row => <button key={row.id} type="button" onClick={() => pick(row.id)}>
+                <span>{templates[row.data.exercise].name} · {row.data.side}</span>
+                <strong>{row.state === "saved" ? "Recorded" : "Due today"}</strong>
+              </button>)}
+              {!today?.rows.length && <p>No exercises scheduled for today. Check your assigned plan below.</p>}
+            </section>
             {db.followUps?.length>0 &&
               <a className="followLink" href="#followMessages">View therapist follow-up ↓</a>}
             <GettingStarted patient />

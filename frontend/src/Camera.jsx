@@ -24,6 +24,7 @@ export default function Camera({
   save,
   patientMode = false,
   connected = false,
+  nextExercise,
   trial = false,
   reconnect, account, request, patient,
 }) {
@@ -85,7 +86,7 @@ export default function Camera({
         lock(false);
         return;
       }
-      await save({ ...measurement(), ...ratings, comment });
+      await save({ ...measurement(), ...ratings, comment }, voice === "on");
     } catch (err) {
       if (err.status === 401) lock(true);
       report(err instanceof TypeError || err.name === "TimeoutError"
@@ -199,6 +200,13 @@ export default function Camera({
         report("Recovery copy unavailable. Keep this screen open until saved.");
       })
       .finally(() => busy(false));
+  }
+  function completeTarget() {
+    if (!state.running || trial || state.completed) return;
+    state.completed = true;
+    stop();
+    mark("Assigned repetitions complete. Review how you felt, then save the results.");
+    state.output?.say("Exercise complete. Review how you felt, then save the results.");
   }
   useEffect(() => {
     if (trial) return;
@@ -525,6 +533,8 @@ export default function Camera({
                   checkpointProgress();
                 }
                 state.coach?.update(m, before, frameData.reason, form, guidance, state.rest.left, now);
+                if (m.events.length >= plan.reps * plan.sets && m.events.length > before)
+                  requestAnimationFrame(completeTarget);
               }
             }
             // Keep inference and canvas at camera cadence. Limit only repeated
@@ -805,6 +815,8 @@ export default function Camera({
           {mode === "Summary" && (
             <>
               <h3>Session summary</h3>
+              {state.completed && <p role="status">Assigned repetitions complete.</p>}
+              {nextExercise && <p>Next exercise after saving · {nextExercise}</p>}
               {state.initialBaseline && <p>Initial camera baseline · {state.initialBaseline.angle}° · {state.initialBaseline.frames} frames</p>}
               {checkpoint && <p>{checkpoint}</p>}
               {patientMode && <PostureSummary plan={plan} tracking={state.tracking} />}

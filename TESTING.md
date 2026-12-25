@@ -1,5 +1,10 @@
 # Executed on Windows
 
+## Daily routine and completion 0.20.0
+
+Frontend unit tests cover motion, voice and attendance. The synthetic browser replay checks that the final accepted rep opens the results screen. Browser tests do not establish tracking accuracy with people or Android voice playback quality.
+
+
 ## Voice coaching and rest 0.19.0
 
 Run node --test coach.test.js in frontend. The tests cover the 30 exercise definitions, rejected and accepted reps, set boundaries, rest timing, speech cancellation and missing local voices. The browser replay in smoke.mjs uses a synthetic knee movement and a speech stub. It checks a rejected rep, spoken count, frozen active time, countdown and return to tracking. These tests inspect speech requests. They cannot verify sound quality, device latency or tracking accuracy on people.

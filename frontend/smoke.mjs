@@ -571,9 +571,8 @@ try {
   await page
     .getByText("2 / 2 reps", { exact: true })
     .waitFor({ timeout: 25000 });
-  await page.locator(".liveCue").getByText("Target count reached").waitFor();
-  await click("Stop session");
   await page.getByText("Session summary").waitFor();
+  await page.getByText("Assigned repetitions complete.", {exact:true}).waitFor();
   assert.equal(await page.getByText(/Above 10°/).count(), 0);
   await page.getByText(/Measurements kept/).waitFor();
   await page.reload();

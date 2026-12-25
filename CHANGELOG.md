@@ -1,5 +1,10 @@
 # Initial engineering increment
 
+## Daily routine and completion 0.20.0
+
+Completing the assigned rep count now opens results automatically. Patients can finish their feedback and save, then see the next due exercise in today’s routine. The voice coach announces the next exercise when enabled. Recovery graphs show how many plotted sessions have a value.
+
+
 ## Voice coaching and rest 0.19.0
 
 Turn on voice in camera setup to hear the exercise instructions. The coach counts accepted reps, calls out corrections and announces when to return. For multiple sets, choose a rest interval before starting. The timer excludes rest from exercise time and suspends pose analysis until the break ends.

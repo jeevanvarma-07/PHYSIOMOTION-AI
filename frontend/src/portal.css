@@ -6,6 +6,12 @@
   background: white;
   border-bottom: 1px solid var(--line);
 }
+.dailyRoutine { border-block: 1px solid var(--line); padding: 18px 0; margin: 20px 0; }
+.dailyRoutine h2 { margin: 0 0 6px; }
+.dailyRoutine p { margin: 0 0 12px; }
+.dailyRoutine button { width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; background: #fff; color: #102d37; border: 1px solid var(--line); border-radius: 5px; margin: 8px 0; padding: 10px 14px; }
+.dailyRoutine button strong { flex: none; color: #007568; }
+@media (max-width: 520px) { .dailyRoutine button { align-items: flex-start; flex-direction: column; gap: 2px; } }
 .portal main {
   max-width: 1100px;
   padding: 28px 25px 60px;
