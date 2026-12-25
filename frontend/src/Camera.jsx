@@ -11,6 +11,7 @@ import { Study } from "./Movement";
 import { useState, useEffect, useRef } from "react";
 import { templates, points, Motion } from "./motion";
 import { SkeletonFilter, TrackingGate, sampleTracked, trackingStats, recordFrame, reasons } from "./tracking";
+import { StartProfile, direction, needsFacing, startIssue } from "./startProfile";
 import { MovementMonitor, readChecks, dualStats, secondChecks, secondLimit, secondUnit, movementLabel } from "./movementMonitor";
 import { checks, formAngle, formPoints, FormMonitor, reviewLimit } from "./formCheck";
 import { Quality, FormReview, PostureSummary } from "./Quality";
@@ -114,7 +115,8 @@ export default function Camera({
     elapsed: 0,
     running: false,
     token: crypto.randomUUID(),
-    counterVersion: 6,
+    counterVersion: 7,
+    facing: 0,
     tracking: {...trackingStats(), posture:dualStats()},
     latencies: [],
     bad: false,
@@ -125,6 +127,7 @@ export default function Camera({
   function pause(stopping = false) {
     state.elapsed = elapsed();
     state.running = false;
+    if (state.counterVersion===7 && needsFacing(plan.exercise)) { state.facing=0; confirm(false); }
     display({});
     engine.current?.reset();
     monitor.current.reset();
@@ -140,6 +143,7 @@ export default function Camera({
       save({
         plan,
         calibration: state.initialBaseline,
+        counterVersion: state.counterVersion,
         detected: engine.current.events.length,
         partial: engine.current.partial,
         seconds: state.elapsed,
@@ -165,7 +169,7 @@ export default function Camera({
       if (!active || !d) return;
       Object.assign(state, {counterVersion:d.counterVersion, initialBaseline:d.calibration, token: d.token, started: d.started, ended: d.ended,
         elapsed: d.seconds, tracking: d.tracking});
-      if (d.counterVersion !== 6) monitor.current = new FormMonitor(plan);
+      if (!(d.counterVersion >= 6)) monitor.current = new FormMonitor(plan);
       engine.current = Object.assign(new Motion(plan, d.counterVersion ?? 2), {
         events: d.events, lost: d.lost, partial: d.partial,
       });
@@ -186,6 +190,7 @@ export default function Camera({
     const gate = new TrackingGate(plan);
     const skeleton = new SkeletonFilter();
     const setup = new Calibration();
+    const profile = new StartProfile();
     const guide = new CameraGuide();
     let lastPanel = -Infinity, panelKey;
     const preview = video.current;
@@ -197,6 +202,7 @@ export default function Camera({
       frame,
       last = -1;
     function end() {
+      state.facing=0;
       disposed = true;
       cancelAnimationFrame(frame);
       if (videoCallback != null) preview?.cancelVideoFrameCallback?.(videoCallback);
@@ -395,8 +401,23 @@ export default function Camera({
               ctx.restore();
             }
             const observeForm = raw != null || (state.counterVersion >= 5 && frameData.deferred);
-            const dual = state.counterVersion === 6;
+            const dual = state.counterVersion >= 6;
             const readings = dual && observeForm ? readChecks(plan,lm,w,h) : {};
+            if (state.counterVersion===7) {
+              readings.direction = raw==null ? null : direction(plan,lm,w,h,state.facing);
+              readings.startIssue = raw==null ? null : startIssue(plan,lm,w,h);
+              if (!state.running) {
+                const issue=readings.startIssue ||
+                  (needsFacing(plan.exercise) && !state.facing ? "Choose which way you face in the preview." : null);
+                const result=profile.read(plan,readings,readings.direction,issue,now);
+                check.profile=result.profile;
+                check.startIssue=result.issue;
+                if (check.outsideStart || (raw!=null && template.sign*(raw-plan.origin)>1e-9)) {
+                  check.profile=null;
+                  check.startIssue="Check the assigned start angle and camera view with your therapist.";
+                }
+              } else profile.reset();
+            }
             const secondary = dual ? readings.first : observeForm ? formAngle(plan, lm, w, h) : null;
             const observable = secondary != null && (!dual || readings.extra != null) && (!plan.trunkLimit || frameData.tilt != null);
             let form = null;
@@ -439,7 +460,7 @@ export default function Camera({
             // Keep inference and canvas at camera cadence. Limit only repeated
             // metric renders, publishing state changes on their first frame.
             const key = [state.running, m?.phase, m?.events.length, frameData.reason,
-              form?.flagged, form?.unavailable, form?.rejected, form?.waiting, guidance?.advice, guidance?.detail].join("|");
+              form?.startIssue, form?.flagged, form?.unavailable, form?.rejected, form?.waiting, guidance?.advice, guidance?.detail].join("|");
             if (!state.running || key !== panelKey || now - lastPanel >= 100) {
               lastPanel = now;
               panelKey = key;
@@ -457,7 +478,8 @@ export default function Camera({
                 setup: check,
                 guidance,
                 reason: frameData.reason,
-                ready: check?.progress === 1,
+                assigned: state.counterVersion===7 ? plan.origin : null,
+                ready: check?.progress === 1 && (state.counterVersion!==7 || !!check.profile),
                 angle: state.running && raw!==null ? m.value : raw,
                 quality:
                   raw === null
@@ -485,6 +507,7 @@ export default function Camera({
       if (state.running) pause();
       confirm(false);
       overlay?.getContext("2d")?.clearRect(0,0,overlay.width,overlay.height);
+      state.facing=0;
       setup.reset();
       display({});
     };
@@ -518,7 +541,7 @@ export default function Camera({
       </p>
       {!state.running && mode !== "Summary" && (
         <p>
-          {state.counterVersion === 6 ? <>
+          {state.counterVersion >= 6 ? <>
             <strong>{checks[plan.exercise].label} · {reviewLimit(plan)}°</strong>{" / "}
             <strong>{secondChecks[plan.exercise].label} · {secondLimit(plan)}{secondUnit(plan)}</strong>
             <br />A change above either limit for 0.25 s excludes the rep.
@@ -562,8 +585,21 @@ export default function Camera({
                   confirmed={confirmed}
                 />
               )}
-              {!state.running && state.counterVersion !== 6 && info.ready && !info.secondaryVisible &&
+              {!state.running && !(state.counterVersion >= 6) && info.ready && !info.secondaryVisible &&
                 <p role="status">Form check unavailable. Show {info.missingView} clearly. {state.counterVersion >= 5 ? "Wait for a clear view to start." : "Rep counting is still available."}</p>}
+              {!state.running && device !== null && state.counterVersion===7 && needsFacing(plan.exercise) && (
+                <label>Which way are you facing in the preview?
+                  <select aria-label="Facing direction in preview" value={state.facing} onChange={e=>{
+                    state.facing=Number(e.target.value);
+                    confirm(false);
+                    display({});
+                  }}>
+                    <option value={0}>Choose a direction</option>
+                    <option value={-1}>Toward the left edge</option>
+                    <option value={1}>Toward the right edge</option>
+                  </select>
+                </label>
+              )}
               {!state.running && device !== null && (
                 <div className="setupActions">
                   <label>
@@ -583,6 +619,7 @@ export default function Camera({
                         display({});
                         return;
                       }
+                      if (state.counterVersion===7) monitor.current.profile=info.setup.profile;
                       state.initialBaseline ??= info.setup.baseline;
                       state.baseline = info.setup.baseline;
                       state.scale = info.setup.scale;

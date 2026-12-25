@@ -69,6 +69,15 @@ function median(values) {
   return sorted[Math.floor(sorted.length/2)];
 }
 
+export function driftIssue(plan,profile,readings) {
+  if (!profile) return "Pause and repeat the camera check.";
+  const diff=readings.extra-profile.extra;
+  if (Math.abs(wrap(readings.first-profile.first))>reviewLimit(plan) ||
+      Math.abs(secondChecks[plan.exercise].horizontal?diff:wrap(diff))>secondLimit(plan))
+    return "Your start has changed. Check the guide or pause to recalibrate.";
+  return null;
+}
+
 export class MovementMonitor {
   constructor(plan) {
     this.plan=plan;
@@ -79,6 +88,8 @@ export class MovementMonitor {
   reset() {
     this.first.reset();
     this.extra.reset();
+    this.turns=[];
+    this.opposite=0;
     this.targetTravel=null;
     this.start=null;
     this.hold=[];
@@ -87,16 +98,29 @@ export class MovementMonitor {
   }
   sample(m, readings, t, stats) {
     const {first,extra}=readings;
+    const calibrated=m.counterVersion===7;
     const candidate=m.candidate, active=candidate || m.rep;
     const atStart=m.value!=null && m.sign*(m.value-this.plan.origin)<=0;
     const a=this.first.observe(m,first,t,!!candidate);
     const b=this.extra.observe(m,extra,t,!!candidate);
     if (!active) {
+      this.turns=[];
+      this.opposite=0;
       this.targetTravel=null;
       this.hold=[];
       this.returns=[];
       if (m.value==null || m.phase==="Incomplete") this.start=null;
-      if (atStart) this.start=readings;
+      if (atStart) {
+        if (calibrated && (!this.blocked || m.phase==="Ready")) {
+          const issue=readings.startIssue || driftIssue(this.plan,this.profile,readings);
+          if (issue) {
+            m.reset();
+            this.reset();
+            return {startIssue:issue};
+          }
+        }
+        this.start=readings;
+      }
       if (m.phase==="Ready") {
         this.blocked=null;
         if (!this.first.stable() || !this.extra.stable() || (this.plan.trunkLimit && m.tilt==null))
@@ -104,12 +128,31 @@ export class MovementMonitor {
       }
       return this.blocked;
     }
-    const missing = a.unavailable || (candidate && candidate.formChange==null) ? "first"
+    let missing = a.unavailable || (candidate && candidate.formChange==null) ? "first"
       : b.unavailable || (candidate && candidate.extraChange==null) ? "extra"
       : this.plan.trunkLimit && active.trunk==null ? "torso" : null;
     let reason = missing || !Number.isFinite(this.start?.travel) ? "unseen"
       : a.flagged && b.flagged ? "both" : a.flagged ? "form" : b.flagged ? "extra"
       : this.plan.trunkLimit && active.trunk>this.plan.trunkLimit ? "torso" : null;
+    if (!reason && calibrated && this.profile?.sign && !candidate && !this.targetTravel) {
+      const dir=readings.direction;
+      const turn=dir && dir.sign===this.profile.sign
+        ? wrap(dir.bearing-this.profile.bearing)*this.profile.sign : null;
+      this.opposite=turn!=null && turn < -4 ? this.opposite+1 : 0;
+      if (this.opposite>=3) reason="movement";
+      if (m.phase==="Moving") this.turns=[];
+      else if (m.phase==="Holding" || m.phase==="Target reached") {
+        this.turns.push(turn);
+        if (this.turns.length>5) this.turns.shift();
+        if (m.phase==="Target reached") {
+          if (this.turns.filter(Number.isFinite).length<=this.turns.length/2) {
+            reason="unseen";
+            missing="direction";
+          }
+          else if (this.turns.filter(v=>v>2).length<=this.turns.length/2) reason="movement";
+        }
+      }
+    }
     if (!reason && !candidate) {
       if (m.phase==="Moving") this.hold=[];
       if (m.phase==="Holding" || m.phase==="Target reached") {
@@ -143,6 +186,8 @@ export class MovementMonitor {
       if (this.returns.length>5) this.returns.shift();
     } else this.returns=[];
     if (candidate) {
+      this.turns=[];
+      this.opposite=0;
       this.targetTravel=null;
       m.events.push(candidate);
       m.candidate=null;

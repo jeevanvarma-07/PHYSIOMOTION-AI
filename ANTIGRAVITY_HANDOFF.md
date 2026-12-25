@@ -1,4 +1,4 @@
-# PhysioMotion Android 0.17.0
+# PhysioMotion Android 0.18.0
 
 Open this PhysioBuddy folder in Antigravity. Read AGENTS.md, PROJECT_STATE.md and TESTING.md. Keep the approved Motion Lab design. Use synthetic records only.
 
@@ -22,11 +22,19 @@ The frontend catalogue lives in frontend/src/motion.js. Keep backend/physioapp/e
 
 In offline mode the phone has its own database. A desktop invitation cannot activate an account on the phone. A therapist on another device cannot see sessions saved here. Clearing app storage or uninstalling removes local records. Exported reports may remain in the selected folder.
 
+## Checking the start in version 7
+
+Show the assigned side and include the hip and knee in side views, even for upper-body exercises. The app compares the visible thigh with the seated or upright assignment. It also checks elbow posture for arm raises, upper arm position for elbow exercises and knee position for a straight leg lift. Front views cannot reliably establish whether a person is seated. The therapist still confirms the starting position and support.
+
+The observed angle must be on the starting side of the assigned boundary. Both posture signals must settle before Start becomes available. The phone keeps their median references in memory, checks later starts against them and collects new references on Resume. The plan stays unchanged.
+
+For armLift, bentReach, seatedReach, overhead, wallWalk, legLift, hipLift, march and backReach, select the direction the person faces in the preview. This is independent of the assigned body side. For shoulder, seatedSide, bentSide and hipSide, show both hips so the app can estimate outward motion. A reversed selection, a rotated camera or occluded joints can cause a missed or incorrect count.
+
 ## Posture checks and rep counts
 
 For new sessions, the therapist can set a form limit per movement. A change above that limit in one direction for 0.25 seconds excludes the attempt. The fallback is 15 degrees. Both defaults are engineering settings awaiting validation. A separate optional torso limit applies to the peak measured change. Confirm that each check suits the movement before assigning it.
 
-Version 6 requires both checks in view. The first check is listed below.
+Versions 6 and 7 require both checks in view. The first check is listed below.
 
 | First observation | Exercise IDs |
 | --- | --- |
@@ -56,7 +64,7 @@ Look for the correction beside the count. Return to the starting position and wa
 
 The camera compares the observed position with the start of the rep. It can miss an incorrect starting posture, movement out of the picture plane, missing support or a different exercise. Foot tilt cannot establish heel contact. Moving the camera can cause false exclusions.
 
-See frontend/src/formCheck.js and frontend/src/movementMonitor.js. Version 6 saves two sustained changes per accepted rep. The session totals count simultaneous violations once. Older drafts keep their previous rules and older reports may include flagged or unassessed reps.
+See frontend/src/formCheck.js and frontend/src/movementMonitor.js. Versions 6 and 7 save two sustained changes per accepted rep. The session totals count simultaneous violations once. Older drafts keep their previous rules and older reports may include flagged or unassessed reps.
 
 ## Camera interruptions
 

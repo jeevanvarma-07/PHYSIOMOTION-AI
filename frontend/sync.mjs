@@ -65,7 +65,7 @@ try {
   assert.ok(event.includes("BEGIN:VALARM") && !event.includes("Home Patient"));
   await phone.screenshot({path:"preview-reminder390.png"});
   const replay=evaluate(fixture("normal"));
-  const report={patient,counterVersion:6,pain:0,difficulty:4,parent:id,token:randomUUID(),started:"2026-01-01T12:00:00Z",ended:"2026-01-01T12:00:09Z",seconds:replay.seconds,events:replay.events.map(e=>({...e,formChange:0,extraChange:2})),tracking:{...replay.stats,posture:{form:1,torso:0,unseen:1,extra:1,both:0,movement:0}},lost:replay.lost,partial:3,comment:"Home report test"};
+  const report={patient,counterVersion:7,pain:0,difficulty:4,parent:id,token:randomUUID(),started:"2026-01-01T12:00:00Z",ended:"2026-01-01T12:00:09Z",seconds:replay.seconds,events:replay.events.map(e=>({...e,formChange:0,extraChange:2})),tracking:{...replay.stats,posture:{form:1,torso:0,unseen:1,extra:1,both:0,movement:0}},lost:replay.lost,partial:3,comment:"Home report test"};
   await api(phone,"draft",{...report,op:"keep"});
   await phone.getByRole("button",{name:"Set up camera"}).click();
   await phone.getByText(/Recovered measurements/).waitFor();

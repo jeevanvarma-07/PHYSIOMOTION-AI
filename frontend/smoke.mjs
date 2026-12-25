@@ -334,7 +334,7 @@ try {
       {
         token: randomUUID(),
         events: replay.events.map(e=>({...e,formChange:0,extraChange:0,trunk:0})),
-        counterVersion: 6,
+        counterVersion: 7,
         tracking: {...replay.stats, posture:{form:0,torso:0,unseen:0,extra:0,both:0,movement:0}},
         seconds: replay.seconds,
         lost: replay.lost,
@@ -414,6 +414,12 @@ try {
       let i = 0;
       window.nextTestPose = () => {
         const poses = window.hideTestPose ? [] : frames[i].poses;
+        if (window.wrongAngle && poses.length) {
+          const copy = structuredClone(poses);
+          copy[0][27].x=.5;
+          copy[0][27].y=.66;
+          return {landmarks:copy};
+        }
         if (window.hideShoulder && poses.length) {
           const copy = structuredClone(poses);
           copy[0][11].visibility = .2;
@@ -444,6 +450,14 @@ try {
   );
   await page.locator(".jointReadings").getByText("Visible").nth(2).waitFor();
   await page.locator(".baselineRead").getByText(/Personal start/).waitFor();
+  await page.evaluate(()=>window.wrongAngle=true);
+  await page.getByText(/Check the assigned start angle/).waitFor();
+  await page.locator(".cameraSetup").getByText("Assigned start · 40°").waitFor();
+  await page.getByRole("checkbox").check();
+  assert.ok(await page.getByRole("button",{name:"Start",exact:true}).isDisabled());
+  await page.getByRole("checkbox").uncheck();
+  await page.evaluate(()=>window.wrongAngle=false);
+  await page.locator(".cameraSetup").getByText("Tracking stable").waitFor();
   await page.evaluate(()=>window.hideShoulder=true);
   await page.locator(".postureReadings").getByText("Adjust view").waitFor();
   await page.getByRole("checkbox").check();
@@ -567,7 +581,7 @@ try {
     const state = await (await fetch("/api/state")).json();
     return state.entries.find(e=>e.data.comment==="Portal replay")?.data.algorithm;
   });
-  assert.equal(savedAlgorithm,"2D v6");
+  assert.equal(savedAlgorithm,"2D v7");
   await portalEntry.getByText(/Excluded attempts.*Thigh movement 1/).waitFor();
   await portalEntry.getByText("Form by repetition").click();
   await portalEntry.getByText(/Rep 1 · 0.0°.*Torso lean 0.0°/).waitFor();
@@ -713,6 +727,29 @@ try {
   ]);
   assert.equal(await trialDownload.failure(), null);
   console.log("Blind observer comparison passed with synthetic replay");
+  await page.locator("select[name=movement]").selectOption("armLift");
+  await form({origin:"20",target:"90"},"Set up trial");
+  await page.evaluate(()=>{
+    const lm=Array(33).fill(null);
+    for (const [i,x,y] of [[11,.5,.2],[13,.5,.38],[15,.5,.56],[23,.5,.58],[25,.5,.82]]) {
+      lm[i]={x,y,visibility:.98};
+    }
+    // Offset shoulder and elbow chain slightly to separate the arm from the hip.
+    lm[13].x=.52;
+    lm[15].x=.54;
+    window.nextTestPose=()=>({landmarks:[lm]});
+  });
+  await click("Allow camera");
+  await page.getByText("Choose which way you face in the preview.").waitFor();
+  await page.getByRole("checkbox").check();
+  assert.ok(await page.getByRole("button",{name:"Start",exact:true}).isDisabled());
+  await page.getByLabel("Facing direction in preview").selectOption("1");
+  await page.locator(".cameraSetup").getByText("Tracking stable").waitFor();
+  assert.equal(await page.getByRole("checkbox").isChecked(),false);
+  await page.getByRole("checkbox").check();
+  await checkLayout("direction");
+  await click("Start");
+  await page.getByText("Trial running").waitFor();
   console.log("Synthetic workflow passed");
 } finally {
   await browser?.close();

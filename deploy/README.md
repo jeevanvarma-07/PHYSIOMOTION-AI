@@ -1,4 +1,4 @@
-# PhysioMotion connected clinic 0.17.0
+# PhysioMotion connected clinic 0.18.0
 
 This package serves the therapist dashboard and patient portal from one HTTPS origin. It includes the compiled web app, offline guide assets, model, Django code and deployment configuration. It contains no accounts or patient database. Use fictional records for supervised technical evaluation. No clinical or production authorization is implied.
 

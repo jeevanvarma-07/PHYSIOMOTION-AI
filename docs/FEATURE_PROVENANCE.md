@@ -1,5 +1,9 @@
 |Feature|Reference|Rights|Integration|Contribution|Verification|
 
+## Starting position and direction 0.18.0
+
+Project code in startProfile.js derives posture and signed motion from the existing on-device pose landmarks. It requires four or more stable samples spanning at least 350 ms alongside the primary calibration. The signed direction check uses the preview selection or both hip landmarks and compares the projected segment with its starting orientation. The profile stays in memory. The server preserves the v7 label while validating the same session fields as v6.
+
 ## Simultaneous posture checks 0.17.0
 
 Project code pairs the existing MediaPipe posture check with a second angular or frame-relative measurement. The two monitors maintain separate starting references and time windows. MovementMonitor checks the intended segment at the target and on return before committing a rep. The server validates both reported measurements and exclusion totals. Raw video and landmark paths remain local.

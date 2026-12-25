@@ -1,5 +1,9 @@
 # Initial engineering increment
 
+## Starting position and direction 0.18.0
+
+Start and Resume now require the assigned start boundary and stable posture readings. Setup shows observed and assigned angles together. Thirteen movements also check the direction of travel. Older drafts retain their previous counting rules.
+
 ## Simultaneous posture checks 0.17.0
 
 New sessions check two posture signals at once across all 30 exercises. Camera setup lists each signal and blocks Start when either is missing. The app checks movement at the target and on return. Reports separate single and simultaneous changes, unclear movement and missing posture measurements.

@@ -37,6 +37,7 @@ export function liveCue(m, reason, form, guidance) {
       "Stop the session to review your reps.",
       "done",
     );
+  if (form?.startIssue) return cue("Check the start",form.startIssue,"check");
   if (reason || (m.value == null && !form?.rejected))
     return cue(
       "Tracking unavailable",
@@ -44,11 +45,13 @@ export function liveCue(m, reason, form, guidance) {
       "check",
     );
   if (form?.rejected === "movement")
-    return cue(movementLabel(p) + " unclear", "Rep not counted. Check the assigned movement and camera view.", "check");
+    return cue(movementLabel(p) + " unclear", "Rep not counted. " + templates[p.exercise].cue, "check");
   if (form?.rejected === "both")
     return cue("Rep not counted", checks[p.exercise].label + " and " + secondChecks[p.exercise].label.toLowerCase() + " exceeded their limits. Return to the start.", "check");
   if (form?.rejected === "extra")
     return cue(secondChecks[p.exercise].label, "Rep not counted. Return to the start and check your " + secondChecks[p.exercise].view + ".", "check");
+  if (form?.missing==="direction")
+    return cue("Rep not counted", "Direction unclear. Check your camera view and facing direction.", "check");
   if (form?.missing)
     return cue(form.waiting ? "Hold the start position" : "Rep not counted",
       "Show " + (form.missing==="torso" ? "your torso" : form.missing==="extra" ? secondChecks[p.exercise].view : checks[p.exercise].view) + " clearly. Wait for Ready.", "check");

@@ -1,5 +1,9 @@
 # Executed on Windows
 
+## Starting position and direction 0.18.0
+
+Run node --test startProfile.test.js from frontend. Tests cover stable references and reset cases for all 30 exercises, both sides and two layouts. Direction tests cover 13 movements on both sides with expected and reversed movement. The seated march reversal also fails the prescribed joint range. Browser checks use generated landmarks. They do not measure accuracy on people.
+
 ## Simultaneous posture checks 0.17.0
 
 Run node --test movementMonitor.test.js from frontend. The matrix covers 30 exercises, both sides, two orientations and seven scenarios. All 120 steady cycles counted once. All 360 first, second or simultaneous deviations were excluded once. Another 360 cases injected a missing second measurement, stationary movement signal or missing return into the tracker. None counted. A separate knee test at 15 and 30 fps varied the actual landmarks so thigh movement alone reached the angle target. Only the valid cycles on either side of that attempt counted. These tests do not measure performance on people.

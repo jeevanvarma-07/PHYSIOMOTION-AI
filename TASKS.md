@@ -1,5 +1,9 @@
 # Priority queue
 
+## Starting position and direction 0.18.0
+
+Test the setup on Android with a consenting volunteer and an independent observer. Include mirrored previews, seated and upright variations, limited mobility and camera occlusion. Compare mistaken exclusions and missed direction errors separately. The geometric cutoffs need therapist review.
+
 ## Simultaneous posture checks 0.17.0
 
 Compare v6 exclusions with independent therapist observations on a phone. Include permitted torso movement during hinges, short excursions, assisted movements, camera shifts and side views with occlusion. Review both missed compensations and unnecessary exclusions before using these settings in care.

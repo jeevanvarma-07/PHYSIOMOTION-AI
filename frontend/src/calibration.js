@@ -67,7 +67,7 @@ export class Calibration {
         spread:Math.round((Math.max(...angles)-Math.min(...angles))*10)/10,
         frames:angles.length};
       view.scale=median(this.samples.map(s=>s.scale));
-      view.outsideStart=templates[plan.exercise].sign*(start-plan.origin)>0;
+      view.outsideStart=templates[plan.exercise].sign*(start-plan.origin)>1e-9;
       view.hint=view.outsideStart ? "Start boundary not reached. Check the camera view and assigned range with your therapist."
         : "Confirm the side and camera view.";
     }

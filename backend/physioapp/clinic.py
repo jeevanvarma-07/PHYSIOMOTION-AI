@@ -152,12 +152,12 @@ def measurement(d, plan):
     extra = {}
     algorithm = "2D v2" if tracking is not None else "2D v1"
     if "counterVersion" in d:
-        if type(d["counterVersion"]) is not int or d["counterVersion"] not in (3, 4, 5, 6) or tracking is None:
+        if type(d["counterVersion"]) is not int or d["counterVersion"] not in (3, 4, 5, 6, 7) or tracking is None:
             raise ValueError
         extra["counterVersion"] = d["counterVersion"]
         algorithm = f"2D v{d['counterVersion']}"
-    if extra.get("counterVersion") in (5, 6):
-        dual = extra["counterVersion"] == 6
+    if extra.get("counterVersion") in (5, 6, 7):
+        dual = extra["counterVersion"] >= 6
         keys = {"form", "torso", "unseen"}
         if dual:
             keys.update({"extra", "both", "movement"})

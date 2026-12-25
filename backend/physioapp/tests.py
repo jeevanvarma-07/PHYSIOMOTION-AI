@@ -108,6 +108,9 @@ class Workflow(TestCase):
                 measurement(dual, limits)
         dual["events"][0]["extraChange"] = 7
         self.assertEqual(measurement(dual, limits)["events"][0]["extraChange"], 7)
+        self.assertEqual(measurement(dict(dual, counterVersion=7), limits)["algorithm"], "2D v7")
+        with self.assertRaises(ValueError):
+            measurement(dict(dual, counterVersion=7, events=checked["events"]), limits)
         with self.assertRaises(ValueError):
             measurement(dual, dict(limits, exercise="squat"))
         result["events"][0]["trunk"] = 12.4

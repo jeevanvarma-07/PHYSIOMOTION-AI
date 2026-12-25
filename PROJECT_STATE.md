@@ -1,5 +1,9 @@
 # Engineering preview
 
+## Starting position and direction 0.18.0
+
+New 2D v7 sessions check the starting view and compare subsequent starts with two calibrated references. Nine side-view exercises use a preview direction selected by the user. Four front-view exercises use hip landmarks. The camera estimates selected mismatches and cannot identify arbitrary exercises. See ANTIGRAVITY_HANDOFF.md for the list.
+
 ## Simultaneous posture checks 0.17.0
 
 New sessions use 2D v6. Accepted reps carry formChange and extraChange. A shared angular limit applies to both checks except for seven exercises that use horizontal displacement as the second signal. See ANTIGRAVITY_HANDOFF.md for the mapping and thresholds. Older drafts retain their original counting rules.
