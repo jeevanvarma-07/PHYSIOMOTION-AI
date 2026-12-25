@@ -1,5 +1,9 @@
 # Executed on Windows
 
+## Voice coaching and rest 0.19.0
+
+Run node --test coach.test.js in frontend. The tests cover the 30 exercise definitions, rejected and accepted reps, set boundaries, rest timing, speech cancellation and missing local voices. The browser replay in smoke.mjs uses a synthetic knee movement and a speech stub. It checks a rejected rep, spoken count, frozen active time, countdown and return to tracking. These tests inspect speech requests. They cannot verify sound quality, device latency or tracking accuracy on people.
+
 ## Starting position and direction 0.18.0
 
 Run node --test startProfile.test.js from frontend. Tests cover stable references and reset cases for all 30 exercises, both sides and two layouts. Direction tests cover 13 movements on both sides with expected and reversed movement. The seated march reversal also fails the prescribed joint range. Browser checks use generated landmarks. They do not measure accuracy on people.

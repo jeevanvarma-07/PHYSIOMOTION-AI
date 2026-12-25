@@ -265,8 +265,8 @@ try {
       target: "120",
       trunkLimit: "10",
       formLimit: "7",
-      sets: "1",
-      reps: "2",
+      sets: "2",
+      reps: "1",
     },
     "Save plan",
   );
@@ -437,7 +437,22 @@ try {
     }, replay);
   }
   await installReplay();
+  await page.evaluate(() => {
+    window.spoken = [];
+    Object.defineProperty(window, "speechSynthesis", {value: {
+      getVoices: () => [{ lang: "en-US", localService: true }],
+      speak: u => window.spoken.push(u.text),
+      cancel: () => window.spoken.push("cancel"),
+    }});
+    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+  });
   await click("Set up camera");
+  await page.getByLabel("Rest between sets").selectOption("15");
+  await click("Turn on voice");
+  assert.match(await page.evaluate(() => window.spoken[0]), /Seated knee extension/);
+  await click("Mute coach");
+  assert.equal(await page.evaluate(() => window.spoken.at(-1)), "cancel");
+  await click("Turn on voice");
   await click("Allow camera");
   await page.evaluate(() => (window.edgeTest = true));
   await page.locator(".cameraSetup").getByText("Near edge").first().waitFor();
@@ -518,8 +533,29 @@ try {
   await page.locator(".liveCue").getByText(/Rep not counted.*thigh/).waitFor();
   await page.locator(".liveCue").getByText("0/2 reps").waitFor();
   await checkLayout("formCue");
+  assert.ok(await page.evaluate(() => window.spoken.some(s => /Rep not counted.*thigh/.test(s))));
+  assert.ok(await page.evaluate(() => !window.spoken.some(s => /^1[.]/.test(s))));
   await page.evaluate(() => (window.runTestFrames = true));
   await page.getByText(/Progress saved: 1 completed/).waitFor({timeout: 25000});
+  await page.getByRole("timer").waitFor();
+  await page.evaluate(() => window.runTestFrames = false);
+  assert.ok(await page.evaluate(() => window.spoken.includes("1. Rest for 15 seconds.")));
+  await page.setViewportSize({width:390,height:844});
+  await page.locator(".liveCue").evaluate(el => el.scrollIntoView({block:"center",behavior:"instant"}));
+  await page.screenshot({path:"preview-rest390.png"});
+  const frozen = await page.getByText(/Set 2 of 2 .* s$/).innerText();
+  await page.waitForFunction(() => parseInt(document.querySelector('[role="timer"]').innerText) <= 12);
+  assert.equal(await page.getByText(/Set 2 of 2 .* s$/).innerText(), frozen);
+  await page.setViewportSize({width:1440,height:900});
+  await click("Pause");
+  await page.getByText(/Rest paused/).waitFor();
+  assert.equal(await page.evaluate(() => window.spoken.at(-1)), "cancel");
+  await page.locator(".cameraSetup").getByText("Tracking stable").waitFor();
+  await click("Resume");
+  await page.getByRole("timer").waitFor();
+  await page.locator(".liveCue").getByText("Ready", {exact:true}).waitFor({timeout:20000});
+  assert.ok(await page.evaluate(() => window.spoken.includes("3") && window.spoken.includes("1")));
+  await page.waitForFunction(() => window.spoken.includes("Rest over. Set 2"));
   await installReplay(true);
   await click("Set up camera");
   await page.getByText(/Recovered progress/).waitFor();
@@ -750,6 +786,7 @@ try {
   await checkLayout("direction");
   await click("Start");
   await page.getByText("Trial running").waitFor();
+  assert.equal(await page.locator(".coachControls").count(),0);
   console.log("Synthetic workflow passed");
 } finally {
   await browser?.close();

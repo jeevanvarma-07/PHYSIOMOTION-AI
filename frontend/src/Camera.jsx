@@ -5,6 +5,7 @@ import CameraSetup from "./CameraSetup.jsx";
 import { setupView, margin } from "./setupCheck";
 import { CameraGuide } from "./cameraGuide";
 import { Calibration, viewHint } from "./calibration";
+import { Coach, SetRest, voiceOutput } from "./coach";
 import { liveCue } from "./liveCue";
 import "./liveCue.css";
 import { Study } from "./Movement";
@@ -121,11 +122,48 @@ export default function Camera({
     latencies: [],
     bad: false,
   }).current;
+  const [voice, setVoice] = useState("off");
+  const [seconds, chooseRest] = useState(0);
+  state.rest ??= new SetRest();
+  function mute(status = "off") {
+    state.output?.stop();
+    state.output = null;
+    state.coach = null;
+    setVoice(status);
+  }
+  function toggleVoice() {
+    if (state.output) return mute();
+    const output = voiceOutput(window, () => {
+      if (state.output === output) mute("unavailable");
+    });
+    state.output = output;
+    state.coach = new Coach(output.say);
+    setVoice("on");
+    if (state.running && state.rest.left) output.say(state.rest.left + " seconds left.");
+    else if (state.running) state.coach.speak("Voice on.", performance.now(), 750);
+    else output.say(template.name + ". " + plan.side + " side. " + template.cue);
+  }
+  useEffect(() => {
+    if (trial) return;
+    window.speechSynthesis?.getVoices();
+    const stopVoice = () => state.output?.stop();
+    const failed = () => { if (state.output) mute("unavailable"); };
+    window.addEventListener("pm-voice-error", failed);
+    document.addEventListener("visibilitychange", stopVoice);
+    return () => {
+      window.removeEventListener("pm-voice-error", failed);
+      document.removeEventListener("visibilitychange", stopVoice);
+      stopVoice();
+    };
+  }, []);
   const elapsed = () =>
     state.elapsed +
-    (state.running ? (performance.now() - state.start) / 1000 : 0);
+    (state.running && !state.rest.left ? (performance.now() - state.start) / 1000 : 0);
   function pause(stopping = false) {
     state.elapsed = elapsed();
+    state.rest.pause(performance.now());
+    state.output?.stop();
+    state.coach?.reset();
     state.running = false;
     if (state.counterVersion===7 && needsFacing(plan.exercise)) { state.facing=0; confirm(false); }
     display({});
@@ -187,8 +225,8 @@ export default function Camera({
   }, []);
   useEffect(() => {
     if (device === null) return;
-    const gate = new TrackingGate(plan);
-    const skeleton = new SkeletonFilter();
+    let gate = new TrackingGate(plan);
+    let skeleton = new SkeletonFilter();
     const setup = new Calibration();
     const profile = new StartProfile();
     const guide = new CameraGuide();
@@ -323,6 +361,26 @@ export default function Camera({
             processed = decoded;
             stalled = false;
             last = v.currentTime;
+            if (state.running && state.rest.left) {
+              const previous = state.rest.left;
+              const left = state.rest.tick(now);
+              if (left) {
+                if (previous !== left) {
+                  display({});
+                  if ([10, 3, 2, 1].includes(left))
+                    state.output?.say(left === 10 ? "Ten seconds left." : String(left));
+                }
+                lastFrame = now;
+                frame = requestAnimationFrame(draw);
+                return;
+              }
+              state.start = now;
+              gate = new TrackingGate(plan);
+              skeleton = new SkeletonFilter();
+              guide.reset();
+              state.coach?.reset();
+              state.coach?.speak("Rest over. Set " + (1 + engine.current.events.length / plan.reps), now, 1500);
+            }
             const result = model.detectForVideo(v, now);
             const latency = performance.now() - now;
             const lm =
@@ -451,10 +509,22 @@ export default function Camera({
                 ctx.stroke();
                 ctx.restore();
               }
-              if (m.events.length > before) checkpointProgress();
+
               if (raw !== null && m.value != null) {
                 state.min = Math.min(state.min ?? 180, m.value);
                 state.max = Math.max(state.max ?? 0, m.value);
+              }
+              if (!trial) {
+                if (m.events.length > before) {
+                  if (state.rest.begin(plan, m.events.length, now)) {
+                    state.elapsed = time;
+                    m.reset();
+                    monitor.current.reset();
+                    ctx.clearRect(0, 0, w, h);
+                  }
+                  checkpointProgress();
+                }
+                state.coach?.update(m, before, frameData.reason, form, guidance, state.rest.left, now);
               }
             }
             // Keep inference and canvas at camera cadence. Limit only repeated
@@ -529,7 +599,12 @@ export default function Camera({
   );
   const m = engine.current,
     n = m?.events.length || 0;
-  const cue = state.running && !trial ? liveCue(m, info.reason, info.form, info.guidance) : null;
+  const resting = state.running && state.rest.left > 0;
+  const cue = resting ? {
+    title: "Rest between sets",
+    detail: "Wait for Ready before set " + (1 + n / plan.reps) + ".",
+    kind: "rest",
+  } : state.running && !trial ? liveCue(m, info.reason, info.form, info.guidance) : null;
   return (
     <section>
       <h2>
@@ -629,6 +704,9 @@ export default function Camera({
                       state.running = true;
                       display({});
                       state.start = performance.now();
+                      state.rest.resume(state.start);
+                      if (state.rest.left) state.output?.say(state.rest.left + " seconds of rest left.");
+                      else state.output?.stop();
                       set("Live");
                       requestAnimationFrame(() =>
                         video.current?.parentElement?.scrollIntoView({
@@ -655,16 +733,40 @@ export default function Camera({
               {cue && (
                 <div className={"liveCue " + cue.kind}>
                   <strong aria-live="polite">{cue.title}</strong>
-                  <b
+                  {resting ? <b role="timer">{state.rest.left} s</b> : <b
                     aria-label={
                       n + " of " + plan.reps * plan.sets + " repetitions"
                     }
                   >
                     {n}/{plan.reps * plan.sets} reps
-                  </b>
+                  </b>}
                   <span aria-live={cue.kind === "check" ? "polite" : "off"}>
                     {cue.detail}
                   </span>
+                  {resting && <progress max={seconds} value={seconds - state.rest.left} aria-label="Rest elapsed" />}
+                </div>
+              )}
+              {!trial && (
+                <div className="coachControls">
+                  <button type="button" className="light" data-enabled={voice === "on"}
+                    onClick={toggleVoice}>
+                    {voice === "on" ? "Mute coach" : "Turn on voice"}
+                  </button>
+                  {!state.running && plan.sets > 1 && !state.rest.left && (
+                    <label>Rest between sets
+                      <select value={seconds} onChange={e => {
+                        state.rest.seconds = Number(e.target.value);
+                        chooseRest(state.rest.seconds);
+                      }}>
+                        <option value="0">Off</option>
+                        {[15,30,45,60,90,120,180].map(s =>
+                          <option key={s} value={s}>{s} seconds</option>)}
+                      </select>
+                    </label>
+                  )}
+                  {state.rest.left > 0 && !state.running && <span>Rest paused · {state.rest.left} s left</span>}
+                  {voice === "unavailable" ? <span role="status">Voice unavailable. Check for an offline English voice on this device and try again.</span>
+                    : !state.running && <span>{voice === "on" ? "Listen for Ready, corrections and rep counts." : "Hear instructions, corrections and rep counts."}</span>}
                 </div>
               )}
               {device === null ? (
@@ -689,7 +791,7 @@ export default function Camera({
                   ))}
                 </select>
               )}
-              {device !== null && <p>
+              {device !== null && !resting && <p>
                 {info.quality || "Waiting for camera"}{" "}
                 {info.fps && (
                   <>
@@ -747,6 +849,7 @@ export default function Camera({
           )}
         </div>
         <div>
+          {resting ? <small>Set {n / plan.reps} complete</small> : <>
           <small>{mode}</small>
           {!trial && state.min != null && (
             <p>
@@ -767,6 +870,7 @@ export default function Camera({
           {!trial && state.baseline && state.running && info.angle!=null && (
             <p>From calibrated start · {Math.abs(info.angle-state.baseline.angle).toFixed(1)}°</p>
           )}
+          </>}
           {trial ? (
             <p>Observer trial · Count hidden until submission</p>
           ) : (
@@ -780,7 +884,7 @@ export default function Camera({
               </p>
             </>
           )}
-          {state.running && !trial ? (
+          {state.running && !trial && !resting ? (
             <>
               {!info.reason && m.rep && (
                 <p>

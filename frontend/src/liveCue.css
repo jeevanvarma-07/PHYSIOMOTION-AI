@@ -61,3 +61,38 @@
     grid-row: 1;
   }
 }
+
+.coachControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin: 10px 0 14px;
+}
+.coachControls label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.coachControls select { width: auto; }
+.coachControls span {
+  flex-basis: 100%;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #102d37;
+}
+.coachControls button[data-enabled=true] {
+  background: #102d37;
+  color: white;
+}
+.liveCue.rest b {
+  font-size: clamp(32px, 9vw, 48px);
+  line-height: 1.1;
+}
+.liveCue.rest progress {
+  grid-column: 1/-1;
+  margin: 4px 0;
+  height: 6px;
+  accent-color: #8ae5ca;
+}

@@ -1,5 +1,9 @@
 # Engineering preview
 
+## Voice coaching and rest 0.19.0
+
+All 30 exercises share an optional English voice coach. The session counts accepted reps within each set and gives spoken feedback on framing, form, holds and returns. Multi-set sessions offer timed rests from 15 to 180 seconds. Both settings start off. A pause freezes the timer. Reloading restores saved reps but clears audio and rest settings. Observer trials stay silent.
+
 ## Starting position and direction 0.18.0
 
 New 2D v7 sessions check the starting view and compare subsequent starts with two calibrated references. Nine side-view exercises use a preview direction selected by the user. Four front-view exercises use hip landmarks. The camera estimates selected mismatches and cannot identify arbitrary exercises. See ANTIGRAVITY_HANDOFF.md for the list.

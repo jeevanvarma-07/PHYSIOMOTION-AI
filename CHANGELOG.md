@@ -1,5 +1,9 @@
 # Initial engineering increment
 
+## Voice coaching and rest 0.19.0
+
+Turn on voice in camera setup to hear the exercise instructions. The coach counts accepted reps, calls out corrections and announces when to return. For multiple sets, choose a rest interval before starting. The timer excludes rest from exercise time and suspends pose analysis until the break ends.
+
 ## Starting position and direction 0.18.0
 
 Start and Resume now require the assigned start boundary and stable posture readings. Setup shows observed and assigned angles together. Thirteen movements also check the direction of travel. Older drafts retain their previous counting rules.

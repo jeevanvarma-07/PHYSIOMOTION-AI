@@ -1,5 +1,9 @@
 # Priority queue
 
+## Voice coaching and rest 0.19.0
+
+On Android, check the installed English voice in airplane mode and test a phone without an offline voice. Verify volume, timing, interruptions, rapid changes in posture and camera loss. Repeat in connected clinic mode. Check whether listeners can distinguish rep counts from the final three seconds of rest. Use synthetic records and keep live testing supervised.
+
 ## Starting position and direction 0.18.0
 
 Test the setup on Android with a consenting volunteer and an independent observer. Include mirrored previews, seated and upright variations, limited mobility and camera occlusion. Compare mistaken exclusions and missed direction errors separately. The geometric cutoffs need therapist review.

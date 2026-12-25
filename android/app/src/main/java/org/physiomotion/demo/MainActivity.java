@@ -26,6 +26,11 @@ public class MainActivity extends Activity {
     private boolean foreground, grantOnResume;
     private boolean connected;
     private Button clinicBar;
+    private CoachSpeech speech;
+    private void speechFailed(){
+        if(foreground && web!=null && web.getUrl()!=null && trusted(Uri.parse(web.getUrl())))
+            web.evaluateJavascript("window.dispatchEvent(new Event('pm-voice-error'))",null);
+    }
     private TextView status;
 
     @Override public void onCreate(Bundle state) {
@@ -84,7 +89,7 @@ public class MainActivity extends Activity {
         origin=connected ? info : info.substring(0,split);
         web=new WebView(this);
         WebSettings s=web.getSettings();
-        s.setUserAgentString(s.getUserAgentString()+" PhysioMotion/0.11");
+        s.setUserAgentString(s.getUserAgentString()+" PhysioMotion/0.11 PMCoach/1");
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
@@ -154,6 +159,19 @@ public class MainActivity extends Activity {
             }
         });
         web.setWebChromeClient(new WebChromeClient(){
+            @Override public boolean onJsPrompt(WebView view,String url,String message,String text,JsPromptResult result){
+                if(!"PMCoach/1".equals(message)) return false;
+                if(!foreground || url==null || view.getUrl()==null || !trusted(Uri.parse(url)) ||
+                    !trusted(Uri.parse(view.getUrl())) || text==null || text.length()>240){
+                    result.cancel();
+                    return true;
+                }
+                if(speech==null && !text.isEmpty())
+                    speech=new CoachSpeech(MainActivity.this,MainActivity.this::speechFailed);
+                if(speech==null || speech.say(text)) result.confirm("ok");
+                else result.cancel();
+                return true;
+            }
             @Override public void onPermissionRequest(PermissionRequest r){
                 if(!foreground||!trusted(r.getOrigin())||camera!=null||
                    !java.util.Arrays.asList(r.getResources()).contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)){
@@ -279,11 +297,11 @@ public class MainActivity extends Activity {
             "window.dispatchEvent(new Event('physiomotion-background'))",null);
         super.onStop();
     }
-    @Override protected void onPause(){foreground=false;if(web!=null)web.onPause();super.onPause();}
+    @Override protected void onPause(){foreground=false;if(speech!=null)speech.say("");if(web!=null)web.onPause();super.onPause();}
     @Override public void onBackPressed(){
         if(web!=null && web.canGoBack() && web.getUrl()!=null && web.getUrl().startsWith(origin+"/admin/"))web.goBack();
         else if(connected)leaveClinic();
         else super.onBackPressed();
     }
-    @Override protected void onDestroy(){answer(false);if(web!=null)web.destroy();super.onDestroy();}
+    @Override protected void onDestroy(){answer(false);if(speech!=null)speech.close();if(web!=null)web.destroy();super.onDestroy();}
 }

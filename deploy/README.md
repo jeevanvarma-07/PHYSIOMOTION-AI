@@ -1,4 +1,8 @@
-# PhysioMotion connected clinic 0.18.0
+# PhysioMotion connected clinic 0.19.0
+
+## Voice coaching and rest 0.19.0
+
+Voice coaching needs an installed English voice. The app keeps visual instructions available if speech fails. Update the clinic package and Android app together to use the native voice in connected sessions. Voice and rest choices apply to the current exercise screen only.
 
 This package serves the therapist dashboard and patient portal from one HTTPS origin. It includes the compiled web app, offline guide assets, model, Django code and deployment configuration. It contains no accounts or patient database. Use fictional records for supervised technical evaluation. No clinical or production authorization is implied.
 

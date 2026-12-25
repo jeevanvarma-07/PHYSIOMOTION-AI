@@ -1,4 +1,8 @@
-# PhysioMotion Android 0.18.0
+# PhysioMotion Android 0.19.0
+
+## Voice coaching and rest 0.19.0
+
+In camera setup select Turn on voice to hear a preview. Use an installed English voice and check media volume. Choose Rest between sets for a multi-set exercise. Pause keeps the time left while the page stays open. Reopening the exercise clears the timer. Verify playback on a phone before relying on audio.
 
 Open this PhysioBuddy folder in Antigravity. Read AGENTS.md, PROJECT_STATE.md and TESTING.md. Keep the approved Motion Lab design. Use synthetic records only.
 
