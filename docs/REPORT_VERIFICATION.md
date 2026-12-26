@@ -9,7 +9,7 @@ The report follows a suitable college project format. It includes the title page
 ## Corrections before submission
 
 1. Replace release `0.23.0` with the current release `0.24.0`.
-2. Replace source revision `102f4c8` with the current GitHub merge commit `5290e89`.
+2. Replace source revision `102f4c8` with the current GitHub commit `cfa026b`.
 3. Add the persistent offline login and account switching feature to the implementation and testing chapters.
 4. Keep the statement that physical observer agreement and clinical effectiveness are unverified. The current automated tests verify software behavior with generated landmarks.
 5. Keep the report's distinction between offline SQLite and connected PostgreSQL. The clinic ZIP does not create a server by itself. It is deployed on a Linux host with Docker and HTTPS.
